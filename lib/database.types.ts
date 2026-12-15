@@ -1,0 +1,239 @@
+// Generated from the Supabase project (studio-booking) on 2026-12-15.
+// Regenerate with: npx supabase gen types typescript --project-id mvkwmutuwdlaefspuguq > lib/database.types.ts
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+type BookingStatus = Database["public"]["Enums"]["booking_status"]
+type Provider = Database["public"]["Enums"]["payment_provider"]
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      addons: {
+        Row: { id: string; is_active: boolean; name: string; per_hour: boolean; price_minor: number; studio_id: string }
+        Insert: { id?: string; is_active?: boolean; name: string; per_hour?: boolean; price_minor: number; studio_id: string }
+        Update: { id?: string; is_active?: boolean; name?: string; per_hour?: boolean; price_minor?: number; studio_id?: string }
+        Relationships: []
+      }
+      blocked_slots: {
+        Row: { created_at: string; created_by: string | null; during: string; id: string; reason: string | null; room_id: string | null; studio_id: string }
+        Insert: { created_at?: string; created_by?: string | null; during: string; id?: string; reason?: string | null; room_id?: string | null; studio_id: string }
+        Update: { created_at?: string; created_by?: string | null; during?: string; id?: string; reason?: string | null; room_id?: string | null; studio_id?: string }
+        Relationships: []
+      }
+      booking_events: {
+        Row: { actor: string; booking_id: string; created_at: string; from_status: BookingStatus | null; id: number; studio_id: string; to_status: BookingStatus }
+        Insert: { actor: string; booking_id: string; created_at?: string; from_status?: BookingStatus | null; studio_id: string; to_status: BookingStatus }
+        Update: { actor?: string; booking_id?: string; created_at?: string; from_status?: BookingStatus | null; studio_id?: string; to_status?: BookingStatus }
+        Relationships: []
+      }
+      bookings: {
+        Row: {
+          cancel_reason: string | null; cancelled_at: string | null; confirmed_at: string | null; created_at: string
+          created_by: string | null; currency: string; deposit_minor: number; during: string; guest_email: string
+          guest_name: string; guest_note: string | null; guest_phone: string; hold_expires_at: string | null; id: string
+          occupied: string; offering_id: string | null; price_snapshot: Json; reference: string; refund_rule_snapshot: Json
+          reminder_sent_at: string | null; request_expires_at: string | null; room_id: string; source: string
+          status: BookingStatus; studio_id: string; total_minor: number
+        }
+        Insert: {
+          cancel_reason?: string | null; cancelled_at?: string | null; confirmed_at?: string | null; created_at?: string
+          created_by?: string | null; currency: string; deposit_minor: number; during: string; guest_email: string
+          guest_name: string; guest_note?: string | null; guest_phone: string; hold_expires_at?: string | null; id?: string
+          occupied?: string; offering_id?: string | null; price_snapshot: Json; reference?: string; refund_rule_snapshot: Json
+          reminder_sent_at?: string | null; request_expires_at?: string | null; room_id: string; source?: string
+          status: BookingStatus; studio_id: string; total_minor: number
+        }
+        Update: Partial<Database["public"]["Tables"]["bookings"]["Insert"]>
+        Relationships: []
+      }
+      email_log: {
+        Row: { booking_id: string | null; created_at: string; id: string; kind: string; resend_id: string | null; studio_id: string; to_email: string }
+        Insert: { booking_id?: string | null; created_at?: string; id?: string; kind: string; resend_id?: string | null; studio_id: string; to_email: string }
+        Update: { booking_id?: string | null; created_at?: string; id?: string; kind?: string; resend_id?: string | null; studio_id?: string; to_email?: string }
+        Relationships: []
+      }
+      lookup_codes: {
+        Row: { attempts: number; code_hash: string; consumed_at: string | null; created_at: string; expires_at: string; id: string; phone: string; studio_id: string }
+        Insert: { attempts?: number; code_hash: string; consumed_at?: string | null; created_at?: string; expires_at: string; id?: string; phone: string; studio_id: string }
+        Update: { attempts?: number; code_hash?: string; consumed_at?: string | null; created_at?: string; expires_at?: string; id?: string; phone?: string; studio_id?: string }
+        Relationships: []
+      }
+      offerings: {
+        Row: {
+          description: string | null; duration_minutes: number | null; id: string; is_active: boolean
+          kind: Database["public"]["Enums"]["pricing_kind"]; max_minutes: number | null; min_minutes: number | null
+          name: string; price_minor: number; room_id: string | null; sort: number; studio_id: string
+        }
+        Insert: {
+          description?: string | null; duration_minutes?: number | null; id?: string; is_active?: boolean
+          kind: Database["public"]["Enums"]["pricing_kind"]; max_minutes?: number | null; min_minutes?: number | null
+          name: string; price_minor: number; room_id?: string | null; sort?: number; studio_id: string
+        }
+        Update: Partial<Database["public"]["Tables"]["offerings"]["Insert"]>
+        Relationships: []
+      }
+      opening_hours: {
+        Row: { end_minute: number; id: string; room_id: string | null; start_minute: number; studio_id: string; weekday: number }
+        Insert: { end_minute: number; id?: string; room_id?: string | null; start_minute: number; studio_id: string; weekday: number }
+        Update: { end_minute?: number; id?: string; room_id?: string | null; start_minute?: number; studio_id?: string; weekday?: number }
+        Relationships: []
+      }
+      payment_accounts: {
+        Row: {
+          charges_enabled: boolean; cinetpay_secrets_id: string | null; cinetpay_site_id: string | null; created_at: string
+          details_submitted: boolean; id: string; last_checked_at: string | null; provider: Provider
+          stripe_account_id: string | null; studio_id: string
+        }
+        Insert: {
+          charges_enabled?: boolean; cinetpay_secrets_id?: string | null; cinetpay_site_id?: string | null; created_at?: string
+          details_submitted?: boolean; id?: string; last_checked_at?: string | null; provider: Provider
+          stripe_account_id?: string | null; studio_id: string
+        }
+        Update: Partial<Database["public"]["Tables"]["payment_accounts"]["Insert"]>
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_minor: number; booking_id: string; created_at: string; currency: string; id: string; method: string | null
+          payer_phone: string | null; provider: Provider; provider_payment_id: string | null; provider_ref: string
+          status: Database["public"]["Enums"]["payment_status"]; studio_id: string; succeeded_at: string | null
+        }
+        Insert: {
+          amount_minor: number; booking_id: string; created_at?: string; currency: string; id?: string; method?: string | null
+          payer_phone?: string | null; provider: Provider; provider_payment_id?: string | null; provider_ref: string
+          status?: Database["public"]["Enums"]["payment_status"]; studio_id: string; succeeded_at?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["payments"]["Insert"]>
+        Relationships: []
+      }
+      platform_admins: {
+        Row: { user_id: string }
+        Insert: { user_id: string }
+        Update: { user_id?: string }
+        Relationships: []
+      }
+      refunds: {
+        Row: {
+          amount_minor: number; attempts: number; booking_id: string; created_at: string; handled_at: string | null
+          handled_by: string | null; id: string; last_error: string | null; manual_reference: string | null
+          payment_id: string; provider_refund_id: string | null; reason: string
+          status: Database["public"]["Enums"]["refund_status"]; studio_id: string
+        }
+        Insert: {
+          amount_minor: number; attempts?: number; booking_id: string; created_at?: string; handled_at?: string | null
+          handled_by?: string | null; id?: string; last_error?: string | null; manual_reference?: string | null
+          payment_id: string; provider_refund_id?: string | null; reason: string
+          status?: Database["public"]["Enums"]["refund_status"]; studio_id: string
+        }
+        Update: Partial<Database["public"]["Tables"]["refunds"]["Insert"]>
+        Relationships: []
+      }
+      rooms: {
+        Row: { created_at: string; description: string | null; id: string; is_active: boolean; name: string; photo_path: string | null; sort: number; studio_id: string }
+        Insert: { created_at?: string; description?: string | null; id?: string; is_active?: boolean; name: string; photo_path?: string | null; sort?: number; studio_id: string }
+        Update: { created_at?: string; description?: string | null; id?: string; is_active?: boolean; name?: string; photo_path?: string | null; sort?: number; studio_id?: string }
+        Relationships: []
+      }
+      studio_domains: {
+        Row: { created_at: string; hostname: string; studio_id: string; verified_at: string | null }
+        Insert: { created_at?: string; hostname: string; studio_id: string; verified_at?: string | null }
+        Update: { created_at?: string; hostname?: string; studio_id?: string; verified_at?: string | null }
+        Relationships: [
+          { foreignKeyName: "studio_domains_studio_id_fkey"; columns: ["studio_id"]; isOneToOne: false; referencedRelation: "studios"; referencedColumns: ["id"] },
+        ]
+      }
+      studio_members: {
+        Row: { created_at: string; ics_token: string; role: Database["public"]["Enums"]["member_role"]; studio_id: string; user_id: string }
+        Insert: { created_at?: string; ics_token?: string; role: Database["public"]["Enums"]["member_role"]; studio_id: string; user_id: string }
+        Update: { created_at?: string; ics_token?: string; role?: Database["public"]["Enums"]["member_role"]; studio_id?: string; user_id?: string }
+        Relationships: [
+          { foreignKeyName: "studio_members_studio_id_fkey"; columns: ["studio_id"]; isOneToOne: false; referencedRelation: "studios"; referencedColumns: ["id"] },
+        ]
+      }
+      studios: {
+        Row: {
+          accent_color: string; address: string | null; booking_mode: Database["public"]["Enums"]["booking_mode"]
+          buffer_minutes: number; contact_email: string | null; contact_phone: string | null; country: string
+          created_at: string; currency: string; deposit_percent: number; done_for_you: boolean; hold_minutes: number
+          horizon_days: number; id: string; lead_time_minutes: number; locale: string; logo_path: string | null
+          name: string; onboarding_step: string; primary_color: string; refund_rule: Json; request_expiry_hours: number
+          slot_step_minutes: number; slug: string; status: Database["public"]["Enums"]["studio_status"]
+          timezone: string; went_live_at: string | null
+        }
+        Insert: {
+          accent_color?: string; address?: string | null; booking_mode?: Database["public"]["Enums"]["booking_mode"]
+          buffer_minutes?: number; contact_email?: string | null; contact_phone?: string | null; country: string
+          created_at?: string; currency: string; deposit_percent?: number; done_for_you?: boolean; hold_minutes?: number
+          horizon_days?: number; id?: string; lead_time_minutes?: number; locale?: string; logo_path?: string | null
+          name: string; onboarding_step?: string; primary_color?: string; refund_rule?: Json; request_expiry_hours?: number
+          slot_step_minutes?: number; slug: string; status?: Database["public"]["Enums"]["studio_status"]
+          timezone: string; went_live_at?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["studios"]["Insert"]>
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          billing_provider: string; current_period_end: string | null; plan: string; setup_fee_minor: number | null
+          setup_fee_paid_at: string | null; status: string; stripe_customer_id: string | null
+          stripe_subscription_id: string | null; studio_id: string; updated_at: string
+        }
+        Insert: {
+          billing_provider: string; current_period_end?: string | null; plan?: string; setup_fee_minor?: number | null
+          setup_fee_paid_at?: string | null; status?: string; stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null; studio_id: string; updated_at?: string
+        }
+        Update: Partial<Database["public"]["Tables"]["subscriptions"]["Insert"]>
+        Relationships: []
+      }
+      webhook_events: {
+        Row: { error: string | null; event_id: string; payload: Json; processed_at: string | null; provider: Provider; received_at: string }
+        Insert: { error?: string | null; event_id: string; payload: Json; processed_at?: string | null; provider: Provider; received_at?: string }
+        Update: { error?: string | null; event_id?: string; payload?: Json; processed_at?: string | null; provider?: Provider; received_at?: string }
+        Relationships: []
+      }
+    }
+    Views: { [_ in never]: never }
+    Functions: {
+      apply_payment_success: {
+        Args: { p_method: string; p_payer_phone: string | null; p_payment: string; p_provider_payment_id: string }
+        Returns: string
+      }
+      busy_ranges: {
+        Args: { p_from: string; p_studio: string; p_to: string }
+        Returns: { busy: string; room_id: string }[]
+      }
+      is_member: { Args: { p_studio: string }; Returns: boolean }
+      is_owner: { Args: { p_studio: string }; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mark_refund_done: { Args: { p_reference: string; p_refund: string }; Returns: undefined }
+      studio_is_live: { Args: { p_studio: string }; Returns: boolean }
+    }
+    Enums: {
+      booking_mode: "request" | "instant"
+      booking_status:
+        | "hold" | "pending_approval" | "confirmed" | "declined" | "expired"
+        | "cancelled_by_client" | "cancelled_by_studio" | "completed"
+      member_role: "owner" | "staff"
+      payment_provider: "stripe" | "cinetpay"
+      payment_status: "pending" | "succeeded" | "failed" | "expired"
+      pricing_kind: "hourly" | "block" | "service"
+      refund_status: "pending" | "processing" | "succeeded" | "failed" | "manual_required" | "manual_done"
+      studio_status: "draft" | "live" | "suspended"
+    }
+    CompositeTypes: { [_ in never]: never }
+  }
+}
+
+export type Tables<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"]
+export type TablesInsert<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Insert"]
+export type Enums<T extends keyof Database["public"]["Enums"]> = Database["public"]["Enums"][T]
