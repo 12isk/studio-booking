@@ -91,3 +91,11 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - Solo developer, 10–15 h/week. Prefer the simplest thing that ships.
 - Ask clarifying questions when a requirement is unclear instead of assuming.
 - Keep PRs small and focused on one user story.
+
+## Pending
+
+- Decide how Ivorian studios pay deposits without CinetPay (CinetPay needs a registered company): manual deposit flow (recommended), Paystack CI starter account, or Stripe first. Changes week 3.
+- Local: Node 24 LTS, `npm ci`, confirm 41 tests and `/connexion` login (owner of `demo-abidjan`).
+- Domain + Vercel + env vars; Supabase Auth Site URL and exact redirect URLs; Resend domain; Stripe platform + Connect.
+- Real partner data to replace the seed; 5–8 studio interviews.
+- Schedule the pg_cron tick once the app URL exists.
