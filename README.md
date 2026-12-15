@@ -8,6 +8,7 @@ Technical plan: https://claude.ai/artifact/9y94cBLMsBWrEx9sL7ajNs · PRD: https:
 
 ```bash
 cp .env.example .env.local   # fill in the publishable key (and the secret key when needed)
+# Node 22.12+ (see .nvmrc). Older Node makes npm skip the vitest/rolldown native binding.
 npm install
 npm run dev                  # app: http://localhost:3000, a studio: http://demo-abidjan.localhost:3000
 npm test                     # unit tests (slots, pricing, time zones, host parsing)
