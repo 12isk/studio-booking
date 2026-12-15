@@ -27,6 +27,8 @@ export type Quote = {
 
 export class PricingError extends Error {}
 
+export const MIN_DEPOSIT_MINOR: Record<Currency, number> = { EUR: 50, XOF: 100 };
+
 const perMinutes = (hourly: number, minutes: number) => Math.round((hourly * minutes) / 60);
 
 /** minutes = real elapsed minutes of the session (from UTC instants), so DST nights bill correctly. */
@@ -59,7 +61,10 @@ export function quote(input: {
   }
 
   const totalMinor = lines.reduce((s, l) => s + l.amountMinor, 0);
-  return { currency, minutes, lines, totalMinor, depositPercent, depositMinor: deposit(totalMinor, depositPercent, currency) };
+  const depositMinor = deposit(totalMinor, depositPercent, currency);
+  // Providers refuse tiny charges (Stripe EUR: 0.50; CinetPay XOF: 100).
+  if (depositMinor < MIN_DEPOSIT_MINOR[currency]) throw new PricingError("deposit_below_minimum");
+  return { currency, minutes, lines, totalMinor, depositPercent, depositMinor };
 }
 
 /** Deposit rounds up (never under-collects), capped at the total.

@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getRooms, getStudioByHost } from "@/lib/tenant";
 import { getDictionary } from "@/lib/i18n";
+import { decodeHostParam } from "@/lib/host";
 
 export async function generateMetadata({ params }: PageProps<"/s/[host]">): Promise<Metadata> {
-  const studio = await getStudioByHost(decodeURIComponent((await params).host));
+  const host = decodeHostParam((await params).host);
+  const studio = host ? await getStudioByHost(host) : null;
   return { title: studio?.name ?? "Studio" };
 }
 
@@ -19,9 +21,9 @@ export default function StudioHomePage({ params }: PageProps<"/s/[host]">) {
 }
 
 async function StudioHome({ params }: { params: Promise<{ host: string }> }) {
-  const host = decodeURIComponent((await params).host);
-  const studio = await getStudioByHost(host);
-  if (!studio) notFound();
+  const host = decodeHostParam((await params).host);
+  const studio = host ? await getStudioByHost(host) : null;
+  if (!host || !studio) notFound();
   const t = getDictionary(studio.locale);
   const rooms = await getRooms(host, studio.id);
 

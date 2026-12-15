@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { parseHost, normalizeHost } from "@/lib/host";
+import { parseHost, normalizeHost, SLUG_RE } from "@/lib/host";
 
 const ROOT = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost";
 
@@ -11,7 +11,7 @@ export async function proxy(request: NextRequest) {
 
   // Preview deployments: ?studio=<slug> renders that studio's public site.
   const previewSlug = url.searchParams.get("studio");
-  if (target.kind === "app" && previewSlug && host.endsWith(".vercel.app")) {
+  if (target.kind === "app" && previewSlug && SLUG_RE.test(previewSlug) && host.endsWith(".vercel.app")) {
     url.pathname = `/s/${previewSlug}.${ROOT}${url.pathname}`;
     return NextResponse.rewrite(url);
   }

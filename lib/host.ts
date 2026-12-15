@@ -21,3 +21,14 @@ export function parseHost(rawHost: string, rootDomain: string): HostTarget {
   }
   return { kind: "custom", hostname: host };
 }
+
+// Route param from /s/[host]. Malformed percent-encoding means no studio, not a 500.
+export function decodeHostParam(raw: string): string | null {
+  try {
+    return normalizeHost(decodeURIComponent(raw));
+  } catch {
+    return null;
+  }
+}
+
+export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;

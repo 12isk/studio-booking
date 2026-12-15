@@ -20,6 +20,7 @@ export function LoginForm() {
         <input name="email" type="email" required autoComplete="email" placeholder={fr.auth.email} className={input} />
         <button disabled={mlPending} className="w-full rounded-lg border border-neutral-300 px-4 py-2">{fr.auth.magicLink}</button>
         {mlState.sent && <p className="text-sm text-green-700">{fr.auth.linkSent}</p>}
+        {mlState.error && <p className="text-sm text-red-700">{fr.auth.linkError}</p>}
       </form>
     </div>
   );

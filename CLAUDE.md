@@ -73,6 +73,18 @@ tests/                 vitest unit tests
 - `cacheComponents` is on: request data (cookies, params) must sit inside `<Suspense>`; cached reads use `"use cache"` + `cacheTag` + `cacheLife`.
 - Any action that changes what a public studio page shows (settings save, go-live) must call `revalidateTag(hostTag(host), "max")` for each of the studio's hosts, or the page stays stale for a few minutes.
 - `npm run typecheck` runs `next typegen` first so `PageProps`/`LayoutProps` route types exist.
+- `notFound()` inside a streamed Suspense boundary renders the 404 page with HTTP 200. Fine for now; revisit for SEO when the studio page is built.
+
+## Database guards (migration v1_review_fixes)
+
+Triggers that run only when `current_user = 'authenticated'` (dashboard users). Server code (service role) and security-definer functions are not affected.
+- Staff can't move a booking into or out of `hold`/`expired`, can't insert a `hold`, can't change `studio_id`. Payment status changes go through `apply_payment_success()`.
+- `occupied` is recomputed on every booking insert/update.
+- Owners can't enter or leave `suspended`, or change `country`, `currency`, `went_live_at` (platform admins can).
+- Owners can't set `studio_domains.verified_at`; the server sets it after the DNS check.
+- A studio always keeps one owner.
+- Test: `supabase/tests/rls_guards.sql` (rolls back, prints the outcomes).
+- Auth emails use `NEXT_PUBLIC_APP_URL`, never request headers. Keep the Supabase redirect allowlist exact (no wildcards).
 
 ## Working with me
 

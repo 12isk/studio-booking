@@ -1,8 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { z } from "zod";
 import { createSessionClient } from "@/lib/supabase/server";
+import { appUrl } from "@/lib/env";
 
 const Credentials = z.object({ email: z.email(), password: z.string().min(8) });
 
@@ -20,14 +20,14 @@ export async function signInWithPassword(_: AuthState, form: FormData): Promise<
 export async function sendMagicLink(_: AuthState, form: FormData): Promise<AuthState> {
   const email = z.email().safeParse(form.get("email"));
   if (!email.success) return { error: "invalid" };
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const supabase = await createSessionClient();
   const { error } = await supabase.auth.signInWithOtp({
     email: email.data,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/d`, shouldCreateUser: false },
+    options: { emailRedirectTo: `${appUrl()}/auth/callback?next=/d`, shouldCreateUser: false },
   });
-  return error ? { error: "failed" } : { sent: true };
+  // Same answer whether or not the account exists, so the form can't be used to probe emails.
+  if (error && error.status !== 400 && error.status !== 422) return { error: "failed" };
+  return { sent: true };
 }
 
 export async function signOut() {
