@@ -7,7 +7,7 @@ import { decodeHostParam } from "@/lib/host";
 import { getDictionary } from "@/lib/i18n";
 import { loadBusy, loadCatalog } from "@/lib/public-booking";
 import { durationChoices, sessionMinutes, slotsFor } from "@/lib/availability";
-import { localDateOf } from "@/lib/time";
+import { elapsedMinutes, localDateOf } from "@/lib/time";
 import { addDays, clock, dayLabel, durationLabel, offeringPrice } from "@/lib/format";
 import { formatMoney, type Currency } from "@/lib/money";
 import { DetailsForm } from "./details-form";
@@ -69,6 +69,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
     : [];
   const slot = slots.find((s) => s.start.toISOString() === sp.start) ?? null;
 
+  const recap = !slot; // once a slot is picked, the session ticket replaces the recap rows
   const chip = (active: boolean) =>
     `inline-flex h-10 items-center rounded-lg border px-3 text-[14px] transition-colors duration-150 ease-studio ${
       active ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink hover:bg-raised"
@@ -78,8 +79,9 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
     <main className="mx-auto w-full max-w-[640px] px-5 pt-8 pb-16 md:pt-12">
       <Link href="/" className="text-[14px] text-ink-2 hover:text-ink">{studio.name}</Link>
       <h1 className="mt-4 text-[32px] font-medium leading-tight tracking-[-0.02em]">{t.title}</h1>
+      {offering && recap && <div aria-hidden="true" className="mt-8 border-t border-line" />}
 
-      <Step label={t.offering} done={!!offering} value={offering?.name} change={href("offering", null)} changeLabel={t.change}>
+      <Step recap={recap} label={t.offering} done={!!offering} value={offering?.name} change={href("offering", null)} changeLabel={t.change}>
         <ul className="divide-y divide-line rounded-xl border border-line">
           {offerings.map((o) => (
             <li key={o.id}>
@@ -93,7 +95,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
       </Step>
 
       {offering && allowedRooms.length > 1 && (
-        <Step label={t.room} done={!!room} value={room?.name} change={href("room", null)} changeLabel={t.change}>
+        <Step recap={recap} label={t.room} done={!!room} value={room?.name} change={href("room", null)} changeLabel={t.change}>
           <div className="flex flex-wrap gap-2">
             {allowedRooms.map((r) => <Link key={r.id} href={href("room", r.id)} className={chip(false)}>{r.name}</Link>)}
           </div>
@@ -101,7 +103,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
       )}
 
       {offering && room && offering.kind === "hourly" && (
-        <Step label={t.duration} done={minutesChosen && !!minutes} value={minutes ? durationLabel(minutes, t) : undefined} change={href("minutes", null)} changeLabel={t.change}>
+        <Step recap={recap} label={t.duration} done={minutesChosen && !!minutes} value={minutes ? durationLabel(minutes, t) : undefined} change={href("minutes", null)} changeLabel={t.change}>
           <div className="flex flex-wrap gap-2">
             {durationChoices(offering).map((m) => <Link key={m} href={href("minutes", String(m))} className={`${chip(false)} timecode`}>{durationLabel(m, t)}</Link>)}
           </div>
@@ -109,7 +111,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
       )}
 
       {offering && room && minutesChosen && minutes && (
-        <Step label={t.day} done={!!date} value={date ? dayLabel(date, locale, "long") : undefined} change={href("date", null)} changeLabel={t.change}>
+        <Step recap={recap} label={t.day} done={!!date} value={date ? dayLabel(date, locale, "long") : undefined} change={href("date", null)} changeLabel={t.change}>
           <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
             {days.map((d) => (
               <Link key={d} href={href("date", d)} className={`${chip(false)} h-14 shrink-0 flex-col justify-center px-3 leading-tight`}>
@@ -122,7 +124,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
       )}
 
       {ready && (
-        <Step label={t.time} done={!!slot} value={slot ? `${clock(slot.start, studio.timezone)} – ${clock(slot.end, studio.timezone)}` : undefined} change={href("start", null)} changeLabel={t.change} mono>
+        <Step recap={recap} label={t.time} done={!!slot} value={slot ? `${clock(slot.start, studio.timezone)} – ${clock(slot.end, studio.timezone)}` : undefined} change={href("start", null)} changeLabel={t.change} mono>
           {slots.length ? (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {slots.map((s) => (
@@ -137,36 +139,57 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
         </Step>
       )}
 
-      {ready && slot && (
-        <section className="mt-10">
-          <h2 className="mb-4 text-[13px] text-ink-3">{t.details}</h2>
+      {ready && slot && (() => {
+        const real = elapsedMinutes(slot.start, slot.end);
+        const per = (priceMinor: number) => Math.round((priceMinor * real) / 60);
+        const changeLink = (key: (typeof ORDER)[number], text: string) => (
+          <Link key={key} href={href(key, null)} className="underline-offset-4 hover:text-ink hover:underline">{text}</Link>
+        );
+        return (
           <DetailsForm
             t={t}
             locale={locale}
-            timeZone={studio.timezone}
             holdMinutes={studio.hold_minutes}
-            summary={`${offering.name} · ${room.name} · ${dayLabel(date, locale, "long")}`}
+            ticket={{
+              room: room.name,
+              sub: `${offering.name} · ${studio.name}`,
+              date: dayLabel(date, locale, "long"),
+              time: `${clock(slot.start, studio.timezone)}–${clock(slot.end, studio.timezone)}`,
+            }}
+            pricing={{
+              baseMinor: offering.kind === "hourly" ? per(offering.priceMinor) : offering.priceMinor,
+              depositPercent: studio.deposit_percent,
+              currency,
+              addons: addons.map((a) => ({
+                id: a.id, name: a.name,
+                priceLabel: `${formatMoney(a.priceMinor, currency, locale)}${a.perHour ? ` ${t.perHour}` : ""}`,
+                amountMinor: a.perHour ? per(a.priceMinor) : a.priceMinor,
+              })),
+            }}
+            changeLinks={[changeLink("offering", t.offering), changeLink("date", t.day), changeLink("start", t.time)]}
             hidden={{ roomId: room.id, offeringId: offering.id, date, start: slot.start.toISOString(), minutes: offering.kind === "hourly" ? minutes : undefined }}
-            addons={addons.map((a) => ({ id: a.id, label: `${a.name} · ${formatMoney(a.priceMinor, currency, locale)}${a.perHour ? ` ${t.perHour}` : ""}` }))}
           />
-        </section>
-      )}
+        );
+      })()}
     </main>
   );
 }
 
-function Step(props: { label: string; done: boolean; value?: string; change: string; changeLabel: string; mono?: boolean; children: React.ReactNode }) {
+function Step(props: { recap: boolean; label: string; done: boolean; value?: string; change: string; changeLabel: string; mono?: boolean; children: React.ReactNode }) {
+  if (props.done) {
+    if (!props.recap) return null;
+    return (
+      <div className="flex min-h-12 items-center gap-4 border-b border-line py-2 text-[15px]">
+        <span className="w-24 shrink-0 text-[13px] text-ink-3">{props.label}</span>
+        <span className={`min-w-0 flex-1 truncate font-medium ${props.mono ? "timecode" : ""}`}>{props.value}</span>
+        <Link href={props.change} className="text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">{props.changeLabel}</Link>
+      </div>
+    );
+  }
   return (
     <section className="mt-8">
-      <div className="mb-3 flex h-6 items-center justify-between">
-        <h2 className="text-[13px] text-ink-3">{props.label}</h2>
-        {props.done && <Link href={props.change} className="text-[13px] text-ink-2 underline-offset-4 hover:underline">{props.changeLabel}</Link>}
-      </div>
-      {props.done ? (
-        <p className={`flex h-12 items-center rounded-xl border border-line bg-raised px-4 text-[15px] font-medium ${props.mono ? "timecode" : ""}`}>{props.value}</p>
-      ) : (
-        props.children
-      )}
+      <h2 className="mb-3 text-[13px] text-ink-3">{props.label}</h2>
+      {props.children}
     </section>
   );
 }

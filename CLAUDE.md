@@ -94,7 +94,8 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - Tokens in `app/globals.css`: graphite ramp (`bg`, `surface`, `raised`, `ink`, `ink-2`, `ink-3`, `line`), `stone` for landing/sign-in, one accent `rec` (#d9481c; `rec-ink` #b93d14 for text).
 - Type: DM Sans (400/500), Geist Mono via `.timecode` for times, amounts, references, hosts.
 - Signature: `RecDot` (components/logo.tsx) marks only what is live now. Never decoration.
-- Moments: landing `SessionPass` object; dashboard week 2 = day timeline, one row per room, bookings as blocks.
+- Moments: landing `SessionPass` object; booking flow `SessionTicket` (components/session-ticket.tsx) with live total and deposit; dashboard day timeline, one row per room, bookings as blocks, plus a day sessions list.
+- Studio page shows "Ouvert jusqu'à …" with a RecDot only while open (`openState`), and hours grouped by `groupHours`. Prices always read `price / duration`.
 - Icons: lucide 16px, stroke 1.5, ink-2/ink-3. Radius: controls 8, cards 12, panels 16. Easing `ease-studio`, 150ms.
 - Studio public pages use the studio's `--brand` only as a small accent, never as a surface.
 

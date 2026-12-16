@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { RecDot } from "@/components/logo";
 import { Timeline, rulerRange, type TimelineItem, type TimelineRow } from "@/components/timeline";
 import { getStudioContext } from "@/lib/dashboard";
 import { loadCalendar } from "@/lib/calendar";
@@ -84,6 +85,10 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
   const seg = (active: boolean) =>
     `inline-flex h-8 items-center rounded-md px-3 text-[13px] transition-colors duration-150 ease-studio ${active ? "bg-surface font-medium text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]" : "text-ink-2 hover:text-ink"}`;
   const iconBtn = "flex size-8 items-center justify-center rounded-lg border border-line-strong text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink";
+  const sessions = view === "day"
+    ? cal.bookings.filter((b) => startsOn(date, b.start)).sort((a, b) => a.start.getTime() - b.start.getTime())
+    : [];
+  const roomName = (id: string) => cal.rooms.find((r) => r.id === id)?.name ?? "";
   const count = rows.reduce((n, r) => n + r.items.filter((i) => i.kind !== "blocked").length, 0);
 
   return (
@@ -118,6 +123,33 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
           <Legend className="border border-line-strong bg-raised" label={t.hold} />
           <Legend className="bg-[repeating-linear-gradient(135deg,#f4f4f5_0_3px,#dcdcde_3px_6px)]" label={t.blocked} />
         </div>
+
+        {view === "day" && (
+          <section className="mt-10 max-w-[880px]">
+            <h2 className="text-[13px] text-ink-3">{t.sessions}</h2>
+            {sessions.length ? (
+              <ul className="mt-3 divide-y divide-line border-y border-line">
+                {sessions.map((b) => (
+                  <li key={b.id} className="grid min-h-12 grid-cols-[112px_1fr_auto] items-center gap-4 py-2 text-[14px] sm:grid-cols-[112px_1fr_140px_160px_104px]">
+                    <span className="timecode text-ink">{clock(b.start, tz)}–{clock(b.end, tz)}</span>
+                    <span className="truncate font-medium">{b.guestName}</span>
+                    <span className="hidden truncate text-ink-2 sm:block">{roomName(b.roomId)}</span>
+                    <span className="hidden items-center gap-2 text-ink-2 sm:flex">
+                      {b.start <= now && now < b.end && b.status === "confirmed" && <RecDot />}
+                      {t[b.status]}
+                    </span>
+                    <span className="timecode text-right text-[12px] text-ink-3">{b.reference}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-3 flex min-h-12 items-center justify-between gap-4 border-y border-line text-[14px]">
+                <span className="text-ink-2">{t.emptyDay}</span>
+                <Link href={`/d/${slug}/reservation`} className="text-ink underline-offset-4 hover:underline">{t.addBooking}</Link>
+              </div>
+            )}
+          </section>
+        )}
       </main>
     </>
   );
