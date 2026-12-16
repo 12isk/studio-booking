@@ -118,11 +118,11 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 
 ## Pending
 
-- Decide how Ivorian studios pay deposits without CinetPay (CinetPay needs a registered company): manual deposit flow (recommended), Paystack CI starter account, or Stripe first. Changes week 3.
-- Local: Node 24 LTS, `npm ci`, confirm 57 tests and `/connexion` login (owner of `demo-abidjan`).
-- Add `SUPABASE_SECRET_KEY` (local `.env.local` + Vercel) so guest holds work; test a real hold end to end.
+- Decide how Ivorian studios pay deposits without CinetPay (CinetPay needs a registered company): manual deposit flow (recommended), Paystack CI starter account, or Stripe first. Blocks week 3.
+- Mix & Master: decide whether it books a room slot (service with a duration) or is a request with no slot.
+- Local: clone the repo with git (the current PC folder is a file copy), copy `.env.local`, Node 24 LTS, `npm install`, confirm 69 tests and `/connexion` login (owner of `demo-abidjan`).
+- Add `SUPABASE_SECRET_KEY` (local `.env.local` + Vercel) so guest holds work; test a real hold end to end; try `/d/demo-abidjan/tarifs` signed in.
 - Partner uses the dashboard as their real calendar for a week (week 2 gate).
 - Domain + Vercel + env vars; Supabase Auth Site URL and exact redirect URLs; Resend domain; Stripe platform + Connect.
-- Mix & Master: decide whether it books a room slot (service with a duration) or is a request with no slot.
 - Real partner data to replace the seed (AKANMUSIK recording prices are on demo-abidjan since 2026-12-16); 5–8 studio interviews.
 - Schedule the pg_cron tick once the app URL exists.
