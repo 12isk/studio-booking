@@ -55,11 +55,13 @@ proxy.ts               host -> /s/[host] rewrite, session refresh on app host
 app/
   s/[host]/            public studio site (French paths: /reserver, /r/[ref], /mes-reservations)
   connexion/ auth/     staff sign-in
-  d/                   dashboard (/d/[slug]/... from week 2)
+  d/                   dashboard: /d (studio list), /d/[slug] calendar (day/week), /reservation (manual), /blocages
   onboarding/ admin/   week 6-7
   api/                 webhooks/{stripe,cinetpay/[accountId]}, cron/tick, ics/[token], availability
 lib/
   host.ts tenant.ts theme.ts time.ts slots.ts pricing.ts money.ts
+  catalog.ts availability.ts public-booking.ts booking.ts   public booking flow
+  dashboard.ts calendar.ts manual.ts format.ts              dashboard
   payments/            provider interface + adapters (week 3: CinetPay, week 5: Stripe)
   supabase/            anon, server (session), browser, admin (service role)
   i18n/                fr.ts (default), en.ts
@@ -96,6 +98,16 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - Icons: lucide 16px, stroke 1.5, ink-2/ink-3. Radius: controls 8, cards 12, panels 16. Easing `ease-studio`, 150ms.
 - Studio public pages use the studio's `--brand` only as a small accent, never as a surface.
 
+## Booking flow (week 2)
+
+- `/s/[host]/reserver` is server-rendered from URL params (offering, room, minutes, date, start); only the details form is a client component.
+- `createHold` (server action) plans the hold with `planHold` (pure, tested), then inserts with the admin client. Needs `SUPABASE_SECRET_KEY`; without it the form shows "unavailable".
+- Hold limit per guest (phone or email): 1 active hold, 4 online bookings per hour (`holdLimitReached`).
+- `guest_email` is nullable (manual bookings); online bookings still require it (Zod). Migration `v2_guest_email_optional`.
+- Dashboard writes use the session client, so RLS and the guard triggers apply. Timeline positions use `wallMinutes` (DST-safe).
+- Concurrency test: `supabase/tests/concurrency.sh` (20 parallel inserts on one slot, expects 1 success).
+- Open minor items: hours table shows studio-wide hours only; `?studio=` preview doesn't carry into /reserver; `/api/availability` returns `[]` for an unknown offering; no `aria-current` on chips; dashboard copy French-only; date chips show 14 days regardless of horizon.
+
 ## Working with me
 
 - Solo developer, 10–15 h/week. Prefer the simplest thing that ships.
@@ -105,7 +117,9 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 ## Pending
 
 - Decide how Ivorian studios pay deposits without CinetPay (CinetPay needs a registered company): manual deposit flow (recommended), Paystack CI starter account, or Stripe first. Changes week 3.
-- Local: Node 24 LTS, `npm ci`, confirm 41 tests and `/connexion` login (owner of `demo-abidjan`).
+- Local: Node 24 LTS, `npm ci`, confirm 57 tests and `/connexion` login (owner of `demo-abidjan`).
+- Add `SUPABASE_SECRET_KEY` (local `.env.local` + Vercel) so guest holds work; test a real hold end to end.
+- Partner uses the dashboard as their real calendar for a week (week 2 gate).
 - Domain + Vercel + env vars; Supabase Auth Site URL and exact redirect URLs; Resend domain; Stripe platform + Connect.
 - Real partner data to replace the seed; 5–8 studio interviews.
 - Schedule the pg_cron tick once the app URL exists.
