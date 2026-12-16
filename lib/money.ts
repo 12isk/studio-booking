@@ -14,3 +14,6 @@ export function formatMoney(amountMinor: number, currency: Currency, locale: "fr
 /** CinetPay needs XOF amounts in multiples of 5. */
 export const roundUpTo5 = (n: number) => Math.ceil(n / 5) * 5;
 export const roundDownTo5 = (n: number) => Math.floor(n / 5) * 5;
+
+/** Short label for form fields ("Prix total (F CFA)"). */
+export const currencyLabel = (c: Currency) => (c === "XOF" ? "F CFA" : "€");

@@ -14,9 +14,10 @@ export const en: Dictionary = {
     details: "Your details", name: "Name", phone: "Phone", email: "Email", note: "Message for the studio",
     addons: "Extras", perHour: "/ h", from: "from", change: "Change", noSlots: "No free slots that day.",
     submit: "Hold this slot", total: "Total", deposit: "Deposit", balance: "Balance paid at the studio",
-    heldTitle: "Slot held", heldBody: "Your slot is held for 10 minutes. Online deposit payment is coming very soon.",
+    heldTitle: "Slot held", heldBody: "Your slot is held for {minutes} minutes. Online deposit payment is coming very soon.",
     reference: "Reference", hours: "Opening hours", closed: "Closed", hoursUnit: "h",
     errors: {
+      limit: "You already have a slot on hold. Finish it or wait a few minutes.",
       invalid: "Check the form fields.", phone: "Invalid phone number.",
       offering: "This service isn't available in this room.", duration: "Length not available.",
       slot: "This slot is no longer available.", pricing: "Amount too low for an online payment.",
@@ -31,7 +32,7 @@ export const en: Dictionary = {
     room: "Room", allRooms: "All rooms", date: "Date", start: "Start", end: "End", guest: "Client", price: "Total price",
     status: "Status", save: "Save", reason: "Reason", add: "Add", remove: "Remove", countOne: "booking", countMany: "bookings", upcoming: "Upcoming",
     saved: "Saved.", taken: "This slot overlaps another booking.", invalid: "Check the fields.",
-    failed: "Could not save.", endBeforeStart: "End must be after start.", noBlocks: "No upcoming blocked time.",
+    failed: "Could not save.", sameTime: "Start and end are the same.", dstGap: "This time doesn't exist that day (clock change).", noBlocks: "No upcoming blocked time.",
     manualHint: "Booking taken by phone or in person. No online deposit.",
   },
   landing: {

@@ -38,7 +38,7 @@ export type Database = {
       bookings: {
         Row: {
           cancel_reason: string | null; cancelled_at: string | null; confirmed_at: string | null; created_at: string
-          created_by: string | null; currency: string; deposit_minor: number; during: string; guest_email: string
+          created_by: string | null; currency: string; deposit_minor: number; during: string; guest_email: string | null
           guest_name: string; guest_note: string | null; guest_phone: string; hold_expires_at: string | null; id: string
           occupied: string; offering_id: string | null; price_snapshot: Json; reference: string; refund_rule_snapshot: Json
           reminder_sent_at: string | null; request_expires_at: string | null; room_id: string; source: string
@@ -46,7 +46,7 @@ export type Database = {
         }
         Insert: {
           cancel_reason?: string | null; cancelled_at?: string | null; confirmed_at?: string | null; created_at?: string
-          created_by?: string | null; currency: string; deposit_minor: number; during: string; guest_email: string
+          created_by?: string | null; currency: string; deposit_minor: number; during: string; guest_email?: string | null
           guest_name: string; guest_note?: string | null; guest_phone: string; hold_expires_at?: string | null; id?: string
           occupied?: string; offering_id?: string | null; price_snapshot: Json; reference?: string; refund_rule_snapshot: Json
           reminder_sent_at?: string | null; request_expires_at?: string | null; room_id: string; source?: string

@@ -1,7 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { normalizeHost } from "@/lib/host";
-import { HoldInput, isSlotTaken, planHold, type HoldError } from "@/lib/booking";
+import { HoldInput, holdLimitReached, isSlotTaken, planHold, type HoldError } from "@/lib/booking";
 import { loadBusy, loadCatalog } from "@/lib/public-booking";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Currency } from "@/lib/money";
@@ -38,7 +38,16 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
     console.error("createHold: service role not configured", e);
     return { status: "error", error: "unavailable" };
   }
-  const { data, error } = await admin.from("bookings").insert(result.plan.row).select("reference").single();
+  const row = result.plan.row;
+  const { data: recent, error: recentError } = await admin
+    .from("bookings").select("status, hold_expires_at, created_at")
+    .eq("studio_id", row.studio_id).eq("source", "online")
+    .or(`guest_phone.eq.${row.guest_phone},guest_email.eq.${row.guest_email}`)
+    .gte("created_at", new Date(Date.now() - 3_600_000).toISOString());
+  if (recentError) { console.error("createHold limit check", recentError); return { status: "error", error: "unavailable" }; }
+  if (holdLimitReached(recent ?? [], new Date())) return { status: "error", error: "limit" };
+
+  const { data, error } = await admin.from("bookings").insert(row).select("reference").single();
   if (isSlotTaken(error)) return { status: "error", error: "slot_taken" };
   if (error || !data) {
     console.error("createHold insert failed", error);

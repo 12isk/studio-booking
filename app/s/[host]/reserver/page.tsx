@@ -12,7 +12,11 @@ import { addDays, clock, dayLabel, durationLabel, offeringPrice } from "@/lib/fo
 import { formatMoney, type Currency } from "@/lib/money";
 import { DetailsForm } from "./details-form";
 
-export const metadata: Metadata = { title: "Réserver" };
+export async function generateMetadata({ params }: PageProps<"/s/[host]/reserver">): Promise<Metadata> {
+  const host = decodeHostParam((await params).host);
+  const cat = host ? await loadCatalog(host) : null;
+  return { title: cat ? `${getDictionary(cat.studio.locale).booking.title} · ${cat.studio.name}` : "Studio" };
+}
 
 type Search = { offering?: string; room?: string; minutes?: string; date?: string; start?: string };
 
@@ -140,6 +144,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
             t={t}
             locale={locale}
             timeZone={studio.timezone}
+            holdMinutes={studio.hold_minutes}
             summary={`${offering.name} · ${room.name} · ${dayLabel(date, locale, "long")}`}
             hidden={{ roomId: room.id, offeringId: offering.id, date, start: slot.start.toISOString(), minutes: offering.kind === "hourly" ? minutes : undefined }}
             addons={addons.map((a) => ({ id: a.id, label: `${a.name} · ${formatMoney(a.priceMinor, currency, locale)}${a.perHour ? ` ${t.perHour}` : ""}` }))}

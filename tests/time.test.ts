@@ -42,3 +42,14 @@ describe("helpers", () => {
     expect(toRange(r.start, r.end)).toBe("[2027-01-10T10:00:00.000Z,2027-01-10T12:00:00.000Z)");
   });
 });
+
+import { wallMinutes } from "@/lib/time";
+describe("wallMinutes", () => {
+  it("matches the wall clock on both DST Sundays in Paris", () => {
+    expect(wallMinutes("2027-03-28", new Date("2027-03-28T12:00:00Z"), "Europe/Paris")).toBe(14 * 60);
+    expect(wallMinutes("2027-10-31", new Date("2027-10-31T13:00:00Z"), "Europe/Paris")).toBe(14 * 60);
+  });
+  it("counts past midnight as minutes after 24:00", () => {
+    expect(wallMinutes("2027-01-16", new Date("2027-01-17T01:30:00Z"), "Africa/Abidjan")).toBe(25 * 60 + 30);
+  });
+});

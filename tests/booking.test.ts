@@ -90,3 +90,19 @@ describe("localSpan", () => {
     expect(localSpan("2027-03-28", "02:30", "04:00", "Europe/Paris")).toBeNull();
   });
 });
+
+import { holdLimitReached } from "@/lib/booking";
+import { localSpanChecked } from "@/lib/manual";
+describe("hold limits and manual spans", () => {
+  const now = new Date("2027-01-10T12:00:00Z");
+  it("blocks a second active hold and a fifth hold in an hour", () => {
+    expect(holdLimitReached([{ status: "hold", hold_expires_at: "2027-01-10T12:05:00Z", created_at: "2027-01-10T11:55:00Z" }], now)).toBe(true);
+    const expired = { status: "expired", hold_expires_at: "2027-01-10T11:10:00Z", created_at: "2027-01-10T11:30:00Z" };
+    expect(holdLimitReached([expired, expired, expired], now)).toBe(false);
+    expect(holdLimitReached([expired, expired, expired, expired], now)).toBe(true);
+  });
+  it("tells same-time and DST-gap apart", () => {
+    expect(localSpanChecked("2027-01-16", "10:00", "10:00", "Africa/Abidjan")).toEqual({ error: "sameTime" });
+    expect(localSpanChecked("2027-03-28", "02:30", "04:00", "Europe/Paris")).toEqual({ error: "dstGap" });
+  });
+});

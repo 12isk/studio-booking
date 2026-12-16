@@ -11,13 +11,14 @@ type Props = {
   addons: { id: string; label: string }[];
   timeZone: string;
   summary: string;
+  holdMinutes: number;
 };
 
 const input =
   "h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-[16px] text-ink placeholder:text-ink-3 transition-colors duration-150 ease-studio focus-visible:border-ink focus-visible:outline-none";
 const label = "mb-1.5 block text-[13px] font-medium text-ink-2";
 
-export function DetailsForm({ t, locale, hidden, addons, timeZone, summary }: Props) {
+export function DetailsForm({ t, locale, hidden, addons, timeZone, summary, holdMinutes }: Props) {
   const [state, action, pending] = useActionState<HoldState, FormData>(createHold, { status: "idle" });
 
   if (state.status === "held") {
@@ -33,7 +34,7 @@ export function DetailsForm({ t, locale, hidden, addons, timeZone, summary }: Pr
           <div className="flex h-11 items-center justify-between"><dt className="text-ink-2">{t.total}</dt><dd className="timecode">{formatMoney(state.totalMinor, state.currency, locale)}</dd></div>
           <div className="flex h-11 items-center justify-between"><dt className="text-ink-2">{t.deposit}</dt><dd className="timecode font-medium">{formatMoney(state.depositMinor, state.currency, locale)}</dd></div>
         </dl>
-        <p className="mt-6 text-[14px] text-ink-2">{t.heldBody}</p>
+        <p className="mt-6 text-[14px] text-ink-2">{t.heldBody.replace("{minutes}", String(holdMinutes))}</p>
       </div>
     );
   }

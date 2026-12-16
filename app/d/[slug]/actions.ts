@@ -3,13 +3,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getStudioContext } from "@/lib/dashboard";
 import { createSessionClient } from "@/lib/supabase/server";
-import { BlockInput, ManualBooking, localSpan } from "@/lib/manual";
+import { BlockInput, ManualBooking, localSpanChecked } from "@/lib/manual";
 import { toE164, isSlotTaken } from "@/lib/booking";
 import { toRange } from "@/lib/time";
 import { MINOR_PER_UNIT, type Currency } from "@/lib/money";
 import type { Json } from "@/lib/database.types";
 
-export type FormState = { status: "idle" | "saved" | "error"; message?: "invalid" | "phone" | "taken" | "failed" | "endBeforeStart"; reference?: string };
+export type FormState = { status: "idle" | "saved" | "error"; message?: "invalid" | "phone" | "taken" | "failed" | "sameTime" | "dstGap"; reference?: string };
 
 const field = (form: FormData, k: string) => form.get(k) ?? undefined;
 
@@ -19,8 +19,8 @@ export async function createManualBooking(slug: string, _: FormState, form: Form
   const parsed = ManualBooking.safeParse(Object.fromEntries(["roomId", "date", "start", "end", "name", "phone", "email", "status", "price", "note"].map((k) => [k, field(form, k)])));
   if (!parsed.success) return { status: "error", message: "invalid" };
   const d = parsed.data;
-  const span = localSpan(d.date, d.start, d.end, ctx.studio.timezone);
-  if (!span) return { status: "error", message: "endBeforeStart" };
+  const span = localSpanChecked(d.date, d.start, d.end, ctx.studio.timezone);
+  if ("error" in span) return { status: "error", message: span.error };
   const phone = toE164(d.phone, ctx.studio.country);
   if (!phone) return { status: "error", message: "phone" };
   const currency = ctx.studio.currency as Currency;
@@ -29,7 +29,7 @@ export async function createManualBooking(slug: string, _: FormState, form: Form
   const supabase = await createSessionClient();
   const { data, error } = await supabase.from("bookings").insert({
     studio_id: ctx.studio.id, room_id: d.roomId, during: toRange(span.start, span.end), status: d.status, source: "manual",
-    guest_name: d.name, guest_phone: phone, guest_email: d.email.toLowerCase(), guest_note: d.note || null,
+    guest_name: d.name, guest_phone: phone, guest_email: d.email ? d.email.toLowerCase() : null, guest_note: d.note || null,
     currency, total_minor: total, deposit_minor: 0, price_snapshot: { manual: true, totalMinor: total } as Json,
     refund_rule_snapshot: ctx.studio.refund_rule as Json, created_by: ctx.userId,
     confirmed_at: d.status === "confirmed" ? new Date().toISOString() : null,
@@ -44,8 +44,8 @@ export async function createBlock(slug: string, _: FormState, form: FormData): P
   const ctx = await getStudioContext(slug);
   const parsed = BlockInput.safeParse(Object.fromEntries(["roomId", "date", "start", "end", "reason"].map((k) => [k, field(form, k)])));
   if (!parsed.success) return { status: "error", message: "invalid" };
-  const span = localSpan(parsed.data.date, parsed.data.start, parsed.data.end, ctx.studio.timezone);
-  if (!span) return { status: "error", message: "endBeforeStart" };
+  const span = localSpanChecked(parsed.data.date, parsed.data.start, parsed.data.end, ctx.studio.timezone);
+  if ("error" in span) return { status: "error", message: span.error };
   const supabase = await createSessionClient();
   const { error } = await supabase.from("blocked_slots").insert({
     studio_id: ctx.studio.id, room_id: parsed.data.roomId || null, during: toRange(span.start, span.end),

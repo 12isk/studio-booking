@@ -53,3 +53,12 @@ export function parseRange(range: string): { start: Date; end: Date } {
   const iso = (s: string) => new Date(s.replace(" ", "T").replace(/([+-]\d\d)$/, "$1:00"));
   return { start: iso(m[1]), end: iso(m[2]) };
 }
+
+/** Wall-clock minutes of an instant counted from local midnight of `date` (e.g. 25:30 = 01:30 the next day).
+ *  Unlike elapsed time, this matches rulers and opening hours on DST days. */
+export function wallMinutes(date: string, instant: Date, timeZone: string): number {
+  const t = new TZDate(instant.getTime(), timeZone);
+  const [y, m, d] = date.split("-").map(Number);
+  const dayDiff = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(y, m - 1, d)) / 86_400_000);
+  return dayDiff * 1440 + t.getHours() * 60 + t.getMinutes();
+}

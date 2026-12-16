@@ -17,13 +17,13 @@ export const HoldInput = z.object({
   addonIds: z.array(z.uuid()).max(10).default([]),
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().min(6).max(24),
-  email: z.email().max(120),
+  email: z.string().trim().pipe(z.email().max(120)),
   note: z.string().trim().max(500).optional(),
 });
 export type HoldInput = z.infer<typeof HoldInput>;
 
 export type HoldError =
-  | "invalid" | "phone" | "offering" | "duration" | "slot" | "pricing" | "slot_taken" | "unavailable";
+  | "invalid" | "phone" | "offering" | "duration" | "slot" | "pricing" | "slot_taken" | "unavailable" | "limit";
 
 export type HoldPlan = {
   row: {
@@ -98,3 +98,11 @@ export function planHold(input: HoldInput, ctx: HoldContext): { ok: true; plan: 
 
 /** Postgres exclusion_violation: someone took the slot between the page load and the click. */
 export const isSlotTaken = (error: { code?: string } | null) => error?.code === "23P01";
+
+/** Anti-hoarding: one active hold per phone or email per studio, and at most HOLDS_PER_HOUR new holds an hour. */
+export const HOLDS_PER_HOUR = 4;
+export function holdLimitReached(recent: { status: string; hold_expires_at: string | null; created_at: string }[], now: Date): boolean {
+  const active = recent.some((b) => b.status === "hold" && b.hold_expires_at && Date.parse(b.hold_expires_at) > now.getTime());
+  const lastHour = recent.filter((b) => Date.parse(b.created_at) > now.getTime() - 3_600_000).length;
+  return active || lastHour >= HOLDS_PER_HOUR;
+}

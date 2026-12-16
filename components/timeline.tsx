@@ -1,4 +1,4 @@
-import { localToUtc } from "@/lib/time";
+import { wallMinutes } from "@/lib/time";
 import { hhmm } from "@/lib/format";
 
 export type TimelineItem = {
@@ -22,10 +22,7 @@ export function Timeline({ rows, startMinute, endMinute, timeZone, now, labels }
   const ticks: number[] = [];
   for (let m = Math.ceil(startMinute / step) * step; m <= endMinute; m += step) ticks.push(m);
   const pct = (m: number) => `${((m - startMinute) / span) * 100}%`;
-  const minuteOf = (date: string, instant: Date) => {
-    const midnight = localToUtc(date, 0, timeZone) ?? localToUtc(date, 60, timeZone)!;
-    return (instant.getTime() - midnight.getTime()) / 60_000;
-  };
+  const minuteOf = (date: string, instant: Date) => wallMinutes(date, instant, timeZone);
 
   return (
     <div className="overflow-x-auto">

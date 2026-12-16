@@ -13,9 +13,10 @@ export const fr = {
     details: "Vos coordonnées", name: "Nom", phone: "Téléphone", email: "E-mail", note: "Message pour le studio",
     addons: "Options", perHour: "/ h", from: "à partir de", change: "Modifier", noSlots: "Aucun créneau libre ce jour-là.",
     submit: "Bloquer ce créneau", total: "Total", deposit: "Acompte", balance: "Reste à payer au studio",
-    heldTitle: "Créneau bloqué", heldBody: "Votre créneau est réservé pendant 10 minutes. Le paiement de l'acompte en ligne arrive très bientôt.",
+    heldTitle: "Créneau bloqué", heldBody: "Votre créneau est réservé pendant {minutes} minutes. Le paiement de l'acompte en ligne arrive très bientôt.",
     reference: "Référence", hours: "Horaires", closed: "Fermé", hoursUnit: "h",
     errors: {
+      limit: "Vous avez déjà un créneau en attente. Terminez-le ou attendez quelques minutes.",
       invalid: "Vérifiez les champs du formulaire.", phone: "Numéro de téléphone invalide.",
       offering: "Cette prestation n'est pas disponible dans cette salle.", duration: "Durée non disponible.",
       slot: "Ce créneau n'est plus disponible.", pricing: "Montant trop faible pour un paiement en ligne.",
@@ -30,7 +31,7 @@ export const fr = {
     room: "Salle", allRooms: "Toutes les salles", date: "Date", start: "Début", end: "Fin", guest: "Client", price: "Prix total",
     status: "Statut", save: "Enregistrer", reason: "Motif", add: "Ajouter", remove: "Supprimer", countOne: "réservation", countMany: "réservations", upcoming: "À venir",
     saved: "Enregistré.", taken: "Ce créneau chevauche une autre réservation.", invalid: "Vérifiez les champs.",
-    failed: "Enregistrement impossible.", endBeforeStart: "La fin doit être après le début.", noBlocks: "Aucun blocage à venir.",
+    failed: "Enregistrement impossible.", sameTime: "Le début et la fin sont identiques.", dstGap: "Cette heure n'existe pas ce jour-là (changement d'heure).", noBlocks: "Aucun blocage à venir.",
     manualHint: "Réservation prise par téléphone ou sur place. Pas d'acompte en ligne.",
   },
   landing: {
