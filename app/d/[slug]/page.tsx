@@ -1,0 +1,133 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PageHeader } from "@/components/app-shell";
+import { Timeline, rulerRange, type TimelineItem, type TimelineRow } from "@/components/timeline";
+import { getStudioContext } from "@/lib/dashboard";
+import { loadCalendar } from "@/lib/calendar";
+import { isoWeekday, localDateOf, localToUtc } from "@/lib/time";
+import { addDays, clock, dayLabel } from "@/lib/format";
+import { fr } from "@/lib/i18n/fr";
+
+const t = fr.cal;
+type Search = { view?: string; date?: string; room?: string };
+
+export default function CalendarPage({ params, searchParams }: PageProps<"/d/[slug]">) {
+  return (
+    <Suspense fallback={<PageHeader title={t.calendar} />}>
+      <Calendar params={params} searchParams={searchParams as Promise<Search>} />
+    </Suspense>
+  );
+}
+
+async function Calendar({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Search> }) {
+  const { slug } = await params;
+  const sp = await searchParams;
+  await connection();
+  const ctx = await getStudioContext(slug);
+  const tz = ctx.studio.timezone;
+  const now = new Date();
+  const today = localDateOf(now, tz);
+  const date = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
+  const view = sp.view === "week" ? "week" : "day";
+
+  const days = view === "day" ? [date] : Array.from({ length: 7 }, (_, i) => addDays(date, i - (isoWeekday(date) - 1)));
+  const from = localToUtc(days[0], 0, tz) ?? localToUtc(days[0], 60, tz)!;
+  const to = localToUtc(days[days.length - 1], 2 * 1440, tz)!;
+  const cal = await loadCalendar(ctx.studio.id, from, to);
+  const room = cal.rooms.find((r) => r.id === sp.room) ?? cal.rooms[0];
+
+  const minuteOf = (d: string, instant: Date) => (instant.getTime() - (localToUtc(d, 0, tz) ?? from).getTime()) / 60_000;
+  const toItem = (d: string) => ({
+    booking: (b: (typeof cal.bookings)[number]): TimelineItem => ({
+      id: b.id, start: b.start, end: b.end, kind: b.status, title: b.guestName, sub: `${clock(b.start, tz)}–${clock(b.end, tz)} · ${b.reference}`,
+    }),
+    block: (b: (typeof cal.blocks)[number]): TimelineItem => ({
+      id: `${b.id}-${d}`, start: b.start, end: b.end, kind: "blocked", title: b.reason || t.blocked, sub: `${clock(b.start, tz)}–${clock(b.end, tz)}`,
+    }),
+  });
+  const onDay = (d: string, start: Date, end: Date) => {
+    const dayStart = localToUtc(d, 0, tz)!, dayEnd = localToUtc(d, 1440, tz)!;
+    return start < dayEnd && end > dayStart && start >= dayStart; // a session belongs to the day it starts
+  };
+
+  const rows: TimelineRow[] =
+    view === "day"
+      ? cal.rooms.map((r) => ({
+          key: r.id, label: r.name, date, today: date === today,
+          items: [
+            ...cal.blocks.filter((b) => (b.roomId === null || b.roomId === r.id) && b.start < to && b.end > from).map(toItem(date).block),
+            ...cal.bookings.filter((b) => b.roomId === r.id && onDay(date, b.start, b.end)).map(toItem(date).booking),
+          ],
+        }))
+      : days.map((d) => ({
+          key: d, label: dayLabel(d, "fr"), date: d, today: d === today,
+          items: [
+            ...cal.blocks.filter((b) => (b.roomId === null || b.roomId === room?.id) && onDay(d, b.start, b.end)).map(toItem(d).block),
+            ...cal.bookings.filter((b) => b.roomId === room?.id && onDay(d, b.start, b.end)).map(toItem(d).booking),
+          ],
+        }));
+
+  const weekdays = new Set(days.map(isoWeekday));
+  const range = rulerRange(
+    cal.hours.filter((h) => weekdays.has(h.weekday)).map((h) => ({ start: h.start_minute, end: h.end_minute })),
+    rows.flatMap((r) => r.items.filter((i) => i.kind !== "blocked").map((i) => ({ start: minuteOf(r.date, i.start), end: minuteOf(r.date, i.end) }))),
+  );
+
+  const q = (over: Partial<Search>) => {
+    const p = new URLSearchParams({ view, date, ...(room && view === "week" ? { room: room.id } : {}), ...over } as Record<string, string>);
+    return `/d/${slug}?${p}`;
+  };
+  const shift = view === "day" ? 1 : 7;
+  const title = view === "day" ? dayLabel(date, "fr", "long") : `${dayLabel(days[0], "fr")} – ${dayLabel(days[6], "fr")}`;
+  const seg = (active: boolean) =>
+    `inline-flex h-8 items-center rounded-md px-3 text-[13px] transition-colors duration-150 ease-studio ${active ? "bg-surface font-medium text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]" : "text-ink-2 hover:text-ink"}`;
+  const iconBtn = "flex size-8 items-center justify-center rounded-lg border border-line-strong text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink";
+  const count = rows.reduce((n, r) => n + r.items.filter((i) => i.kind !== "blocked").length, 0);
+
+  return (
+    <>
+      <PageHeader title={<span className="first-letter:uppercase">{title}</span>}>
+        <div className="flex rounded-lg bg-raised p-0.5">
+          <Link href={q({ view: "day" })} className={seg(view === "day")}>{t.day}</Link>
+          <Link href={q({ view: "week" })} className={seg(view === "week")}>{t.week}</Link>
+        </div>
+        <Link href={q({ date: addDays(date, -shift) })} aria-label={t.prev} className={iconBtn}><ChevronLeft size={16} strokeWidth={1.5} /></Link>
+        <Link href={q({ date: today })} className="inline-flex h-8 items-center rounded-lg border border-line-strong px-3 text-[13px] text-ink transition-colors duration-150 ease-studio hover:bg-raised">{t.today}</Link>
+        <Link href={q({ date: addDays(date, shift) })} aria-label={t.next} className={iconBtn}><ChevronRight size={16} strokeWidth={1.5} /></Link>
+      </PageHeader>
+
+      <main className="w-full max-w-[1600px] px-6 py-6 md:px-8">
+        {view === "week" && cal.rooms.length > 1 && (
+          <div className="mb-4 flex flex-wrap gap-2">
+            {cal.rooms.map((r) => (
+              <Link key={r.id} href={q({ room: r.id })} className={`inline-flex h-8 items-center rounded-lg border px-3 text-[13px] transition-colors duration-150 ease-studio ${r.id === room?.id ? "border-ink bg-ink text-white" : "border-line-strong text-ink-2 hover:bg-raised"}`}>
+                {r.name}
+              </Link>
+            ))}
+          </div>
+        )}
+        <div className="overflow-hidden rounded-xl border border-line">
+          <Timeline rows={rows} timeZone={tz} now={now} labels={{ confirmed: t.confirmed, pending_approval: t.pending_approval, hold: t.hold, blocked: t.blocked }} {...range} />
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-ink-3">
+          <span className="timecode">{count === 0 ? t.empty : `${count} ${count > 1 ? t.countMany : t.countOne}`}</span>
+          <Legend className="bg-ink" label={t.confirmed} />
+          <Legend className="border border-dashed border-ink" label={t.pending_approval} />
+          <Legend className="border border-line-strong bg-raised" label={t.hold} />
+          <Legend className="bg-[repeating-linear-gradient(135deg,#f4f4f5_0_3px,#dcdcde_3px_6px)]" label={t.blocked} />
+        </div>
+      </main>
+    </>
+  );
+}
+
+function Legend({ className, label }: { className: string; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span aria-hidden="true" className={`h-3 w-5 rounded-[3px] ${className}`} />
+      {label}
+    </span>
+  );
+}

@@ -8,6 +8,31 @@ export const fr = {
   },
   dashboard: { title: "Vos studios", empty: "Aucun studio pour l'instant.", draft: "Brouillon", live: "En ligne", suspended: "Suspendu" },
   studio: { book: "Réserver", rooms: "Salles", contact: "Contact", comingSoon: "Réservation en ligne bientôt disponible." },
+  booking: {
+    title: "Réserver", offering: "Prestation", room: "Salle", duration: "Durée", day: "Jour", time: "Heure",
+    details: "Vos coordonnées", name: "Nom", phone: "Téléphone", email: "E-mail", note: "Message pour le studio",
+    addons: "Options", perHour: "/ h", from: "à partir de", change: "Modifier", noSlots: "Aucun créneau libre ce jour-là.",
+    submit: "Bloquer ce créneau", total: "Total", deposit: "Acompte", balance: "Reste à payer au studio",
+    heldTitle: "Créneau bloqué", heldBody: "Votre créneau est réservé pendant 10 minutes. Le paiement de l'acompte en ligne arrive très bientôt.",
+    reference: "Référence", hours: "Horaires", closed: "Fermé", hoursUnit: "h",
+    errors: {
+      invalid: "Vérifiez les champs du formulaire.", phone: "Numéro de téléphone invalide.",
+      offering: "Cette prestation n'est pas disponible dans cette salle.", duration: "Durée non disponible.",
+      slot: "Ce créneau n'est plus disponible.", pricing: "Montant trop faible pour un paiement en ligne.",
+      slot_taken: "Quelqu'un vient de réserver ce créneau. Choisissez-en un autre.", unavailable: "Réservation indisponible pour le moment.",
+    },
+  },
+  weekdays: { 1: "Lundi", 2: "Mardi", 3: "Mercredi", 4: "Jeudi", 5: "Vendredi", 6: "Samedi", 7: "Dimanche" },
+  cal: {
+    calendar: "Calendrier", day: "Jour", week: "Semaine", today: "Aujourd'hui", prev: "Précédent", next: "Suivant",
+    newBooking: "Nouvelle réservation", blocks: "Blocages", allStudios: "Tous les studios", owner: "Propriétaire", staff: "Équipe",
+    hold: "En attente de paiement", pending_approval: "À valider", confirmed: "Confirmée", blocked: "Bloqué", empty: "Aucune réservation",
+    room: "Salle", allRooms: "Toutes les salles", date: "Date", start: "Début", end: "Fin", guest: "Client", price: "Prix total",
+    status: "Statut", save: "Enregistrer", reason: "Motif", add: "Ajouter", remove: "Supprimer", countOne: "réservation", countMany: "réservations", upcoming: "À venir",
+    saved: "Enregistré.", taken: "Ce créneau chevauche une autre réservation.", invalid: "Vérifiez les champs.",
+    failed: "Enregistrement impossible.", endBeforeStart: "La fin doit être après le début.", noBlocks: "Aucun blocage à venir.",
+    manualHint: "Réservation prise par téléphone ou sur place. Pas d'acompte en ligne.",
+  },
   landing: {
     headline: "Les réservations de votre studio, acompte encaissé",
     sub: "Un site de réservation à vos couleurs. Vos clients choisissent une salle et un créneau, puis versent l'acompte par carte ou mobile money, directement sur votre compte.",
@@ -18,4 +43,5 @@ export const fr = {
   },
   shell: { studios: "Studios", account: "Compte", host: "Adresse", status: "Statut", hint: "Le calendrier et les réservations arrivent ici." },
 } as const;
-export type Dictionary = { [K in keyof typeof fr]: { [P in keyof (typeof fr)[K]]: string } };
+type Strings<T> = { [K in keyof T]: T[K] extends string ? string : Strings<T[K]> };
+export type Dictionary = Strings<typeof fr>;

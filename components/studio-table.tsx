@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { fr } from "@/lib/i18n/fr";
 import { RecDot } from "@/components/logo";
 
@@ -27,10 +28,12 @@ export function StudioTable({ studios, rootDomain }: { studios: StudioRow[]; roo
       </div>
       <ul className="divide-y divide-line">
         {studios.map((s) => (
-          <li key={s.id} className={`grid h-12 ${cols} items-center gap-4 px-4`}>
-            <span className="truncate text-[14px] font-medium">{s.name}</span>
-            <span className="timecode hidden truncate text-[13px] text-ink-3 sm:block">{s.slug}.{rootDomain}</span>
-            <StatusLabel status={s.status} />
+          <li key={s.id}>
+            <Link href={`/d/${s.slug}`} className={`grid h-12 ${cols} items-center gap-4 px-4 transition-colors duration-150 ease-studio hover:bg-raised/60`}>
+              <span className="truncate text-[14px] font-medium">{s.name}</span>
+              <span className="timecode hidden truncate text-[13px] text-ink-3 sm:block">{s.slug}.{rootDomain}</span>
+              <StatusLabel status={s.status} />
+            </Link>
           </li>
         ))}
       </ul>

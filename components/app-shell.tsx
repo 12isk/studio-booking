@@ -1,31 +1,21 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { Building2, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { createSessionClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/connexion/actions";
 import { fr } from "@/lib/i18n/fr";
 import { Logo } from "@/components/logo";
 
 // App shell: quiet sidebar on the page background, content in an inset panel.
-export default function DashboardLayout({ children }: LayoutProps<"/d">) {
+export function AppShell({ sidebar, children }: { sidebar: ReactNode; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh bg-[#f4f4f3]">
-      <aside className="hidden w-[256px] shrink-0 flex-col px-4 py-4 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-[256px] shrink-0 flex-col px-4 py-4 md:flex">
         <Link href="/d" className="flex h-10 items-center rounded-md px-2"><Logo name={fr.app.name} /></Link>
-        <nav className="mt-6">
-          <p className="px-2 pb-2 text-[12px] text-ink-3">{fr.shell.studios}</p>
-          <Link
-            href="/d"
-            aria-current="page"
-            className="flex h-9 items-center gap-2.5 rounded-lg border border-line bg-surface px-2 text-[14px] font-medium text-ink shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
-          >
-            <Building2 size={16} strokeWidth={1.5} className="text-ink-2" />
-            {fr.dashboard.title}
-          </Link>
-        </nav>
-        <div className="mt-auto border-t border-line pt-4">
+        <div className="mt-6 flex-1">{sidebar}</div>
+        <div className="border-t border-line pt-4">
           <p className="px-2 pb-2 text-[12px] text-ink-3">{fr.shell.account}</p>
-          <Suspense fallback={<div className="h-9" />}>
+          <Suspense fallback={<div className="h-8" />}>
             <Account />
           </Suspense>
         </div>
@@ -53,5 +43,14 @@ async function Account() {
         </button>
       </form>
     </div>
+  );
+}
+
+export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
+  return (
+    <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-2">
+      <h1 className="text-[15px] font-medium">{title}</h1>
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+    </header>
   );
 }
