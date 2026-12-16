@@ -24,6 +24,16 @@ export const fr = {
     },
   },
   weekdays: { 1: "Lundi", 2: "Mardi", 3: "Mercredi", 4: "Jeudi", 5: "Vendredi", 6: "Samedi", 7: "Dimanche" },
+  prices: {
+    title: "Tarifs", offerings: "Prestations", addons: "Options", add: "Ajouter une prestation", addAddon: "Ajouter une option",
+    edit: "Modifier", save: "Enregistrer", hide: "Masquer", show: "Réafficher", hidden: "Masquée",
+    name: "Nom", kind: "Type", price: "Prix", hours: "Durée (heures)", minHours: "Minimum (heures)", maxHours: "Maximum (heures)",
+    room: "Salle", anyRoom: "Toutes les salles", description: "Description", perHour: "Prix par heure de session",
+    kinds: { hourly: "À l'heure", block: "Forfait", service: "Service" },
+    kindHelp: { hourly: "Le client choisit la durée, prix par heure.", block: "Durée fixe, prix fixe (ex. pack 3 heures).", service: "Une prestation à durée fixe (ex. mix d'un titre)." },
+    empty: "Aucune prestation pour l'instant.", emptyAddons: "Aucune option.", ownerOnly: "Seul le propriétaire peut modifier les tarifs.",
+    saved: "Enregistré.", invalid: "Vérifiez les champs.", failed: "Enregistrement impossible.", lastActive: "Un studio en ligne doit garder au moins une prestation visible.",
+  },
   cal: {
     calendar: "Calendrier", day: "Jour", week: "Semaine", today: "Aujourd'hui", prev: "Précédent", next: "Suivant",
     newBooking: "Nouvelle réservation", blocks: "Blocages", allStudios: "Tous les studios", owner: "Propriétaire", staff: "Équipe",

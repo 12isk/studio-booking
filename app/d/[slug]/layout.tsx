@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Ban, CalendarDays, ChevronsUpDown, Plus } from "lucide-react";
+import { Ban, CalendarDays, ChevronsUpDown, Plus, Tag } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { RecDot } from "@/components/logo";
@@ -49,6 +49,7 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
         <NavLink href={base} exact icon={<CalendarDays size={16} strokeWidth={1.5} />}>{t.calendar}</NavLink>
         <NavLink href={`${base}/reservation`} icon={<Plus size={16} strokeWidth={1.5} />}>{t.newBooking}</NavLink>
         <NavLink href={`${base}/blocages`} icon={<Ban size={16} strokeWidth={1.5} />}>{t.blocks}</NavLink>
+        <NavLink href={`${base}/tarifs`} icon={<Tag size={16} strokeWidth={1.5} />}>{fr.prices.title}</NavLink>
       </div>
     </nav>
   );

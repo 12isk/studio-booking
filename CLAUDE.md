@@ -55,7 +55,7 @@ proxy.ts               host -> /s/[host] rewrite, session refresh on app host
 app/
   s/[host]/            public studio site (French paths: /reserver, /r/[ref], /mes-reservations)
   connexion/ auth/     staff sign-in
-  d/                   dashboard: /d (studio list), /d/[slug] calendar (day/week), /reservation (manual), /blocages
+  d/                   dashboard: /d (studio list), /d/[slug] calendar (day/week), /reservation (manual), /blocages, /tarifs (prices)
   onboarding/ admin/   week 6-7
   api/                 webhooks/{stripe,cinetpay/[accountId]}, cron/tick, ics/[token], availability
 lib/
@@ -107,6 +107,7 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - `guest_email` is nullable (manual bookings); online bookings still require it (Zod). Migration `v2_guest_email_optional`.
 - Dashboard writes use the session client, so RLS and the guard triggers apply. Timeline positions use `wallMinutes` (DST-safe).
 - Concurrency test: `supabase/tests/concurrency.sh` (20 parallel inserts on one slot, expects 1 success).
+- `/d/[slug]/tarifs`: owner edits services (hourly / block / service) and extras; hide instead of delete; a live studio keeps one visible service. Input -> rows in `lib/offerings.ts` (tested). Saves call `revalidateStudioHosts` (lib/studio-cache.ts).
 - Open minor items: hours table shows studio-wide hours only; `?studio=` preview doesn't carry into /reserver; `/api/availability` returns `[]` for an unknown offering; no `aria-current` on chips; dashboard copy French-only; date chips show 14 days regardless of horizon.
 
 ## Working with me
@@ -122,5 +123,6 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - Add `SUPABASE_SECRET_KEY` (local `.env.local` + Vercel) so guest holds work; test a real hold end to end.
 - Partner uses the dashboard as their real calendar for a week (week 2 gate).
 - Domain + Vercel + env vars; Supabase Auth Site URL and exact redirect URLs; Resend domain; Stripe platform + Connect.
-- Real partner data to replace the seed; 5–8 studio interviews.
+- Mix & Master: decide whether it books a room slot (service with a duration) or is a request with no slot.
+- Real partner data to replace the seed (AKANMUSIK recording prices are on demo-abidjan since 2026-12-16); 5–8 studio interviews.
 - Schedule the pg_cron tick once the app URL exists.

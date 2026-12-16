@@ -25,6 +25,16 @@ export const en: Dictionary = {
     },
   },
   weekdays: { 1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday", 6: "Saturday", 7: "Sunday" },
+  prices: {
+    title: "Prices", offerings: "Services", addons: "Extras", add: "Add a service", addAddon: "Add an extra",
+    edit: "Edit", save: "Save", hide: "Hide", show: "Show again", hidden: "Hidden",
+    name: "Name", kind: "Type", price: "Price", hours: "Duration (hours)", minHours: "Minimum (hours)", maxHours: "Maximum (hours)",
+    room: "Room", anyRoom: "All rooms", description: "Description", perHour: "Price per session hour",
+    kinds: { hourly: "Hourly", block: "Package", service: "Service" },
+    kindHelp: { hourly: "The client picks the length, price per hour.", block: "Fixed length, fixed price (e.g. 3-hour pack).", service: "A fixed-length service (e.g. mixing one track)." },
+    empty: "No services yet.", emptyAddons: "No extras.", ownerOnly: "Only the owner can change prices.",
+    saved: "Saved.", invalid: "Check the fields.", failed: "Could not save.", lastActive: "A live studio must keep at least one visible service.",
+  },
   cal: {
     calendar: "Calendar", day: "Day", week: "Week", today: "Today", prev: "Previous", next: "Next",
     newBooking: "New booking", blocks: "Blocked time", allStudios: "All studios", owner: "Owner", staff: "Staff",
