@@ -86,6 +86,16 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - Test: `supabase/tests/rls_guards.sql` (rolls back, prints the outcomes).
 - Auth emails use `NEXT_PUBLIC_APP_URL`, never request headers. Keep the Supabase redirect allowlist exact (no wildcards).
 
+## Design ("control room", agreed 2026-12-16)
+
+- Refs: PlasmaOne landing (stone canvas, one matte black object) + Efferd dashboard-3 (light sidebar, inset panel).
+- Tokens in `app/globals.css`: graphite ramp (`bg`, `surface`, `raised`, `ink`, `ink-2`, `ink-3`, `line`), `stone` for landing/sign-in, one accent `rec` (#d9481c; `rec-ink` #b93d14 for text).
+- Type: DM Sans (400/500), Geist Mono via `.timecode` for times, amounts, references, hosts.
+- Signature: `RecDot` (components/logo.tsx) marks only what is live now. Never decoration.
+- Moments: landing `SessionPass` object; dashboard week 2 = day timeline, one row per room, bookings as blocks.
+- Icons: lucide 16px, stroke 1.5, ink-2/ink-3. Radius: controls 8, cards 12, panels 16. Easing `ease-studio`, 150ms.
+- Studio public pages use the studio's `--brand` only as a small accent, never as a surface.
+
 ## Working with me
 
 - Solo developer, 10–15 h/week. Prefer the simplest thing that ships.

@@ -3,18 +3,25 @@ import { redirect } from "next/navigation";
 import { createSessionClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/connexion/actions";
 import { fr } from "@/lib/i18n/fr";
+import { StudioTable, type StudioRow } from "@/components/studio-table";
+import { env } from "@/lib/env";
 
 export default function DashboardHome() {
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-12">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{fr.dashboard.title}</h1>
-        <form action={signOut}><button className="text-sm text-neutral-600 underline">{fr.auth.signOut}</button></form>
-      </div>
-      <Suspense fallback={<p className="mt-6 text-neutral-400">…</p>}>
-        <StudioList />
-      </Suspense>
-    </main>
+    <>
+      <header className="flex h-14 items-center justify-between border-b border-line px-6">
+        <h1 className="text-[15px] font-medium">{fr.dashboard.title}</h1>
+        <form action={signOut} className="md:hidden">
+          <button className="text-[13px] text-ink-2">{fr.auth.signOut}</button>
+        </form>
+      </header>
+      <main className="w-full max-w-[1440px] px-6 py-8 md:px-8">
+        <Suspense fallback={<div className="h-24 rounded-xl border border-line" />}>
+          <StudioList />
+        </Suspense>
+        <p className="mt-6 text-[13px] text-ink-3">{fr.shell.hint}</p>
+      </main>
+    </>
   );
 }
 
@@ -25,15 +32,6 @@ async function StudioList() {
 
   // RLS returns only studios this user is a member of (or all, for a platform admin).
   const { data: studios } = await supabase.from("studios").select("id, slug, name, status").order("name");
-  if (!studios?.length) return <p className="mt-6 text-neutral-600">{fr.dashboard.empty}</p>;
-  return (
-    <ul className="mt-6 divide-y divide-neutral-200 rounded-lg border border-neutral-200">
-      {studios.map((s) => (
-        <li key={s.id} className="flex items-center justify-between px-4 py-3">
-          <span className="font-medium">{s.name}</span>
-          <span className="text-sm text-neutral-600">{fr.dashboard[s.status]}</span>
-        </li>
-      ))}
-    </ul>
-  );
+  if (!studios?.length) return <p className="text-[14px] text-ink-2">{fr.dashboard.empty}</p>;
+  return <StudioTable studios={studios as StudioRow[]} rootDomain={env.rootDomain} />;
 }

@@ -28,23 +28,24 @@ async function StudioHome({ params }: { params: Promise<{ host: string }> }) {
   const rooms = await getRooms(host, studio.id);
 
   return (
-    <main className="mx-auto w-full max-w-xl px-5 py-10">
-      <header className="rounded-xl bg-brand px-5 py-8 text-brand-fg">
-        <h1 className="text-2xl font-semibold">{studio.name}</h1>
-        {studio.address && <p className="mt-1 opacity-80">{studio.address}</p>}
+    <main className="mx-auto w-full max-w-[720px] px-5 pt-12 pb-16 md:pt-20">
+      <header>
+        <span aria-hidden="true" className="block h-1 w-10 rounded-full bg-brand" />
+        <h1 className="mt-6 text-[36px] font-medium leading-[1.08] tracking-[-0.02em] md:text-[48px]">{studio.name}</h1>
+        {studio.address && <p className="mt-3 text-[16px] text-ink-2">{studio.address}</p>}
       </header>
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold">{t.studio.rooms}</h2>
-        <ul className="mt-3 space-y-2">
+      <section className="mt-12">
+        <h2 className="text-[13px] text-ink-3">{t.studio.rooms}</h2>
+        <ul className="mt-3 divide-y divide-line border-y border-line">
           {rooms.map((r) => (
-            <li key={r.id} className="rounded-lg border border-neutral-200 px-4 py-3">
-              <p className="font-medium">{r.name}</p>
-              {r.description && <p className="text-sm text-neutral-600">{r.description}</p>}
+            <li key={r.id} className="py-4">
+              <p className="text-[16px] font-medium">{r.name}</p>
+              {r.description && <p className="mt-1 text-[14px] text-ink-2">{r.description}</p>}
             </li>
           ))}
         </ul>
       </section>
-      <p className="mt-8 rounded-lg bg-accent px-4 py-3 text-accent-fg">{t.studio.comingSoon}</p>
+      <p className="mt-8 text-[14px] text-ink-2">{t.studio.comingSoon}</p>
     </main>
   );
 }

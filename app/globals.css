@@ -1,10 +1,33 @@
 @import "tailwindcss";
 
+/* Direction "control room": graphite neutrals in the app, stone on marketing pages,
+   one accent (the REC light) used only for what is live now. */
 :root {
-  --brand: #111111;
+  /* Studio brand (overridden per studio on public pages by lib/theme.ts). */
+  --brand: #171717;
   --brand-fg: #ffffff;
-  --accent: #e11d48;
+  --accent: #b93d14;
   --accent-fg: #ffffff;
+
+  /* Graphite ramp, light */
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --raised: #f4f4f5;
+  --ink: #171717;
+  --ink-2: #525252;
+  --ink-3: #737373;
+  --line: rgb(23 23 23 / 0.08);
+  --line-strong: rgb(23 23 23 / 0.14);
+
+  /* Stone, for the landing and sign-in canvas */
+  --stone: #eaeae7;
+  --stone-deep: #dcdcd7;
+
+  /* REC: the dot/fill, and a darker ink for text on light surfaces (5.6:1 on white). */
+  --rec: #d9481c;
+  --rec-ink: #b93d14;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -12,10 +35,35 @@
   --color-brand-fg: var(--brand-fg);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
-  /* System font stack: no web font download on slow mobile connections. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-stone: var(--stone);
+  --color-stone-deep: var(--stone-deep);
+  --color-rec: var(--rec);
+  --color-rec-ink: var(--rec-ink);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease-studio: var(--ease);
 }
 
 body {
   font-family: var(--font-sans);
+  font-feature-settings: "ss01" off;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Times, amounts and references read like timecode. */
+.timecode {
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }

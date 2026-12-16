@@ -1,0 +1,39 @@
+import { fr } from "@/lib/i18n/fr";
+import { RecDot } from "@/components/logo";
+
+export type StudioRow = { id: string; slug: string; name: string; status: "draft" | "live" | "suspended" };
+
+function StatusLabel({ status }: { status: StudioRow["status"] }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+      {status === "live" ? (
+        <RecDot />
+      ) : (
+        <span aria-hidden="true" className={`size-2 rounded-full border border-ink-3 ${status === "suspended" ? "bg-ink-3" : ""}`} />
+      )}
+      {fr.dashboard[status]}
+    </span>
+  );
+}
+
+export function StudioTable({ studios, rootDomain }: { studios: StudioRow[]; rootDomain: string }) {
+  const cols = "grid-cols-[1fr_auto] sm:grid-cols-[1.2fr_1fr_140px]";
+  return (
+    <div className="overflow-hidden rounded-xl border border-line">
+      <div className={`grid ${cols} gap-4 border-b border-line bg-raised/60 px-4 py-2.5 text-[12px] text-ink-3`}>
+        <span>{fr.shell.studios}</span>
+        <span className="hidden sm:block">{fr.shell.host}</span>
+        <span>{fr.shell.status}</span>
+      </div>
+      <ul className="divide-y divide-line">
+        {studios.map((s) => (
+          <li key={s.id} className={`grid h-12 ${cols} items-center gap-4 px-4`}>
+            <span className="truncate text-[14px] font-medium">{s.name}</span>
+            <span className="timecode hidden truncate text-[13px] text-ink-3 sm:block">{s.slug}.{rootDomain}</span>
+            <StatusLabel status={s.status} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
