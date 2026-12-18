@@ -4,7 +4,9 @@ import { z } from "zod";
 import { createSessionClient } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/env";
 
-const Credentials = z.object({ email: z.email(), password: z.string().min(8) });
+// No length rule here: Supabase owns the password policy (its minimum is 6). A local min(8) refused 6–7 character
+// passwords before Supabase ever saw them, which looked like "password sign-in fails" (2026-12-18).
+const Credentials = z.object({ email: z.email(), password: z.string().min(1).max(200) });
 
 export type AuthState = { error?: "invalid" | "failed"; sent?: boolean };
 

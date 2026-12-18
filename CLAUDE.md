@@ -7,9 +7,13 @@ Multi-tenant SaaS: each recording studio (France and Côte d'Ivoire) gets its ow
 **Primary context:** This file + Obsidian vault note:
 `C:\Users\iskei\Claude\Vault\Projects\studio-booking.md`
 
+Graph canvas: `C:\Users\iskei\Claude\Vault\Projects\studio-booking.canvas`
+Query view: `C:\Users\iskei\Claude\Vault\Projects\studio-booking.base`
+
 Graph hub links to per-service notes in `studio-booking/` folder.
 **On any feature or architecture change → update both this file and the vault hub.**
 Use the vault hub as first recall source — read it before exploring source files.
+Load only `## Quick Reference` from sub-notes unless you need the full detail.
 
 PRD (source of truth for scope): https://claude.ai/artifact/9fwXMhCTwDARwdjZ62DggA
 
@@ -28,7 +32,7 @@ PRD (source of truth for scope): https://claude.ai/artifact/9fwXMhCTwDARwdjZ62Dg
 - **Tenant isolation.** Every table has `studio_id`. RLS on every table. Guest actions (booking, lookup) go through server route handlers using the service client, never direct client inserts.
 - **No double bookings.** Enforced in Postgres by `no_double_booking`, an exclusion constraint on `(room_id, occupied)` for statuses `hold`, `pending_approval`, `confirmed` (`occupied` = during + buffer, set by trigger). App checks are a UX nicety, not the guarantee. A booking is `hold` for 10 minutes during payment. Only `apply_payment_success()` moves a booking out of `hold`.
 - **Time.** Store `timestamptz` in UTC. Convert to the studio's time zone (Europe/Paris with DST, Africa/Abidjan) only at the edges. Test DST changes (last Sunday of March and October).
-- **Money.** Each studio connects its own Stripe / CinetPay account; the platform never holds client money. All payment code goes through the `PaymentProvider` interface in `lib/payments/`. Webhooks are the source of truth and must be idempotent on the provider reference. A refund that can't be automated returns `manual_required` and shows up as a task in the dashboard.
+- **Money.** Each studio connects its own Stripe / CinetPay account; the platform never holds client money. All payment code goes through the `PaymentProvider` interface in `lib/payments/`. Webhooks are the source of truth and must be idempotent on the provider reference. A refund that can't be automated returns `manual_required` and shows up as a task in the dashboard. Providers: `manual` (built, week 3), `cinetpay` and `stripe` (adapters not built; `providerFor` throws `provider_not_implemented`).
 - **Amounts.** Store integer minor units plus currency. XOF has no minor unit.
 - **Per-studio rules.** Booking mode (request or instant), deposit %, refund rule and pricing type (hourly, block, per service) are settings, never hardcoded.
 
@@ -53,16 +57,20 @@ Out: per-booking platform fee, SMS/WhatsApp, two-way Google Calendar sync, clien
 ```
 proxy.ts               host -> /s/[host] rewrite, session refresh on app host
 app/
-  s/[host]/            public studio site (French paths: /reserver, /r/[ref], /mes-reservations)
+  s/[host]/            public studio site (French paths: /reserver, /mes-reservations)
   connexion/ auth/     staff sign-in
-  d/                   dashboard: /d (studio list), /d/[slug] calendar (day/week), /reservation (manual), /blocages, /tarifs (prices)
+  d/                   dashboard: /d (studio list), /d/[slug] calendar (day/week), /reservation (manual), /blocages, /tarifs (prices), /acomptes (deposits), /paiement (owner), /r/[ref] (booking: approve/decline/cancel), /remboursements (refund queue), /agenda (.ics link)
   onboarding/ admin/   week 6-7
-  api/                 webhooks/{stripe,cinetpay/[accountId]}, cron/tick, ics/[token], availability
+  api/                 availability, cron/tick (built), ics/[token] (built), webhooks/{stripe,cinetpay/[accountId]} (later)
 lib/
   host.ts tenant.ts theme.ts time.ts slots.ts pricing.ts money.ts
   catalog.ts availability.ts public-booking.ts booking.ts   public booking flow
+  lookup.ts lookup-code.ts guest-refund.ts                  guest lookup, guest cancel, refund rule
   dashboard.ts calendar.ts manual.ts format.ts              dashboard
-  payments/            provider interface + adapters (week 3: CinetPay, week 5: Stripe)
+  tick.ts reminders.ts ics.ts                               cron tick rules + jobs, calendar feed
+  payments/            provider interface + adapters (manual built; CinetPay when a partner has a company, week 5: Stripe)
+  email/               templates (pure) + Resend sender
+  deposits.ts pending-deposits.ts                           manual deposits queue
   supabase/            anon, server (session), browser, admin (service role)
   i18n/                fr.ts (default), en.ts
 supabase/migrations/   applied to project mvkwmutuwdlaefspuguq (eu-west-3)
@@ -85,44 +93,36 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - Owners can't enter or leave `suspended`, or change `country`, `currency`, `went_live_at` (platform admins can).
 - Owners can't set `studio_domains.verified_at`; the server sets it after the DNS check.
 - A studio always keeps one owner.
+- Staff can change a booking's status directly only `confirmed` → `completed` (`status_via_rpc_only`, migrations `v4_requests_cancellations` + `v4_staff_status_guard`): approve, decline, cancel go through the RPCs, which write the refund row, and closed bookings can't be reopened.
 - Test: `supabase/tests/rls_guards.sql` (rolls back, prints the outcomes).
 - Auth emails use `NEXT_PUBLIC_APP_URL`, never request headers. Keep the Supabase redirect allowlist exact (no wildcards).
 
-## Design ("control room", agreed 2026-12-16)
+## Design (short; full rules in the vault Build Log, "Design")
 
-- Refs: PlasmaOne landing (stone canvas, one matte black object) + Efferd dashboard-3 (light sidebar, inset panel).
-- Tokens in `app/globals.css`: graphite ramp (`bg`, `surface`, `raised`, `ink`, `ink-2`, `ink-3`, `line`), `stone` for landing/sign-in, one accent `rec` (#d9481c; `rec-ink` #b93d14 for text).
-- Type: DM Sans (400/500), Geist Mono via `.timecode` for times, amounts, references, hosts.
-- Signature: `RecDot` (components/logo.tsx) marks only what is live now. Never decoration.
-- Moments: landing `SessionPass` object; booking flow `SessionTicket` (components/session-ticket.tsx) with live total and deposit; dashboard day timeline, one row per room, bookings as blocks, plus a day sessions list.
-- Studio page shows "Ouvert jusqu'à …" with a RecDot only while open (`openState`), and hours grouped by `groupHours`. Prices always read `price / duration`.
-- Icons: lucide 16px, stroke 1.5, ink-2/ink-3. Radius: controls 8, cards 12, panels 16. Easing `ease-studio`, 150ms.
-- Studio public pages use the studio's `--brand` only as a small accent, never as a surface.
+- "Control room": tokens in `app/globals.css` (graphite ramp, `stone`, one accent `rec` #d9481c / `rec-ink` #b93d14). DM Sans 400/500; Geist Mono `.timecode` for times, amounts, refs, hosts.
+- `RecDot` marks only what is live now. lucide 16px stroke 1.5. Radius 8/12/16. Easing `ease-studio` 150ms.
+- Studio pages: stone canvas, studio `--brand` only as a small accent. Prices read `price / duration`. Booking buttons are pills.
+- Motion: CSS only (`.rise`, `.rise-in`, `.ticket-in`, `.page-in`) except the studio page and `/reserver` (gsap + lenis, dynamic import, off under `prefers-reduced-motion`).
 
-## Booking flow (week 2)
+## Build log (moved out 2026-12-18)
 
-- `/s/[host]/reserver` is server-rendered from URL params (offering, room, minutes, date, start); only the details form is a client component.
-- `createHold` (server action) plans the hold with `planHold` (pure, tested), then inserts with the admin client. Needs `SUPABASE_SECRET_KEY`; without it the form shows "unavailable".
-- Hold limit per guest (phone or email): 1 active hold, 4 online bookings per hour (`holdLimitReached`).
-- `guest_email` is nullable (manual bookings); online bookings still require it (Zod). Migration `v2_guest_email_optional`.
-- Dashboard writes use the session client, so RLS and the guard triggers apply. Timeline positions use `wallMinutes` (DST-safe).
-- Concurrency test: `supabase/tests/concurrency.sh` (20 parallel inserts on one slot, expects 1 success).
-- `/d/[slug]/tarifs`: owner edits services (hourly / block / service) and extras; hide instead of delete; a live studio keeps one visible service. Input -> rows in `lib/offerings.ts` (tested). Saves call `revalidateStudioHosts` (lib/studio-cache.ts).
-- Open minor items: hours table shows studio-wide hours only; `?studio=` preview doesn't carry into /reserver; `/api/availability` returns `[]` for an unknown offering; no `aria-current` on chips; dashboard copy French-only; date chips show 14 days regardless of horizon.
+Per-week detail (booking flow, manual deposits, requests/cancellations, lookup + guest cancel, .ics + reminders + digest, deferred minors, design) lives in the vault note `C:\Users\iskei\Claude\Vault\Projects\studio-booking\Build Log.md`. Read only the section for the area you touch. Plans: `docs/superpowers/plans/`. SQL tests: `supabase/tests/*.sql` (roll back, print RESULT = the file header).
 
 ## Working with me
 
 - Solo developer, 10–15 h/week. Prefer the simplest thing that ships.
 - Ask clarifying questions when a requirement is unclear instead of assuming.
 - Keep PRs small and focused on one user story.
+- Fast loop (2026-12-18): small fixes skip the plan doc (one batch of questions, TDD, done); a written plan only for a week-sized feature; one Opus review per batch, not per piece. Tests ~1 s, typecheck ~4 s: run them often.
+- New detail goes to the vault Build Log, not here. Keep this file to rules + Pending.
 
 ## Pending
 
-- Decide how Ivorian studios pay deposits without CinetPay (CinetPay needs a registered company): manual deposit flow (recommended), Paystack CI starter account, or Stripe first. Blocks week 3.
-- Mix & Master: decide whether it books a room slot (service with a duration) or is a request with no slot.
-- Local: clone the repo with git (the current PC folder is a file copy), copy `.env.local`, Node 24 LTS, `npm install`, confirm 69 tests and `/connexion` login (owner of `demo-abidjan`).
-- Add `SUPABASE_SECRET_KEY` (local `.env.local` + Vercel) so guest holds work; test a real hold end to end; try `/d/demo-abidjan/tarifs` signed in.
-- Partner uses the dashboard as their real calendar for a week (week 2 gate).
-- Domain + Vercel + env vars; Supabase Auth Site URL and exact redirect URLs; Resend domain; Stripe platform + Connect.
-- Real partner data to replace the seed (AKANMUSIK recording prices are on demo-abidjan since 2026-12-16); 5–8 studio interviews.
-- Schedule the pg_cron tick once the app URL exists.
+- Week 4 code is done; the gate (partner takes real paid bookings) waits on setup: see `docs/setup-checklist.md`.
+- Week 5 (Stripe): the Stripe connector reaches a test sandbox ("12isk sandbox"). Next: plan the Stripe adapter (Standard accounts + direct charges, to confirm) and enable Connect in the sandbox.
+- Mix & Master books a room slot like any service with a duration (decided 2026-12-18), so nothing to build.
+- `demo-abidjan`: partner's real Wave/OM numbers at `/d/demo-abidjan/paiement` (current one is the placeholder `+2250700000000`) and the studio `contact_email`.
+- Real partner data to replace the seed (AKANMUSIK prices are on demo-abidjan); 5–8 studio interviews.
+- The local folder is a file copy of https://github.com/12isk/studio-booking: clone it, copy `.env.local`, and commit the uncommitted studio-page work (2026-12-16) and everything since.
+- Confirm in the dev terminal that the `/s/[host]` blocking-prerender-metadata warning is gone.
+- Tick the vault's `8-Week Plan.md` as work lands: the `studio-pane` mod (`C:\Users\iskei\CODING\claude-mods\studio-pane`, installed at user scope) reads it, the hub and this section. Edit the mod there, then `/reload-plugins`.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planHold, toE164, type HoldContext, type HoldInput } from "@/lib/booking";
+import { planHold, recentHoldsFilter, toE164, type HoldContext, type HoldInput } from "@/lib/booking";
 import { durationChoices, sessionMinutes } from "@/lib/availability";
 
 const ROOM = "5b0d1e2a-0000-4000-8000-00000000b001";
@@ -12,7 +12,7 @@ const ctx: HoldContext = {
   studio: {
     id: "5b0d1e2a-0000-4000-8000-00000000a001", country: "CI", currency: "XOF", deposit_percent: 30,
     refund_rule: { tiers: [] }, timezone: "Africa/Abidjan", slot_step_minutes: 30, lead_time_minutes: 120,
-    horizon_days: 60, buffer_minutes: 30, hold_minutes: 10,
+    horizon_days: 60, buffer_minutes: 30,
   },
   roomIds: [ROOM, OTHER_ROOM],
   offerings: [
@@ -23,6 +23,7 @@ const ctx: HoldContext = {
   hours: [{ weekday: 6, startMinute: 600, endMinute: 1320, roomId: null }], // Saturday 10:00-22:00
   busy: [{ start: new Date("2027-01-16T14:00:00Z"), end: new Date("2027-01-16T16:30:00Z") }],
   now: new Date("2027-01-10T12:00:00Z"),
+  holdMinutes: 10,
 };
 
 const base: HoldInput = {
@@ -31,6 +32,13 @@ const base: HoldInput = {
 };
 
 describe("planHold", () => {
+  it("caps a long hold at the session start", () => {
+    const r = planHold(base, { ...ctx, holdMinutes: 720, now: new Date("2027-01-16T07:00:00Z") });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.plan.row.hold_expires_at).toBe("2027-01-16T10:00:00.000Z");
+  });
+
   it("prices a free hourly slot with an add-on and builds the hold row", () => {
     const r = planHold(base, ctx);
     expect(r.ok).toBe(true);
@@ -104,5 +112,14 @@ describe("hold limits and manual spans", () => {
   it("tells same-time and DST-gap apart", () => {
     expect(localSpanChecked("2027-01-16", "10:00", "10:00", "Africa/Abidjan")).toEqual({ error: "sameTime" });
     expect(localSpanChecked("2027-03-28", "02:30", "04:00", "Europe/Paris")).toEqual({ error: "dstGap" });
+  });
+});
+
+describe("recentHoldsFilter", () => {
+  it("reads the last hour plus every hold still running, whatever its age", () => {
+    const now = new Date("2027-01-10T12:00:00Z");
+    expect(recentHoldsFilter(now)).toBe(
+      "created_at.gte.2027-01-10T11:00:00.000Z,and(status.eq.hold,hold_expires_at.gt.2027-01-10T12:00:00.000Z)",
+    );
   });
 });

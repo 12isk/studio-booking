@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { wallMinutes } from "@/lib/time";
 import { hhmm } from "@/lib/format";
 
 export type TimelineItem = {
   id: string; start: Date; end: Date; kind: "confirmed" | "pending_approval" | "hold" | "blocked"; title: string; sub: string;
+  /** Booking page; blocks have none. */
+  href?: string;
 };
 export type TimelineRow = { key: string; label: string; date: string; items: TimelineItem[]; today?: boolean };
 
@@ -52,17 +55,18 @@ export function Timeline({ rows, startMinute, endMinute, timeZone, now, labels }
                   const s = Math.max(minuteOf(row.date, it.start), startMinute);
                   const e = Math.min(minuteOf(row.date, it.end), endMinute);
                   if (e <= s) return null;
-                  return (
-                    <div
-                      key={it.id}
-                      title={`${labels[it.kind]} · ${it.title} · ${it.sub}`}
-                      className={`absolute top-2 bottom-2 overflow-hidden rounded-lg px-2 py-1.5 ${KIND[it.kind]}`}
-                      style={{ left: `calc(${pct(s)} + 1px)`, width: `calc(${((e - s) / span) * 100}% - 2px)` }}
-                    >
+                  const props = {
+                    title: `${labels[it.kind]} · ${it.title} · ${it.sub}`,
+                    className: `absolute top-2 bottom-2 overflow-hidden rounded-lg px-2 py-1.5 ${KIND[it.kind]}${it.href ? " transition-opacity duration-150 ease-studio hover:opacity-85" : ""}`,
+                    style: { left: `calc(${pct(s)} + 1px)`, width: `calc(${((e - s) / span) * 100}% - 2px)` },
+                  };
+                  const body = (
+                    <>
                       <p className="truncate text-[12px] font-medium leading-4">{it.title}</p>
                       <p className="timecode truncate text-[11px] leading-4 opacity-70">{it.sub}</p>
-                    </div>
+                    </>
                   );
+                  return it.href ? <Link key={it.id} href={it.href} {...props}>{body}</Link> : <div key={it.id} {...props}>{body}</div>;
                 })}
                 {nowMin !== null && nowMin >= startMinute && nowMin <= endMinute && (
                   <span aria-hidden="true" className="absolute inset-y-0 w-px bg-rec" style={{ left: pct(nowMin) }}>

@@ -7,8 +7,9 @@ import { RecDot } from "@/components/logo";
 import { Timeline, rulerRange, type TimelineItem, type TimelineRow } from "@/components/timeline";
 import { getStudioContext } from "@/lib/dashboard";
 import { loadCalendar } from "@/lib/calendar";
+import { loadPendingRequests } from "@/lib/requests";
 import { isoWeekday, localDateOf, localToUtc, wallMinutes } from "@/lib/time";
-import { addDays, clock, dayLabel } from "@/lib/format";
+import { addDays, clock, dayLabel, deadlineLabel } from "@/lib/format";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.cal;
@@ -36,13 +37,17 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
   const days = view === "day" ? [date] : Array.from({ length: 7 }, (_, i) => addDays(date, i - (isoWeekday(date) - 1)));
   const from = localToUtc(days[0], 0, tz) ?? localToUtc(days[0], 60, tz)!;
   const to = localToUtc(days[days.length - 1], 2 * 1440, tz)!;
-  const cal = await loadCalendar(ctx.studio.id, from, to);
+  const [cal, requests] = await Promise.all([
+    loadCalendar(ctx.studio.id, from, to),
+    loadPendingRequests(ctx.studio.id).catch(() => []),
+  ]);
   const room = cal.rooms.find((r) => r.id === sp.room) ?? cal.rooms[0];
 
   const minuteOf = (d: string, instant: Date) => wallMinutes(d, instant, tz);
   const toItem = (d: string) => ({
     booking: (b: (typeof cal.bookings)[number]): TimelineItem => ({
       id: b.id, start: b.start, end: b.end, kind: b.status, title: b.guestName, sub: `${clock(b.start, tz)}–${clock(b.end, tz)} · ${b.reference}`,
+      href: `/d/${slug}/r/${b.reference}`,
     }),
     block: (b: (typeof cal.blocks)[number]): TimelineItem => ({
       id: `${b.id}-${d}`, start: b.start, end: b.end, kind: "blocked", title: b.reason || t.blocked, sub: `${clock(b.start, tz)}–${clock(b.end, tz)}`,
@@ -104,6 +109,25 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
       </PageHeader>
 
       <main className="w-full max-w-[1600px] px-6 py-6 md:px-8">
+        {requests.length > 0 && (
+          <section className="mb-6 max-w-[880px]">
+            <h2 className="text-[13px] text-ink-3">{fr.bookingPage.requests}</h2>
+            <ul className="mt-2 divide-y divide-line border-y border-line">
+              {requests.map((r) => (
+                <li key={r.reference}>
+                  <Link href={`/d/${slug}/r/${r.reference}`} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-2 text-[14px] transition-colors duration-150 ease-studio hover:bg-raised sm:grid-cols-[176px_minmax(0,1fr)_120px_auto]">
+                    <span className="timecode whitespace-nowrap text-ink"><span className="first-letter:uppercase">{dayLabel(localDateOf(r.start, tz), "fr")}</span> {clock(r.start, tz)}</span>
+                    <span className="truncate font-medium">{r.guestName}</span>
+                    <span className="hidden truncate text-ink-2 sm:block">{roomName(r.roomId)}</span>
+                    <span className="hidden text-right text-[13px] text-ink-2 sm:block">
+                      {fr.bookingPage.expires.replace("{time}", deadlineLabel(r.deadline, now, tz, "fr"))}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {view === "week" && cal.rooms.length > 1 && (
           <div className="mb-4 flex flex-wrap gap-2">
             {cal.rooms.map((r) => (
@@ -132,7 +156,7 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
                 {sessions.map((b) => (
                   <li key={b.id} className="grid min-h-12 grid-cols-[112px_1fr_auto] items-center gap-4 py-2 text-[14px] sm:grid-cols-[112px_1fr_140px_160px_104px]">
                     <span className="timecode text-ink">{clock(b.start, tz)}–{clock(b.end, tz)}</span>
-                    <span className="truncate font-medium">{b.guestName}</span>
+                    <Link href={`/d/${slug}/r/${b.reference}`} className="truncate font-medium underline-offset-4 hover:underline">{b.guestName}</Link>
                     <span className="hidden truncate text-ink-2 sm:block">{roomName(b.roomId)}</span>
                     <span className="hidden items-center gap-2 text-ink-2 sm:flex">
                       {b.start <= now && now < b.end && b.status === "confirmed" && <RecDot />}

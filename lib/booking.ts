@@ -7,6 +7,7 @@ import { toRange } from "@/lib/time";
 import type { Busy, OpeningWindow } from "@/lib/slots";
 import type { PublicOffering } from "@/lib/catalog";
 import type { Currency } from "@/lib/money";
+import { holdExpiry } from "@/lib/payments";
 
 export const HoldInput = z.object({
   roomId: z.uuid(),
@@ -37,13 +38,15 @@ export type HoldPlan = {
 };
 
 export type HoldContext = {
-  studio: StudioRules & { id: string; country: string; currency: Currency; deposit_percent: number; refund_rule: Json; hold_minutes?: number };
+  studio: StudioRules & { id: string; country: string; currency: Currency; deposit_percent: number; refund_rule: Json };
   roomIds: string[];
   offerings: PublicOffering[];
   addons: AddonPrice[];
   hours: OpeningWindow[];
   busy: Busy[];
   now: Date;
+  /** From the payment account (holdMinutesFor): minutes for online checkout, hours for manual deposits. */
+  holdMinutes: number;
 };
 
 /** E.164 from what the guest typed; the studio's country is the default for local numbers. */
@@ -79,7 +82,6 @@ export function planHold(input: HoldInput, ctx: HoldContext): { ok: true; plan: 
     throw e;
   }
 
-  const holdMinutes = ctx.studio.hold_minutes ?? 10;
   return {
     ok: true,
     plan: {
@@ -90,7 +92,7 @@ export function planHold(input: HoldInput, ctx: HoldContext): { ok: true; plan: 
         guest_name: input.name, guest_phone: phone, guest_email: input.email.toLowerCase(), guest_note: input.note || null,
         currency: ctx.studio.currency, total_minor: q.totalMinor, deposit_minor: q.depositMinor,
         price_snapshot: q as unknown as Json, refund_rule_snapshot: ctx.studio.refund_rule,
-        hold_expires_at: new Date(ctx.now.getTime() + holdMinutes * 60_000).toISOString(),
+        hold_expires_at: holdExpiry(ctx.now, slot.start, ctx.holdMinutes).toISOString(),
       },
     },
   };
@@ -105,4 +107,11 @@ export function holdLimitReached(recent: { status: string; hold_expires_at: stri
   const active = recent.some((b) => b.status === "hold" && b.hold_expires_at && Date.parse(b.hold_expires_at) > now.getTime());
   const lastHour = recent.filter((b) => Date.parse(b.created_at) > now.getTime() - 3_600_000).length;
   return active || lastHour >= HOLDS_PER_HOUR;
+}
+
+/** PostgREST filter for the limit check: bookings from the last hour, plus any hold still running however old it is
+ *  (manual holds last hours, so the hour window alone would let a guest stack them). */
+export function recentHoldsFilter(now: Date): string {
+  const hourAgo = new Date(now.getTime() - 3_600_000).toISOString();
+  return `created_at.gte.${hourAgo},and(status.eq.hold,hold_expires_at.gt.${now.toISOString()})`;
 }

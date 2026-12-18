@@ -10,6 +10,10 @@ export const hhmm = (minuteOfDay: number) => {
 export const durationLabel = (minutes: number, t: Dictionary["booking"]) =>
   minutes % 60 === 0 ? `${minutes / 60} ${t.hoursUnit}` : `${Math.floor(minutes / 60)} ${t.hoursUnit} ${String(minutes % 60).padStart(2, "0")}`;
 
+/** How long a hold lasts, as the guest reads it: "10 min", "12 h", "1 h 30". */
+export const holdLabel = (minutes: number, t: Dictionary["booking"]) =>
+  minutes < 60 ? `${minutes} min` : durationLabel(minutes, t);
+
 export function offeringPrice(o: PublicOffering, currency: Currency, locale: "fr" | "en", t: Dictionary["booking"]) {
   const price = formatMoney(o.priceMinor, currency, locale);
   return o.kind === "hourly" ? `${price} ${t.perHour}` : `${price} / ${durationLabel(o.durationMinutes ?? 0, t)}`;
@@ -18,6 +22,13 @@ export function offeringPrice(o: PublicOffering, currency: Currency, locale: "fr
 /** Local wall-clock time of an instant in the studio's time zone, "19:00". */
 export function clock(instant: Date, timeZone: string) {
   return new Intl.DateTimeFormat("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(instant);
+}
+
+/** A deadline as the guest reads it in the studio's time zone: "21:00" today, else "dim. 17 janv., 09:30". */
+export function deadlineLabel(instant: Date, now: Date, timeZone: string, locale: "fr" | "en") {
+  const localDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const day = localDay(instant);
+  return day === localDay(now) ? clock(instant, timeZone) : `${dayLabel(day, locale)}, ${clock(instant, timeZone)}`;
 }
 
 export function dayLabel(date: string, locale: "fr" | "en", style: "short" | "long" = "short") {

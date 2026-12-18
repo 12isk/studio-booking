@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { parseHost, normalizeHost, SLUG_RE } from "@/lib/host";
+import { parseHost, normalizeHost, PREVIEW_COOKIE, previewSlug } from "@/lib/host";
 
 const ROOT = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost";
 
@@ -9,11 +9,16 @@ export async function proxy(request: NextRequest) {
   const target = parseHost(host, ROOT);
   const url = request.nextUrl.clone();
 
-  // Preview deployments: ?studio=<slug> renders that studio's public site.
-  const previewSlug = url.searchParams.get("studio");
-  if (target.kind === "app" && previewSlug && SLUG_RE.test(previewSlug) && host.endsWith(".vercel.app")) {
-    url.pathname = `/s/${previewSlug}.${ROOT}${url.pathname}`;
-    return NextResponse.rewrite(url);
+  // Preview deployments: ?studio=<slug> renders that studio's public site and is kept in a cookie, so links to
+  // /reserver and /mes-reservations (and their server actions) stay on it. ?studio=off goes back to the app.
+  const preview = target.kind === "app"
+    ? previewSlug(host, url.pathname, url.searchParams.get("studio"), request.cookies.get(PREVIEW_COOKIE)?.value ?? null)
+    : { slug: null, cookie: "keep" as const };
+  if (preview.slug) {
+    url.pathname = `/s/${preview.slug}.${ROOT}${url.pathname === "/" ? "" : url.pathname}`;
+    const res = NextResponse.rewrite(url);
+    if (preview.cookie === "set") res.cookies.set(PREVIEW_COOKIE, preview.slug, { httpOnly: true, sameSite: "lax", secure: true, path: "/" });
+    return res;
   }
 
   if (target.kind !== "app") {
@@ -40,6 +45,7 @@ export async function proxy(request: NextRequest) {
     },
   );
   await supabase.auth.getUser();
+  if (preview.cookie === "clear") response.cookies.delete(PREVIEW_COOKIE);
   return response;
 }
 

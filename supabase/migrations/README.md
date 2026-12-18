@@ -1,5 +1,7 @@
 Applied to Supabase project `studio-booking` (mvkwmutuwdlaefspuguq) on 2026-12-15 through the Supabase MCP, in filename order.
 
+`v3_manual_confirm` schedules the pg_cron job `expire-holds` (every minute, plain SQL `select public.expire_holds()`), so holds expire without the app URL.
+
 Not applied on purpose: the pg_cron job that calls `/api/cron/tick` every minute. Add it in week 3 once the app has a URL:
 
 ```sql

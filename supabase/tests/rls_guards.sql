@@ -1,4 +1,5 @@
--- Run against a database with the seed applied (e.g. Supabase SQL editor).
+-- Uses its own studio, so the last-owner guard is tested whatever owners the seed studios have.
+-- Run against any database (e.g. Supabase SQL editor or the MCP).
 -- Everything rolls back: the block always ends by raising RESULT with the outcomes.
 -- Expected: hold->confirmed:hold_status_payment_only occupied_after_update:true manual_confirmed:ok
 --   manual_hold:manual_booking_status self_suspend:suspension_admin_only currency:studio_field_admin_only
@@ -6,12 +7,14 @@
 --   last_owner_delete:last_owner payment_path:hold
 do $$
 declare
-  s uuid := '5b0d1e2a-0000-4000-8000-00000000a001';
+  s uuid;
   u uuid := gen_random_uuid();
   r uuid; b uuid; res text := '';
   t0 timestamptz := '2027-02-01 10:00+00';
 begin
-  select id into r from public.rooms where studio_id = s limit 1;
+  insert into public.studios (slug, name, country, currency, timezone)
+  values ('rls-guards-test', 'Guards', 'CI', 'XOF', 'Africa/Abidjan') returning id into s;
+  insert into public.rooms (studio_id, name) values (s, 'R') returning id into r;
   insert into auth.users (id, email, aud, role) values (u, 'guardtest@example.invalid', 'authenticated', 'authenticated');
   insert into public.studio_members (studio_id, user_id, role) values (s, u, 'owner');
   insert into public.bookings (studio_id, room_id, during, status, guest_name, guest_phone, guest_email, currency, total_minor, deposit_minor, price_snapshot, refund_rule_snapshot, hold_expires_at)

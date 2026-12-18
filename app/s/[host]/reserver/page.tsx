@@ -1,15 +1,22 @@
+import type { CSSProperties } from "react";
+import { StudioMotion } from "@/components/studio-motion";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { decodeHostParam } from "@/lib/host";
 import { getDictionary } from "@/lib/i18n";
-import { loadBusy, loadCatalog } from "@/lib/public-booking";
+import { loadBusy, loadCatalog, loadPaymentAccounts } from "@/lib/public-booking";
+import { activeAccount, holdMinutesFor } from "@/lib/payments";
 import { durationChoices, sessionMinutes, slotsFor } from "@/lib/availability";
 import { elapsedMinutes, localDateOf } from "@/lib/time";
 import { addDays, clock, dayLabel, durationLabel, offeringPrice } from "@/lib/format";
 import { formatMoney, type Currency } from "@/lib/money";
+import { coverPublicUrl } from "@/lib/studio-page";
+import { env } from "@/lib/env";
+import { StudioHeader } from "@/components/studio-header";
 import { DetailsForm } from "./details-form";
 
 export async function generateMetadata({ params }: PageProps<"/s/[host]/reserver">): Promise<Metadata> {
@@ -23,7 +30,7 @@ type Search = { offering?: string; room?: string; minutes?: string; date?: strin
 // Server-rendered steps driven by the URL: works without JavaScript and stays light on slow mobile networks.
 export default function ReservePage({ params, searchParams }: PageProps<"/s/[host]/reserver">) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="min-h-dvh bg-stone" />}>
       <Reserve params={params} searchParams={searchParams as Promise<Search>} />
     </Suspense>
   );
@@ -68,6 +75,11 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
     ? slotsFor({ date, roomId: room.id, minutes, rules: studio, hours, busy: await loadBusy(studio, room.id, date), now: new Date() })
     : [];
   const slot = slots.find((s) => s.start.toISOString() === sp.start) ?? null;
+  const account = slot ? activeAccount(await loadPaymentAccounts(host!, studio.id)) : null;
+  // What the guest is promised: the account's hold, never past the session start (same rule as holdExpiry).
+  const holdMinutes = slot && account
+    ? Math.min(holdMinutesFor(account, studio.hold_minutes), Math.floor((slot.start.getTime() - new Date().getTime()) / 60_000))
+    : studio.hold_minutes;
 
   const recap = !slot; // once a slot is picked, the session ticket replaces the recap rows
   const chip = (active: boolean) =>
@@ -76,18 +88,20 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
     }`;
 
   return (
-    <main className="mx-auto w-full max-w-[640px] px-5 pt-8 pb-16 md:pt-12">
-      <Link href="/" className="text-[14px] text-ink-2 hover:text-ink">{studio.name}</Link>
-      <h1 className="mt-4 text-[32px] font-medium leading-tight tracking-[-0.02em]">{t.title}</h1>
+    <div className="flex min-h-dvh flex-col bg-stone text-ink">
+    <StudioMotion />
+    <StudioHeader name={studio.name} />
+    <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pt-10 pb-16 md:pt-16">
+      <h1 className="rise text-[32px] font-normal leading-[1.08] tracking-[-0.03em]">{t.title}</h1>
       {offering && recap && <div aria-hidden="true" className="mt-8 border-t border-line" />}
 
       <Step recap={recap} label={t.offering} done={!!offering} value={offering?.name} change={href("offering", null)} changeLabel={t.change}>
-        <ul className="divide-y divide-line rounded-xl border border-line">
-          {offerings.map((o) => (
-            <li key={o.id}>
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          {offerings.map((o, i) => (
+            <li key={o.id} style={at(i)} className="rise-in">
               <Link href={href("offering", o.id)} className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 transition-colors duration-150 ease-studio hover:bg-raised">
-                <span className="text-[15px] font-medium">{o.name}</span>
-                <span className="timecode text-[13px] text-ink-2">{offeringPrice(o, currency, locale, t)}</span>
+                <span className="text-[18px] tracking-[-0.02em]">{o.name}</span>
+                <span className="timecode shrink-0 text-[14px] text-ink-2">{offeringPrice(o, currency, locale, t)}</span>
               </Link>
             </li>
           ))}
@@ -96,16 +110,39 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
 
       {offering && allowedRooms.length > 1 && (
         <Step recap={recap} label={t.room} done={!!room} value={room?.name} change={href("room", null)} changeLabel={t.change}>
-          <div className="flex flex-wrap gap-2">
-            {allowedRooms.map((r) => <Link key={r.id} href={href("room", r.id)} className={chip(false)}>{r.name}</Link>)}
-          </div>
+          {/* Room cards: radius 16, padding 8, so the photo's radius is 16 - 8 = 8 (nested radius).
+              Phones: photo left, text right, so two rooms fit on one screen. */}
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {allowedRooms.map((r, i) => (
+              <li key={r.id} style={at(i)} className="rise-in">
+                <Link
+                  href={href("room", r.id)}
+                  className="flex h-full items-center gap-1 rounded-[16px] border border-line-strong bg-surface p-2 sm:flex-col sm:items-stretch sm:gap-0 transition-colors duration-150 ease-studio hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  {r.photo_path && (
+                    <span className="relative block aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-[8px] bg-stone-deep sm:w-auto">
+                      <Image
+                        src={coverPublicUrl(env.supabaseUrl, r.photo_path)} alt="" fill quality={70}
+                        sizes="(min-width: 640px) 300px, 112px"
+                        className="object-cover object-center"
+                      />
+                    </span>
+                  )}
+                  <span className="flex min-w-0 flex-col gap-1 px-2 py-2 sm:pt-3">
+                    <span className="text-[18px] tracking-[-0.02em]">{r.name}</span>
+                    {r.description && <span className="text-[14px] text-ink-2">{r.description}</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Step>
       )}
 
       {offering && room && offering.kind === "hourly" && (
         <Step recap={recap} label={t.duration} done={minutesChosen && !!minutes} value={minutes ? durationLabel(minutes, t) : undefined} change={href("minutes", null)} changeLabel={t.change}>
           <div className="flex flex-wrap gap-2">
-            {durationChoices(offering).map((m) => <Link key={m} href={href("minutes", String(m))} className={`${chip(false)} timecode`}>{durationLabel(m, t)}</Link>)}
+            {durationChoices(offering).map((m, i) => <Link key={m} href={href("minutes", String(m))} style={at(i)} className={`${chip(false)} timecode rise-in`}>{durationLabel(m, t)}</Link>)}
           </div>
         </Step>
       )}
@@ -113,10 +150,10 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
       {offering && room && minutesChosen && minutes && (
         <Step recap={recap} label={t.day} done={!!date} value={date ? dayLabel(date, locale, "long") : undefined} change={href("date", null)} changeLabel={t.change}>
           <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
-            {days.map((d) => (
-              <Link key={d} href={href("date", d)} className={`${chip(false)} h-14 shrink-0 flex-col justify-center px-3 leading-tight`}>
-                <span className="text-[12px] text-ink-3">{dayLabel(d, locale).split(" ")[0]}</span>
-                <span className="timecode text-[15px]">{d.slice(8)}</span>
+            {days.map((d, i) => (
+              <Link key={d} href={href("date", d)} style={at(i)} className={`${chip(false)} rise-in h-14 shrink-0 flex-col justify-center px-3 leading-tight`}>
+                <span className="text-[12px] text-ink-3">{dayLabel(d, locale).split(" ")[0].replace(/\.$/, "")}</span>
+                <span className="timecode text-[14px]">{d.slice(8)}</span>
               </Link>
             ))}
           </div>
@@ -127,8 +164,8 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
         <Step recap={recap} label={t.time} done={!!slot} value={slot ? `${clock(slot.start, studio.timezone)} – ${clock(slot.end, studio.timezone)}` : undefined} change={href("start", null)} changeLabel={t.change} mono>
           {slots.length ? (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {slots.map((s) => (
-                <Link key={s.start.toISOString()} href={href("start", s.start.toISOString())} className={`${chip(false)} timecode justify-center`}>
+              {slots.map((s, i) => (
+                <Link key={s.start.toISOString()} href={href("start", s.start.toISOString())} style={at(i)} className={`${chip(false)} timecode rise-in justify-center`}>
                   {clock(s.start, studio.timezone)}
                 </Link>
               ))}
@@ -149,7 +186,8 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
           <DetailsForm
             t={t}
             locale={locale}
-            holdMinutes={studio.hold_minutes}
+            holdMinutes={holdMinutes}
+            timeZone={studio.timezone}
             ticket={{
               room: room.name,
               sub: `${offering.name} · ${studio.name}`,
@@ -172,23 +210,27 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
         );
       })()}
     </main>
+    </div>
   );
 }
+
+const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
 function Step(props: { recap: boolean; label: string; done: boolean; value?: string; change: string; changeLabel: string; mono?: boolean; children: React.ReactNode }) {
   if (props.done) {
     if (!props.recap) return null;
     return (
-      <div className="flex min-h-12 items-center gap-4 border-b border-line py-2 text-[15px]">
-        <span className="w-24 shrink-0 text-[13px] text-ink-3">{props.label}</span>
+      <div key={props.value} className="rise-in flex min-h-12 items-center gap-4 border-b border-line py-2 text-[14px]">
+        <span className="w-24 shrink-0 text-ink-3">{props.label}</span>
         <span className={`min-w-0 flex-1 truncate font-medium ${props.mono ? "timecode" : ""}`}>{props.value}</span>
-        <Link href={props.change} className="text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">{props.changeLabel}</Link>
+        <Link href={props.change} className="text-ink-2 underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline">{props.changeLabel}</Link>
       </div>
     );
   }
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 text-[13px] text-ink-3">{props.label}</h2>
+    // Keyed by step: when the next step opens, React mounts a new section and its entrance replays.
+    <section key={props.label} className="mt-8">
+      <h2 className="rise-in mb-3 text-[14px] text-ink-3">{props.label}</h2>
       {props.children}
     </section>
   );

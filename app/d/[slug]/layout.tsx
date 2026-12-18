@@ -1,10 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Ban, CalendarDays, ChevronsUpDown, Plus, Tag } from "lucide-react";
+import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, CreditCard, Plus, Tag, Store, Undo2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { RecDot } from "@/components/logo";
 import { getStudioContext } from "@/lib/dashboard";
+import { countPendingDeposits } from "@/lib/pending-deposits";
+import { countPendingRequests } from "@/lib/requests";
+import { countRefundTasks } from "@/lib/refund-queue";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.cal;
@@ -21,6 +24,9 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ctx = await getStudioContext(slug);
   const base = `/d/${slug}`;
+  const [pending, requests, refunds] = await Promise.all([
+    countPendingDeposits(ctx.studio.id), countPendingRequests(ctx.studio.id), countRefundTasks(ctx.studio.id),
+  ]);
   return (
     <nav className="space-y-6">
       {/* Studio switcher: a native disclosure, no client JS. */}
@@ -46,10 +52,21 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
       </details>
 
       <div className="space-y-0.5">
-        <NavLink href={base} exact icon={<CalendarDays size={16} strokeWidth={1.5} />}>{t.calendar}</NavLink>
+        <NavLink href={base} exact icon={<CalendarDays size={16} strokeWidth={1.5} />}>
+          {t.calendar}{requests > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{requests}</span>}
+        </NavLink>
+        <NavLink href={`${base}/agenda`} icon={<CalendarSync size={16} strokeWidth={1.5} />}>{fr.agenda.title}</NavLink>
+        <NavLink href={`${base}/acomptes`} icon={<Banknote size={16} strokeWidth={1.5} />}>
+          {fr.deposits.title}{pending > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{pending}</span>}
+        </NavLink>
+        <NavLink href={`${base}/remboursements`} icon={<Undo2 size={16} strokeWidth={1.5} />}>
+          {fr.refunds.title}{refunds > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{refunds}</span>}
+        </NavLink>
         <NavLink href={`${base}/reservation`} icon={<Plus size={16} strokeWidth={1.5} />}>{t.newBooking}</NavLink>
         <NavLink href={`${base}/blocages`} icon={<Ban size={16} strokeWidth={1.5} />}>{t.blocks}</NavLink>
         <NavLink href={`${base}/tarifs`} icon={<Tag size={16} strokeWidth={1.5} />}>{fr.prices.title}</NavLink>
+        <NavLink href={`${base}/studio`} icon={<Store size={16} strokeWidth={1.5} />}>{fr.studioPage.title}</NavLink>
+        {ctx.role === "owner" && <NavLink href={`${base}/paiement`} icon={<CreditCard size={16} strokeWidth={1.5} />}>{fr.payment.title}</NavLink>}
       </div>
     </nav>
   );

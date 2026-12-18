@@ -39,17 +39,17 @@ export type Database = {
         Row: {
           cancel_reason: string | null; cancelled_at: string | null; confirmed_at: string | null; created_at: string
           created_by: string | null; currency: string; deposit_minor: number; during: string; guest_email: string | null
-          guest_name: string; guest_note: string | null; guest_phone: string; hold_expires_at: string | null; id: string
+          guest_name: string; guest_note: string | null; guest_phone: string | null; hold_expires_at: string | null; id: string
           occupied: string; offering_id: string | null; price_snapshot: Json; reference: string; refund_rule_snapshot: Json
-          reminder_sent_at: string | null; request_expires_at: string | null; room_id: string; source: string
+          reminder_sent_at: string | null; reminder_2h_sent_at: string | null; expiry_notified_at: string | null; expiry_notify_attempts: number; request_expires_at: string | null; room_id: string; source: string
           status: BookingStatus; studio_id: string; total_minor: number
         }
         Insert: {
           cancel_reason?: string | null; cancelled_at?: string | null; confirmed_at?: string | null; created_at?: string
           created_by?: string | null; currency: string; deposit_minor: number; during: string; guest_email?: string | null
-          guest_name: string; guest_note?: string | null; guest_phone: string; hold_expires_at?: string | null; id?: string
+          guest_name: string; guest_note?: string | null; guest_phone?: string | null; hold_expires_at?: string | null; id?: string
           occupied?: string; offering_id?: string | null; price_snapshot: Json; reference?: string; refund_rule_snapshot: Json
-          reminder_sent_at?: string | null; request_expires_at?: string | null; room_id: string; source?: string
+          reminder_sent_at?: string | null; reminder_2h_sent_at?: string | null; expiry_notified_at?: string | null; expiry_notify_attempts?: number; request_expires_at?: string | null; room_id: string; source?: string
           status: BookingStatus; studio_id: string; total_minor: number
         }
         Update: Partial<Database["public"]["Tables"]["bookings"]["Insert"]>
@@ -62,9 +62,9 @@ export type Database = {
         Relationships: []
       }
       lookup_codes: {
-        Row: { attempts: number; code_hash: string; consumed_at: string | null; created_at: string; expires_at: string; id: string; phone: string; studio_id: string }
-        Insert: { attempts?: number; code_hash: string; consumed_at?: string | null; created_at?: string; expires_at: string; id?: string; phone: string; studio_id: string }
-        Update: { attempts?: number; code_hash?: string; consumed_at?: string | null; created_at?: string; expires_at?: string; id?: string; phone?: string; studio_id?: string }
+        Row: { attempts: number; code_hash: string; consumed_at: string | null; created_at: string; expires_at: string; id: string; phone: string; session_expires_at: string | null; session_hash: string | null; studio_id: string }
+        Insert: { attempts?: number; code_hash: string; consumed_at?: string | null; created_at?: string; expires_at: string; id?: string; phone: string; session_expires_at?: string | null; session_hash?: string | null; studio_id: string }
+        Update: { attempts?: number; code_hash?: string; consumed_at?: string | null; created_at?: string; expires_at?: string; id?: string; phone?: string; session_expires_at?: string | null; session_hash?: string | null; studio_id?: string }
         Relationships: []
       }
       offerings: {
@@ -90,13 +90,13 @@ export type Database = {
       payment_accounts: {
         Row: {
           charges_enabled: boolean; cinetpay_secrets_id: string | null; cinetpay_site_id: string | null; created_at: string
-          details_submitted: boolean; id: string; last_checked_at: string | null; provider: Provider
-          stripe_account_id: string | null; studio_id: string
+          details_submitted: boolean; hold_minutes: number | null; id: string; last_checked_at: string | null
+          manual_instructions: Json | null; provider: Provider; stripe_account_id: string | null; studio_id: string
         }
         Insert: {
           charges_enabled?: boolean; cinetpay_secrets_id?: string | null; cinetpay_site_id?: string | null; created_at?: string
-          details_submitted?: boolean; id?: string; last_checked_at?: string | null; provider: Provider
-          stripe_account_id?: string | null; studio_id: string
+          details_submitted?: boolean; hold_minutes?: number | null; id?: string; last_checked_at?: string | null
+          manual_instructions?: Json | null; provider: Provider; stripe_account_id?: string | null; studio_id: string
         }
         Update: Partial<Database["public"]["Tables"]["payment_accounts"]["Insert"]>
         Relationships: []
@@ -163,20 +163,22 @@ export type Database = {
         Row: {
           accent_color: string; address: string | null; booking_mode: Database["public"]["Enums"]["booking_mode"]
           buffer_minutes: number; contact_email: string | null; contact_phone: string | null; country: string
+          cover_path: string | null; tagline: string | null; gallery_paths: string[]
           created_at: string; currency: string; deposit_percent: number; done_for_you: boolean; hold_minutes: number
           horizon_days: number; id: string; lead_time_minutes: number; locale: string; logo_path: string | null
           name: string; onboarding_step: string; primary_color: string; refund_rule: Json; request_expiry_hours: number
           slot_step_minutes: number; slug: string; status: Database["public"]["Enums"]["studio_status"]
-          timezone: string; went_live_at: string | null
+          timezone: string; went_live_at: string | null; digest_sent_on: string | null
         }
         Insert: {
           accent_color?: string; address?: string | null; booking_mode?: Database["public"]["Enums"]["booking_mode"]
           buffer_minutes?: number; contact_email?: string | null; contact_phone?: string | null; country: string
+          cover_path?: string | null; tagline?: string | null; gallery_paths?: string[]
           created_at?: string; currency: string; deposit_percent?: number; done_for_you?: boolean; hold_minutes?: number
           horizon_days?: number; id?: string; lead_time_minutes?: number; locale?: string; logo_path?: string | null
           name: string; onboarding_step?: string; primary_color?: string; refund_rule?: Json; request_expiry_hours?: number
           slot_step_minutes?: number; slug: string; status?: Database["public"]["Enums"]["studio_status"]
-          timezone: string; went_live_at?: string | null
+          timezone: string; went_live_at?: string | null; digest_sent_on?: string | null
         }
         Update: Partial<Database["public"]["Tables"]["studios"]["Insert"]>
         Relationships: []
@@ -212,11 +214,26 @@ export type Database = {
         Args: { p_from: string; p_studio: string; p_to: string }
         Returns: { busy: string; room_id: string }[]
       }
+      approve_request: { Args: { p_booking: string }; Returns: string }
+      cancel_booking_by_client: { Args: { p_booking: string; p_studio: string; p_phone: string }; Returns: string }
+      verify_lookup_code: { Args: { p_lookup: string; p_code_hash: string; p_session_hash: string }; Returns: string }
+      forget_guest: { Args: { p_studio: string; p_phone: string }; Returns: string }
+      issue_lookup_code: { Args: { p_id: string; p_studio: string; p_phone: string; p_hash: string; p_expires: string }; Returns: boolean }
+      cancel_booking_by_studio: { Args: { p_booking: string; p_reason: string | null }; Returns: string }
+      decline_request: { Args: { p_booking: string; p_reason: string | null }; Returns: string }
+      confirm_manual_deposit: { Args: { p_booking: string; p_method: string; p_reference: string | null }; Returns: string }
       is_member: { Args: { p_studio: string }; Returns: boolean }
       is_owner: { Args: { p_studio: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
-      mark_refund_done: { Args: { p_reference: string; p_refund: string }; Returns: undefined }
+      mark_refund_done: { Args: { p_reference: string | null; p_refund: string }; Returns: undefined }
+      release_manual_hold: { Args: { p_booking: string }; Returns: undefined }
+      set_manual_payment_account: { Args: { p_hold_minutes: number; p_instructions: Json; p_studio: string }; Returns: undefined }
       studio_is_live: { Args: { p_studio: string }; Returns: boolean }
+      regenerate_ics_token: { Args: { p_studio: string }; Returns: string }
+      due_reminder_candidates: {
+        Args: { p_now: string; p_limit: number }
+        Returns: { id: string; studio_id: string; during: string; created_at: string; confirmed_at: string | null; reminder_sent_at: string | null; reminder_2h_sent_at: string | null }[]
+      }
     }
     Enums: {
       booking_mode: "request" | "instant"
@@ -224,7 +241,7 @@ export type Database = {
         | "hold" | "pending_approval" | "confirmed" | "declined" | "expired"
         | "cancelled_by_client" | "cancelled_by_studio" | "completed"
       member_role: "owner" | "staff"
-      payment_provider: "stripe" | "cinetpay"
+      payment_provider: "stripe" | "cinetpay" | "manual"
       payment_status: "pending" | "succeeded" | "failed" | "expired"
       pricing_kind: "hourly" | "block" | "service"
       refund_status: "pending" | "processing" | "succeeded" | "failed" | "manual_required" | "manual_done"

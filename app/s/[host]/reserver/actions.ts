@@ -1,15 +1,23 @@
 "use server";
-import { headers } from "next/headers";
-import { normalizeHost } from "@/lib/host";
-import { HoldInput, holdLimitReached, isSlotTaken, planHold, type HoldError } from "@/lib/booking";
-import { loadBusy, loadCatalog } from "@/lib/public-booking";
+import { requestStudioHost } from "@/lib/request-host";
+import { HoldInput, holdLimitReached, isSlotTaken, planHold, recentHoldsFilter, type HoldError } from "@/lib/booking";
+import { loadBusy, loadCatalog, loadPaymentAccounts } from "@/lib/public-booking";
+import { activeAccount, holdMinutesFor, providerFor } from "@/lib/payments";
+import type { DepositStart } from "@/lib/payments/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Currency } from "@/lib/money";
+import { renderEmail, type BookingEmailData } from "@/lib/email/templates";
+import { sendBookingEmail } from "@/lib/email/send";
+import { clock, dayLabel, deadlineLabel } from "@/lib/format";
+import { appUrl } from "@/lib/env";
 
 export type HoldState =
   | { status: "idle" }
   | { status: "error"; error: HoldError }
-  | { status: "held"; reference: string; start: string; end: string; totalMinor: number; depositMinor: number; currency: Currency };
+  | {
+      status: "held"; reference: string; start: string; end: string; expiresAt: string;
+      totalMinor: number; depositMinor: number; currency: Currency; deposit: DepositStart; emailed: boolean;
+    };
 
 export async function createHold(_: HoldState, form: FormData): Promise<HoldState> {
   const parsed = HoldInput.safeParse({
@@ -20,14 +28,19 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   if (!parsed.success) return { status: "error", error: "invalid" };
 
   // The studio comes from the host the guest is on, never from the form.
-  const host = normalizeHost((await headers()).get("host"));
+  const host = await requestStudioHost();
   const cat = await loadCatalog(host);
   if (!cat) return { status: "error", error: "unavailable" };
+
+  // No usable payment account (or only the demo placeholder): take no hold at all.
+  const account = activeAccount(await loadPaymentAccounts(host, cat.studio.id));
+  if (!account) return { status: "error", error: "unavailable" };
 
   const busy = await loadBusy(cat.studio, parsed.data.roomId, parsed.data.date);
   const result = planHold(parsed.data, {
     studio: { ...cat.studio, currency: cat.studio.currency as Currency },
     roomIds: cat.rooms.map((r) => r.id), offerings: cat.offerings, addons: cat.addons, hours: cat.hours, busy, now: new Date(),
+    holdMinutes: holdMinutesFor(account, cat.studio.hold_minutes),
   });
   if (!result.ok) return { status: "error", error: result.error };
 
@@ -43,18 +56,69 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
     .from("bookings").select("status, hold_expires_at, created_at")
     .eq("studio_id", row.studio_id).eq("source", "online")
     .or(`guest_phone.eq.${row.guest_phone},guest_email.eq.${row.guest_email}`)
-    .gte("created_at", new Date(Date.now() - 3_600_000).toISOString());
+    .or(recentHoldsFilter(new Date()));
   if (recentError) { console.error("createHold limit check", recentError); return { status: "error", error: "unavailable" }; }
   if (holdLimitReached(recent ?? [], new Date())) return { status: "error", error: "limit" };
 
-  const { data, error } = await admin.from("bookings").insert(row).select("reference").single();
+  const { data: booking, error } = await admin.from("bookings").insert(row).select("id, reference").single();
   if (isSlotTaken(error)) return { status: "error", error: "slot_taken" };
-  if (error || !data) {
+  if (error || !booking) {
     console.error("createHold insert failed", error);
     return { status: "error", error: "unavailable" };
   }
+
+  // The payment row is what staff (manual) or a webhook (online) later mark as paid.
+  let deposit: DepositStart;
+  try {
+    deposit = await providerFor(account.provider).createDeposit(account, {
+      bookingId: booking.id, reference: booking.reference, amountMinor: row.deposit_minor, currency: row.currency,
+      guest: { name: row.guest_name, phone: row.guest_phone, email: row.guest_email },
+    });
+    const { error: payError } = await admin.from("payments").insert({
+      studio_id: row.studio_id, booking_id: booking.id, provider: account.provider, amount_minor: row.deposit_minor,
+      currency: row.currency, provider_ref: deposit.providerRef,
+    });
+    if (payError) throw payError;
+  } catch (e) {
+    console.error("createHold deposit failed", e);
+    await admin.from("bookings").update({ status: "expired" }).eq("id", booking.id);
+    return { status: "error", error: "unavailable" };
+  }
+
+  // Guest gets the instructions, the studio gets a heads-up. The hold is already saved: nothing here may fail it.
+  let emailed = false;
+  try {
+    const studio = cat.studio;
+    const locale = studio.locale === "en" ? "en" : "fr";
+    const data: BookingEmailData = {
+      studioName: studio.name, reference: booking.reference,
+      room: cat.rooms.find((r) => r.id === row.room_id)?.name ?? "",
+      whenLabel: `${dayLabel(parsed.data.date, locale, "long")}, ${clock(result.plan.start, studio.timezone)}–${clock(result.plan.end, studio.timezone)}`,
+      depositMinor: row.deposit_minor, totalMinor: row.total_minor, currency: row.currency,
+      guestName: row.guest_name, guestPhone: row.guest_phone,
+      instructions: deposit.kind === "instructions" ? deposit.instructions : undefined,
+      deadlineLabel: deadlineLabel(new Date(row.hold_expires_at), new Date(), studio.timezone, locale),
+      dashboardUrl: `${appUrl()}/d/${studio.slug}/acomptes`,
+    };
+    const base = { studioId: studio.id, bookingId: booking.id, fromName: studio.name };
+    const sends: Promise<unknown>[] = [];
+    if (deposit.kind === "instructions") {
+      sends.push(sendBookingEmail({ ...base, kind: "deposit_instructions", to: row.guest_email, replyTo: studio.contact_email,
+        content: renderEmail("deposit_instructions", data, locale) }));
+    }
+    if (deposit.kind === "instructions" && studio.contact_email) {
+      sends.push(sendBookingEmail({ ...base, kind: "deposit_pending", to: studio.contact_email, replyTo: row.guest_email,
+        content: renderEmail("deposit_pending", data, locale) }));
+    }
+    const [guestMail] = await Promise.allSettled(sends);
+    emailed = guestMail?.status === "fulfilled" && guestMail.value === "sent";
+  } catch (e) {
+    console.error("createHold emails", e);
+  }
+
   return {
-    status: "held", reference: data.reference, start: result.plan.start.toISOString(), end: result.plan.end.toISOString(),
-    totalMinor: result.plan.quote.totalMinor, depositMinor: result.plan.quote.depositMinor, currency: result.plan.quote.currency,
+    status: "held", reference: booking.reference, start: result.plan.start.toISOString(), end: result.plan.end.toISOString(),
+    expiresAt: row.hold_expires_at, totalMinor: result.plan.quote.totalMinor, depositMinor: result.plan.quote.depositMinor,
+    currency: result.plan.quote.currency, deposit, emailed,
   };
 }

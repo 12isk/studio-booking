@@ -32,3 +32,28 @@ export function decodeHostParam(raw: string): string | null {
 }
 
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+/** Cookie that keeps the previewed studio on a Vercel preview (set by `?studio=<slug>`, cleared by `?studio=off`). */
+export const PREVIEW_COOKIE = "preview_studio";
+const APP_PATHS = ["/d", "/connexion", "/auth", "/api", "/onboarding", "/admin"];
+
+/** Pure: which studio a Vercel preview request shows. On public paths `?studio=` wins and is remembered, else
+ *  the cookie applies. App paths are never rewritten, so the dashboard and sign-in stay reachable. */
+export function previewSlug(
+  host: string, pathname: string, querySlug: string | null, cookieSlug: string | null,
+): { slug: string | null; cookie: "set" | "clear" | "keep" } {
+  if (!host.endsWith(".vercel.app")) return { slug: null, cookie: "keep" };
+  if (querySlug === "off") return { slug: null, cookie: "clear" };
+  // App paths (dashboard, sign-in, API) are never rewritten to a studio site, with or without ?studio=.
+  if (APP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return { slug: null, cookie: "keep" };
+  if (querySlug && SLUG.test(querySlug)) return { slug: querySlug, cookie: "set" };
+  if (cookieSlug && SLUG.test(cookieSlug)) return { slug: cookieSlug, cookie: "keep" };
+  return { slug: null, cookie: "keep" };
+}
+
+/** Pure: the studio host a server action or route handler should resolve. On a Vercel preview the Host header is
+ *  the preview's, so the previewed studio comes from the cookie. */
+export function studioHostFor(host: string, cookieSlug: string | null, rootDomain: string): string {
+  if (host.endsWith(".vercel.app") && cookieSlug && SLUG.test(cookieSlug)) return `${cookieSlug}.${normalizeHost(rootDomain)}`;
+  return host;
+}

@@ -8,7 +8,7 @@ import type { Json } from "@/lib/database.types";
 const PUBLIC_COLUMNS =
   "id, slug, name, status, country, currency, timezone, locale, logo_path, primary_color, accent_color, " +
   "contact_email, contact_phone, address, booking_mode, deposit_percent, refund_rule, slot_step_minutes, " +
-  "lead_time_minutes, horizon_days, buffer_minutes, hold_minutes";
+  "lead_time_minutes, horizon_days, buffer_minutes, hold_minutes, cover_path, tagline, gallery_paths";
 
 export type PublicStudio = {
   id: string; slug: string; name: string; status: string; country: string; currency: "EUR" | "XOF"; timezone: string;
@@ -16,6 +16,7 @@ export type PublicStudio = {
   contact_email: string | null; contact_phone: string | null; address: string | null;
   booking_mode: "request" | "instant"; deposit_percent: number; refund_rule: Json;
   slot_step_minutes: number; lead_time_minutes: number; horizon_days: number; buffer_minutes: number; hold_minutes: number;
+  cover_path: string | null; tagline: string | null; gallery_paths: string[];
 };
 
 /** Cache tag for a host. Settings saves call revalidateTag(hostTag(host), "max") for each of the studio's hosts. */
@@ -52,7 +53,7 @@ export async function getRooms(host: string, studioId: string) {
   cacheTag(hostTag(host));
   cacheLife("minutes");
   const { data, error } = await createAnonClient()
-    .from("rooms").select("id, name, description").eq("studio_id", studioId).eq("is_active", true).order("sort");
+    .from("rooms").select("id, name, description, photo_path").eq("studio_id", studioId).eq("is_active", true).order("sort");
   if (error) throw error;
   return data;
 }

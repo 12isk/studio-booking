@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { fr } from "@/lib/i18n/fr";
 import { Logo } from "@/components/logo";
@@ -22,11 +23,11 @@ export default function Home() {
 
       <main className="flex flex-1 flex-col">
         <section className="mx-auto flex w-full max-w-[1280px] flex-col items-center px-6 pt-16 text-center md:px-10 md:pt-24">
-          <h1 className="max-w-[20ch] text-[40px] font-medium leading-[1.04] tracking-[-0.03em] text-balance md:text-[68px]">
+          <h1 className="rise max-w-[20ch] text-[40px] font-medium leading-[1.04] tracking-[-0.03em] text-balance md:text-[68px]">
             {t.headline}
           </h1>
-          <p className="mt-6 max-w-[36rem] text-[17px] leading-[28px] text-ink-2 md:text-[18px]">{t.sub}</p>
-          <div className="mt-8">
+          <p style={{ "--i": 1 } as CSSProperties} className="rise mt-6 max-w-[36rem] text-[17px] leading-[28px] text-ink-2 md:text-[18px]">{t.sub}</p>
+          <div style={{ "--i": 2 } as CSSProperties} className="rise mt-8">
             <Link
               href="/connexion"
               className="inline-flex h-11 items-center rounded-lg bg-ink px-5 text-[15px] font-medium text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b]"
@@ -34,7 +35,7 @@ export default function Home() {
               {fr.auth.signIn}
             </Link>
           </div>
-          <ul className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] text-ink-2">
+          <ul style={{ "--i": 3 } as CSSProperties} className="rise mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] text-ink-2">
             {[t.factPay, t.factMarkets, t.factPayout].map((f, i) => (
               <li key={f} className="flex items-center gap-6">
                 {i > 0 && <span aria-hidden="true" className="hidden h-4 w-px bg-line-strong sm:block" />}
@@ -49,7 +50,7 @@ export default function Home() {
           <div aria-hidden="true" className="absolute inset-x-0 top-[45%] bottom-0 bg-[linear-gradient(180deg,#eaeae7_0%,#8d8d89_22%,#3a3a38_60%,#1c1c1b_100%)]" />
           <div aria-hidden="true" className="absolute bottom-10 left-1/2 h-10 w-[420px] max-w-[80%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-2xl" />
           <div className="relative w-full max-w-[460px] -rotate-[1.5deg]">
-            <SessionPass t={t} />
+            <div className="ticket-in [animation-delay:400ms]"><SessionPass t={t} /></div>
           </div>
         </section>
       </main>
