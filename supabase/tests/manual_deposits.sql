@@ -1,5 +1,5 @@
 -- Manual deposit provider: account settings, confirm, release, expiry.
--- Run against a database with the seed applied (e.g. Supabase SQL editor or the MCP).
+-- Uses its own studio. Run against any database (e.g. Supabase SQL editor or the MCP).
 -- Everything rolls back: the block always ends by raising RESULT with the outcomes.
 -- Expected:
 --   owner_save:ok row:manual/true/720 upsert:2/480 empty:check
@@ -25,7 +25,7 @@ end $f$;
 
 do $$
 declare
-  s uuid := '5b0d1e2a-0000-4000-8000-00000000a001';
+  s uuid;
   owner_u uuid := gen_random_uuid();
   staff_u uuid := gen_random_uuid();
   out_u uuid := gen_random_uuid();
@@ -38,6 +38,9 @@ declare
   six jsonb := '[{"method":"wave","number":"1111"},{"method":"wave","number":"2222"},{"method":"wave","number":"3333"},
                  {"method":"wave","number":"4444"},{"method":"wave","number":"5555"},{"method":"wave","number":"6666"}]';
 begin
+  insert into public.studios (slug, name, country, currency, timezone, booking_mode)
+  values ('manual-sql-test', 'SQL test', 'CI', 'XOF', 'Africa/Abidjan', 'instant') returning id into s;
+  insert into public.rooms (studio_id, name) values (s, 'R');
   insert into auth.users (id, email, aud, role) values
     (owner_u, 'manualowner@example.invalid', 'authenticated', 'authenticated'),
     (staff_u, 'manualstaff@example.invalid', 'authenticated', 'authenticated'),

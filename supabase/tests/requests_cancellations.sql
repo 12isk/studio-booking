@@ -1,5 +1,5 @@
 -- Requests, studio cancellations, request expiry and the refund rows they create.
--- Run against a database with the seed applied (e.g. Supabase SQL editor or the MCP).
+-- Uses its own studio. Run against any database (e.g. Supabase SQL editor or the MCP).
 -- Everything rolls back: the block always ends by raising RESULT with the outcomes.
 -- Expected:
 --   approve:confirmed again:not_pending
@@ -43,7 +43,7 @@ end $f$;
 
 do $$
 declare
-  s uuid := '5b0d1e2a-0000-4000-8000-00000000a001';
+  s uuid;
   staff_u uuid := gen_random_uuid();
   out_u uuid := gen_random_uuid();
   r uuid;
@@ -54,11 +54,13 @@ declare
   res text := '';
   n int;
 begin
+  insert into public.studios (slug, name, country, currency, timezone, booking_mode)
+  values ('requests-sql-test', 'SQL test', 'CI', 'XOF', 'Africa/Abidjan', 'request') returning id into s;
+  insert into public.rooms (studio_id, name) values (s, 'R');
   insert into auth.users (id, email, aud, role) values
     (staff_u, 'reqstaff@example.invalid', 'authenticated', 'authenticated'),
     (out_u, 'reqout@example.invalid', 'authenticated', 'authenticated');
   insert into public.studio_members (studio_id, user_id, role) values (s, staff_u, 'staff');
-  update public.studios set booking_mode = 'request' where id = s;
 
   select id into r from public.rooms where studio_id = s and is_active limit 1;
   b1 := pg_temp.mk_paid(s, r, t0, 'manual');
@@ -66,7 +68,8 @@ begin
   b3 := pg_temp.mk_paid(s, r, t0 + interval '4 hours', 'manual');
   b4 := pg_temp.mk_manual(s, r, t0 + interval '6 hours');
   b5 := pg_temp.mk_manual(s, r, past - interval '3 hours');                 -- started
-  b6 := pg_temp.mk_paid(s, r, past, 'manual');                              -- request, session started
+  b6 := pg_temp.mk_paid(s, r, t0 + interval '12 hours', 'manual');          -- request paid in time, session since started
+  update public.bookings set during = tstzrange(past, past + interval '1 hour') where id = b6;
   b7 := pg_temp.mk_paid(s, r, t0 + interval '8 hours', 'manual');           -- request past its expiry
   update public.bookings set request_expires_at = now() - interval '1 minute' where id = b7;
   b8 := pg_temp.mk_paid(s, r, t0 + interval '10 hours', 'stripe');

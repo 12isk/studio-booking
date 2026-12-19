@@ -91,24 +91,24 @@ export type Database = {
         Row: {
           charges_enabled: boolean; cinetpay_secrets_id: string | null; cinetpay_site_id: string | null; created_at: string
           details_submitted: boolean; hold_minutes: number | null; id: string; last_checked_at: string | null
-          manual_instructions: Json | null; provider: Provider; stripe_account_id: string | null; studio_id: string
+          manual_instructions: Json | null; provider: Provider; stripe_account_id: string | null; stripe_livemode: boolean | null; studio_id: string
         }
         Insert: {
           charges_enabled?: boolean; cinetpay_secrets_id?: string | null; cinetpay_site_id?: string | null; created_at?: string
           details_submitted?: boolean; hold_minutes?: number | null; id?: string; last_checked_at?: string | null
-          manual_instructions?: Json | null; provider: Provider; stripe_account_id?: string | null; studio_id: string
+          manual_instructions?: Json | null; provider: Provider; stripe_account_id?: string | null; stripe_livemode?: boolean | null; studio_id: string
         }
         Update: Partial<Database["public"]["Tables"]["payment_accounts"]["Insert"]>
         Relationships: []
       }
       payments: {
         Row: {
-          amount_minor: number; booking_id: string; created_at: string; currency: string; id: string; method: string | null
+          amount_minor: number; booking_id: string; checkout_closed_at: string | null; created_at: string; currency: string; id: string; method: string | null
           payer_phone: string | null; provider: Provider; provider_payment_id: string | null; provider_ref: string
           status: Database["public"]["Enums"]["payment_status"]; studio_id: string; succeeded_at: string | null
         }
         Insert: {
-          amount_minor: number; booking_id: string; created_at?: string; currency: string; id?: string; method?: string | null
+          amount_minor: number; booking_id: string; checkout_closed_at?: string | null; created_at?: string; currency: string; id?: string; method?: string | null
           payer_phone?: string | null; provider: Provider; provider_payment_id?: string | null; provider_ref: string
           status?: Database["public"]["Enums"]["payment_status"]; studio_id: string; succeeded_at?: string | null
         }
@@ -123,16 +123,16 @@ export type Database = {
       }
       refunds: {
         Row: {
-          amount_minor: number; attempts: number; booking_id: string; created_at: string; handled_at: string | null
+          admin_alerted_at: string | null; amount_minor: number; attempts: number; booking_id: string; created_at: string; handled_at: string | null
           handled_by: string | null; id: string; last_error: string | null; manual_reference: string | null
           payment_id: string; provider_refund_id: string | null; reason: string
-          status: Database["public"]["Enums"]["refund_status"]; studio_id: string
+          status: Database["public"]["Enums"]["refund_status"]; studio_alerted_at: string | null; studio_id: string
         }
         Insert: {
-          amount_minor: number; attempts?: number; booking_id: string; created_at?: string; handled_at?: string | null
+          admin_alerted_at?: string | null; amount_minor: number; attempts?: number; booking_id: string; created_at?: string; handled_at?: string | null
           handled_by?: string | null; id?: string; last_error?: string | null; manual_reference?: string | null
           payment_id: string; provider_refund_id?: string | null; reason: string
-          status?: Database["public"]["Enums"]["refund_status"]; studio_id: string
+          status?: Database["public"]["Enums"]["refund_status"]; studio_alerted_at?: string | null; studio_id: string
         }
         Update: Partial<Database["public"]["Tables"]["refunds"]["Insert"]>
         Relationships: []
