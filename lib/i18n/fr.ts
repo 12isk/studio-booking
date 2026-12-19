@@ -103,6 +103,14 @@ export const fr = {
     hold: "Durée de blocage du créneau", holdHint: "Le temps laissé au client pour payer. Le blocage s'arrête toujours au début de la session.",
     save: "Enregistrer", saved: "Enregistré.", ownerOnly: "Seul le propriétaire du studio peut modifier le paiement.",
     errors: { invalid: "Vérifiez les moyens de paiement (1 à 5, numéro obligatoire).", failed: "Échec de l'enregistrement, réessayez." },
+    card: {
+      title: "Paiement par carte", active: "Paiement par carte actif", connect: "Connecter Stripe", finish: "Terminer l'inscription",
+      connectHint: "Vos clients paient l'acompte par carte et la réservation se confirme toute seule. L'argent arrive sur votre propre compte Stripe, qui prélève ses frais.",
+      unfinishedHint: "Stripe attend encore des informations ou vérifie votre dossier. Le paiement par carte s'activera ensuite.",
+      activeHint: "Les acomptes arrivent sur votre compte Stripe et les remboursements partent automatiquement.",
+      dashboard: "Ouvrir Stripe", manualNote: "Utilisé seulement si le paiement par carte n'est pas disponible.",
+      error: "Stripe ne répond pas pour le moment. Réessayez dans une minute.",
+    },
   },
   bookingPage: {
     title: "Réservation", back: "Calendrier", guest: "Client", phone: "Téléphone", email: "E-mail", note: "Message",

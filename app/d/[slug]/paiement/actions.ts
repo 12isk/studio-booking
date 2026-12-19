@@ -1,9 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getStudioContext } from "@/lib/dashboard";
 import { createSessionClient } from "@/lib/supabase/server";
 import { manualSettingsFromForm } from "@/lib/payments/manual";
 import { revalidateStudioHosts } from "@/lib/studio-cache";
+import { openStripeConnect } from "./connect";
 
 export type PaymentState = { status: "idle" | "saved" | "error"; message?: "invalid" | "failed"; at?: number };
 
@@ -24,4 +26,19 @@ export async function saveManualPayment(slug: string, _: PaymentState, form: For
   await revalidateStudioHosts(ctx.studio.id, slug);
   revalidatePath(`/d/${slug}/paiement`);
   return { status: "saved", at: Date.now() };
+}
+
+export type ConnectResult = { status: "idle" | "error" };
+
+/** Sends the owner to Stripe's onboarding form. */
+export async function connectStripe(slug: string): Promise<ConnectResult> {
+  const ctx = await getStudioContext(slug);
+  let url: string;
+  try {
+    url = await openStripeConnect(ctx);
+  } catch (e) {
+    console.error("connectStripe", e);
+    return { status: "error" };
+  }
+  redirect(url);
 }

@@ -104,6 +104,14 @@ export const en: Dictionary = {
     hold: "How long a slot is held", holdHint: "Time the client has to pay. A hold always ends when the session starts.",
     save: "Save", saved: "Saved.", ownerOnly: "Only the studio owner can change payment settings.",
     errors: { invalid: "Check the payment methods (1 to 5, number required).", failed: "Saving failed, try again." },
+    card: {
+      title: "Card payments", active: "Card payments are on", connect: "Connect Stripe", finish: "Finish signing up",
+      connectHint: "Clients pay the deposit by card and the booking confirms itself. The money goes to your own Stripe account, which takes its fees.",
+      unfinishedHint: "Stripe still needs information or is checking your details. Card payments turn on after that.",
+      activeHint: "Deposits go to your Stripe account and refunds are sent automatically.",
+      dashboard: "Open Stripe", manualNote: "Used only when card payments aren't available.",
+      error: "Stripe isn't answering right now. Try again in a minute.",
+    },
   },
   bookingPage: {
     title: "Booking", back: "Calendar", guest: "Client", phone: "Phone", email: "Email", note: "Message",
