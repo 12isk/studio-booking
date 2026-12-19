@@ -18,3 +18,9 @@ export function appUrl(): string {
   if (process.env.NODE_ENV === "production") throw new Error("Missing env var NEXT_PUBLIC_APP_URL");
   return "http://localhost:3000";
 }
+
+/** A studio's public address. In development it keeps the app's port. */
+export function studioUrl(slug: string): string {
+  const app = new URL(appUrl());
+  return `${app.protocol}//${slug}.${env.rootDomain}${app.port ? `:${app.port}` : ""}`;
+}

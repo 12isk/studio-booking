@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/app-shell";
 import { getStudioContext } from "@/lib/dashboard";
 import { createSessionClient } from "@/lib/supabase/server";
 import { coverPublicUrl } from "@/lib/studio-page";
-import { env } from "@/lib/env";
+import { env, studioUrl } from "@/lib/env";
 import { fr } from "@/lib/i18n/fr";
 import { BrandingForm } from "./branding-form";
 import { StudioPageForm } from "./form";
@@ -33,8 +33,6 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
     supabase.from("studios").select("logo_path, primary_color, tagline, contact_email, cover_path, gallery_paths").eq("id", ctx.studio.id).single(),
     supabase.from("rooms").select("id, name, photo_path").eq("studio_id", ctx.studio.id).eq("is_active", true).order("sort"),
   ]);
-  const appHost = new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000");
-  const publicUrl = `${appHost.protocol}//${slug}.${env.rootDomain}${appHost.port ? `:${appHost.port}` : ""}`;
   return (
     <div className="max-w-[640px] space-y-10">
       <BrandingForm
@@ -51,7 +49,7 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
         coverUrl={data?.cover_path ? coverPublicUrl(env.supabaseUrl, data.cover_path) : null}
         gallery={(data?.gallery_paths ?? []).map((path) => ({ path, url: coverPublicUrl(env.supabaseUrl, path) }))}
         rooms={(rooms ?? []).map((r) => ({ id: r.id, name: r.name, path: r.photo_path ?? "", url: r.photo_path ? coverPublicUrl(env.supabaseUrl, r.photo_path) : null }))}
-        publicUrl={publicUrl}
+        publicUrl={studioUrl(slug)}
       />
     </div>
   );

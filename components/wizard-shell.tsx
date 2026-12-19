@@ -7,12 +7,12 @@ import { fr } from "@/lib/i18n/fr";
 const t = fr.onboarding;
 
 /** The setup's frame: logo and way out on top, then one step at a time. */
-export function WizardShell({ children }: { children: ReactNode }) {
+export function WizardShell({ children, done = false }: { children: ReactNode; done?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col bg-stone">
       <header className="mx-auto flex h-16 w-full max-w-[800px] shrink-0 items-center justify-between px-5 md:px-6">
         <Logo name={fr.app.name} />
-        <Link href="/d" className="inline-flex h-11 items-center rounded-lg px-2 text-[14px] text-ink-2 transition-colors duration-150 ease-studio hover:text-ink">{t.later}</Link>
+        {!done && <Link href="/d" className="inline-flex h-11 items-center rounded-lg px-2 text-[14px] text-ink-2 transition-colors duration-150 ease-studio hover:text-ink">{t.later}</Link>}
       </header>
       <main className="mx-auto w-full max-w-[800px] flex-1 px-5 pt-4 pb-24 md:px-6 md:pt-10">{children}</main>
     </div>

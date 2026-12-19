@@ -1,5 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/database.types";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { hostTag } from "@/lib/tenant";
 import type { OfferingPrice, AddonPrice } from "@/lib/pricing";
@@ -13,7 +15,12 @@ export async function getOfferings(host: string, studioId: string): Promise<Publ
   "use cache";
   cacheTag(hostTag(host));
   cacheLife("minutes");
-  const { data, error } = await createAnonClient()
+  return readOfferings(createAnonClient(), studioId);
+}
+
+/** The same list through any client: the setup's preview reads a draft with the owner's session. */
+export async function readOfferings(sb: SupabaseClient<Database>, studioId: string): Promise<PublicOffering[]> {
+  const { data, error } = await sb
     .from("offerings")
     .select("id, name, kind, price_minor, duration_minutes, min_minutes, max_minutes, room_id, description")
     .eq("studio_id", studioId).eq("is_active", true).order("sort");
@@ -38,7 +45,11 @@ export async function getHours(host: string, studioId: string): Promise<OpeningW
   "use cache";
   cacheTag(hostTag(host));
   cacheLife("minutes");
-  const { data, error } = await createAnonClient()
+  return readHours(createAnonClient(), studioId);
+}
+
+export async function readHours(sb: SupabaseClient<Database>, studioId: string): Promise<OpeningWindow[]> {
+  const { data, error } = await sb
     .from("opening_hours").select("weekday, start_minute, end_minute, room_id").eq("studio_id", studioId)
     .order("weekday").order("start_minute");
   if (error) throw error;

@@ -88,6 +88,19 @@ export const en: Dictionary = {
       paiements: { title: "Your payments", hint: "Deposits go straight to your account." },
       lancer: { title: "Go live", hint: "Check your page, then open bookings." },
     },
+    preview: { bar: "Preview, not online yet", back: "Close preview" },
+    launch: {
+      needed: { salles: "At least one room", tarifs: "At least one service", horaires: "Opening hours", paiements: "A way to receive deposits" },
+      todo: "To do", done: "Done", final: "This address can't change once the page is online.", change: "Change it", preview: "See the preview", go: "Go live",
+      errors: {
+        missing: "One step is still missing.", setup_incomplete: "A room, a service or opening hours are missing.", suspended: "This studio is suspended. Contact us.",
+        ownerOnly: "Only the owner can put the studio online.", failed: "We couldn't put it online. Try again.",
+      },
+    },
+    online: {
+      label: "Online", title: "{name} is open for bookings", body: "Share this link on your socials, in your bio or by message.",
+      link: "Booking link", copy: "Copy", copied: "Copied", open: "See the page", team: "Invite your team", calendar: "Go to the calendar",
+    },
     missing: { salles: "Add at least one room to continue.", tarifs: "Add at least one service to continue.", horaires: "Save your hours to continue." },
     name: "Studio name", slug: "Your page's address", slugHint: "You can change it until you go live, not after.",
     country: "Country", countries: { FR: "France", CI: "Côte d'Ivoire" }, countryFinal: "This choice is final: it sets the currency and the payment methods.",

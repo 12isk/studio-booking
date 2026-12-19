@@ -7,7 +7,7 @@ import { RoomsEditor } from "@/app/d/[slug]/salles/editor";
 import { BrandingForm } from "@/app/d/[slug]/studio/branding-form";
 import { PricesEditor } from "@/app/d/[slug]/tarifs/editor";
 import { StepFooter, StepFrame, WizardShell, nextBtn } from "@/components/wizard-shell";
-import { STEPS, isStep, stepIndex, type Step } from "@/lib/onboarding";
+import { STEPS, isStep, missingFor, stepIndex, type Step } from "@/lib/onboarding";
 import { loadSetup } from "@/lib/setup";
 import { coverPublicUrl } from "@/lib/studio-page";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -16,6 +16,7 @@ import { fr } from "@/lib/i18n/fr";
 import { completeStep } from "../../actions";
 import { StudioForm } from "../../studio-form";
 import { getDraft } from "../draft";
+import { LaunchForm } from "../launch-form";
 
 type Props = PageProps<"/onboarding/[slug]/[etape]">;
 const t = fr.onboarding;
@@ -50,7 +51,7 @@ function StepBody(p: StepProps) {
     case "regles": return <RulesEditor slug={p.slug} studioId={p.studio.id} wizard={p.back} />;
     case "tarifs": return <><div className="space-y-12"><PricesEditor studio={p.studio} owner presets /></div><ContinueFooter {...p} /></>;
     case "paiements": return <PaymentStep {...p} />;
-    default: return <ContinueFooter {...p} />;
+    case "lancer": return <LaunchStep {...p} />;
   }
 }
 
@@ -78,6 +79,10 @@ async function BrandingStep({ slug, studio, back }: StepProps) {
 async function PaymentStep(p: StepProps) {
   const { payments } = await loadSetup(p.studio.id);
   return <><PaymentEditor studio={p.studio} failed={p.stripeFailed} /><ContinueFooter {...p} label={payments ? t.next : t.skip} /></>;
+}
+
+async function LaunchStep({ slug, studio, back }: StepProps) {
+  return <LaunchForm slug={slug} address={`${slug}.${env.rootDomain}`} missing={missingFor(await loadSetup(studio.id))} back={back!} />;
 }
 
 /** For steps made of lists, where each item is saved on its own: « Continuer » only checks and moves on. */

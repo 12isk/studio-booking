@@ -87,6 +87,19 @@ export const fr = {
       paiements: { title: "Vos paiements", hint: "L'acompte arrive directement sur votre compte." },
       lancer: { title: "Mise en ligne", hint: "Vérifiez votre page, puis ouvrez les réservations." },
     },
+    preview: { bar: "Aperçu, pas encore en ligne", back: "Fermer l'aperçu" },
+    launch: {
+      needed: { salles: "Au moins une salle", tarifs: "Au moins une prestation", horaires: "Des horaires d'ouverture", paiements: "Un moyen de recevoir l'acompte" },
+      todo: "À faire", done: "Fait", final: "Cette adresse ne pourra plus changer une fois la page en ligne.", change: "La modifier", preview: "Voir l'aperçu", go: "Mettre en ligne",
+      errors: {
+        missing: "Il manque encore une étape.", setup_incomplete: "Il manque une salle, une prestation ou des horaires.", suspended: "Ce studio est suspendu. Contactez-nous.",
+        ownerOnly: "Seul le propriétaire peut mettre le studio en ligne.", failed: "Mise en ligne impossible. Réessayez.",
+      },
+    },
+    online: {
+      label: "En ligne", title: "{name} est ouvert aux réservations", body: "Partagez ce lien sur vos réseaux, dans votre bio ou par message.",
+      link: "Lien de réservation", copy: "Copier", copied: "Copié", open: "Voir la page", team: "Inviter l'équipe", calendar: "Aller au calendrier",
+    },
     missing: { salles: "Ajoutez au moins une salle pour continuer.", tarifs: "Ajoutez au moins une prestation pour continuer.", horaires: "Enregistrez vos horaires pour continuer." },
     name: "Nom du studio", slug: "Adresse de votre page", slugHint: "Modifiable jusqu'à la mise en ligne, plus ensuite.",
     country: "Pays", countries: { FR: "France", CI: "Côte d'Ivoire" }, countryFinal: "Ce choix est définitif : il fixe la devise et les moyens de paiement.",

@@ -5,7 +5,7 @@ import { parseHost } from "@/lib/host";
 import { env } from "@/lib/env";
 import type { Json } from "@/lib/database.types";
 
-const PUBLIC_COLUMNS =
+export const PUBLIC_COLUMNS =
   "id, slug, name, status, country, currency, timezone, locale, logo_path, primary_color, accent_color, " +
   "contact_email, contact_phone, address, booking_mode, deposit_percent, refund_rule, slot_step_minutes, " +
   "lead_time_minutes, horizon_days, buffer_minutes, hold_minutes, cover_path, tagline, gallery_paths";
@@ -18,6 +18,8 @@ export type PublicStudio = {
   slot_step_minutes: number; lead_time_minutes: number; horizon_days: number; buffer_minutes: number; hold_minutes: number;
   cover_path: string | null; tagline: string | null; gallery_paths: string[];
 };
+
+export type PublicRoom = { id: string; name: string; description: string | null; photo_path: string | null };
 
 /** Cache tag for a host. Settings saves call revalidateTag(hostTag(host), "max") for each of the studio's hosts. */
 export const hostTag = (host: string) => `host:${host}`;

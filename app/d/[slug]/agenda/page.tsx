@@ -8,7 +8,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/env";
 import { fr } from "@/lib/i18n/fr";
 import { regenerateIcsLink } from "./actions";
-import { CopyLink } from "./copy-link";
+import { CopyLink } from "@/components/copy-link";
 
 const t = fr.agenda;
 type Search = { result?: string };

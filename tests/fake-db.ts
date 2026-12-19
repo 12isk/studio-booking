@@ -2,7 +2,7 @@
 // when the chain is awaited. `respond` sees the table (or "rpc:<name>") and the calls made on it.
 
 export type Call = { table: string; ops: [string, unknown[]][] };
-export type Reply = { data?: unknown; error?: unknown };
+export type Reply = { data?: unknown; error?: unknown; count?: number };
 
 export const first = (c: Call) => c.ops[0]?.[0];
 export const arg = (c: Call, op: string) => c.ops.find(([name]) => name === op)?.[1];
@@ -13,7 +13,7 @@ export function fakeDb(respond: (c: Call) => Reply) {
     get(_t, prop) {
       if (prop === "then") {
         const r = respond(call);
-        const out = { data: r.data ?? null, error: r.error ?? null };
+        const out = { data: r.data ?? null, error: r.error ?? null, count: r.count ?? null };
         return (ok: (v: unknown) => unknown, ko: (e: unknown) => unknown) => Promise.resolve(out).then(ok, ko);
       }
       return (...args: unknown[]) => { call.ops.push([String(prop), args]); return chain(call); };
