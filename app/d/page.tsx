@@ -1,11 +1,14 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { Building2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { redirect } from "next/navigation";
 import { createSessionClient } from "@/lib/supabase/server";
 import { fr } from "@/lib/i18n/fr";
-import { StudioTable, type StudioRow } from "@/components/studio-table";
+import { StudioTable } from "@/components/studio-table";
+import { primaryBtn } from "@/components/form-bits";
+import { listMyStudios } from "@/lib/my-studios";
 import { env } from "@/lib/env";
 
 export default function DashboardHome() {
@@ -36,8 +39,14 @@ async function StudioList() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/connexion");
 
-  // RLS returns only studios this user is a member of (or all, for a platform admin).
-  const { data: studios } = await supabase.from("studios").select("id, slug, name, status").order("name");
-  if (!studios?.length) return <p className="text-[14px] text-ink-2">{fr.dashboard.empty}</p>;
-  return <StudioTable studios={studios as StudioRow[]} rootDomain={env.rootDomain} />;
+  const studios = await listMyStudios(supabase, user.id);
+  if (!studios.length) {
+    return (
+      <div className="flex flex-wrap items-center gap-4">
+        <p className="text-[14px] text-ink-2">{fr.dashboard.empty}</p>
+        <Link href="/onboarding" className={primaryBtn}>{fr.landing.createStudio}</Link>
+      </div>
+    );
+  }
+  return <StudioTable studios={studios} rootDomain={env.rootDomain} />;
 }

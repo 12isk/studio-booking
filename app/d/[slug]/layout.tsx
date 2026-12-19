@@ -51,6 +51,12 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
         </div>
       </details>
 
+      {ctx.studio.status === "draft" && ctx.role === "owner" && (
+        <Link href={`/onboarding/${slug}/${ctx.studio.onboarding_step}`} className="flex h-9 max-md:h-11 items-center justify-center rounded-lg bg-ink px-3 text-[14px] font-medium text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b]">
+          {fr.onboarding.resume}
+        </Link>
+      )}
+
       <div className="space-y-0.5">
         <NavLink href={base} exact icon={<CalendarDays size={16} strokeWidth={1.5} />}>
           {t.calendar}{requests > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{requests}</span>}

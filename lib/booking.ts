@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Json } from "@/lib/database.types";
-import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
+import { toE164 } from "@/lib/phone";
+export { toE164 };
 import { quote, PricingError, type AddonPrice, type Quote } from "@/lib/pricing";
 import { sessionMinutes, slotsFor, type StudioRules } from "@/lib/availability";
 import { toRange } from "@/lib/time";
@@ -48,12 +49,6 @@ export type HoldContext = {
   /** From the payment account (holdMinutesFor): minutes for online checkout, hours for manual deposits. */
   holdMinutes: number;
 };
-
-/** E.164 from what the guest typed; the studio's country is the default for local numbers. */
-export function toE164(raw: string, country: string): string | null {
-  const p = parsePhoneNumberFromString(raw, country as CountryCode);
-  return p?.isValid() ? p.number : null;
-}
 
 /** Pure: re-checks everything the browser sent against the catalogue and the free slots, then prices it.
  *  The database still has the final word (no_double_booking). */
