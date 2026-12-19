@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSessionClient } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/env";
+import { checkNewPassword, passwordErrorKey, type PasswordError } from "@/lib/password";
 
 // No length rule here: Supabase owns the password policy (its minimum is 6). A local min(8) refused 6–7 character
 // passwords before Supabase ever saw them, which looked like "password sign-in fails" (2026-12-18).
@@ -30,6 +31,32 @@ export async function sendMagicLink(_: AuthState, form: FormData): Promise<AuthS
   // Same answer whether or not the account exists, so the form can't be used to probe emails.
   if (error && error.status !== 400 && error.status !== 422) return { error: "failed" };
   return { sent: true };
+}
+
+export async function sendPasswordReset(_: AuthState, form: FormData): Promise<AuthState> {
+  const email = z.email().safeParse(form.get("email"));
+  if (!email.success) return { error: "invalid" };
+  const supabase = await createSessionClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
+    redirectTo: `${appUrl()}/auth/callback?next=/connexion/nouveau-mot-de-passe`,
+  });
+  // Same answer whether or not the account exists, as for the sign-in link.
+  if (error && error.status !== 400 && error.status !== 422) return { error: "failed" };
+  return { sent: true };
+}
+
+export type NewPasswordState = { error?: PasswordError };
+
+// Needs the session opened by the reset link. Supabase signs the account's other sessions out.
+export async function saveNewPassword(_: NewPasswordState, form: FormData): Promise<NewPasswordState> {
+  const checked = checkNewPassword(form.get("password"), form.get("confirm"));
+  if (!checked.ok) return { error: checked.error };
+  const supabase = await createSessionClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "linkExpired" };
+  const { error } = await supabase.auth.updateUser({ password: checked.password });
+  if (error) { console.error("new password", error.code); return { error: passwordErrorKey(error.code) }; }
+  redirect("/d");
 }
 
 export async function signOut() {
