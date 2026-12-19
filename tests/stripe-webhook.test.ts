@@ -6,6 +6,8 @@ let db: ReturnType<typeof fakeDb>;
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => db.client }));
 vi.mock("@/lib/payments/settle", () => ({ settleCheckout: vi.fn() }));
 vi.mock("@/lib/payments/stripe-account", () => ({ refreshStripeAccount: vi.fn() }));
+vi.mock("@/lib/payments/stripe-jobs", () => ({ applyRefundUpdate: vi.fn() }));
+const { applyRefundUpdate } = await import("@/lib/payments/stripe-jobs");
 const { settleCheckout } = await import("@/lib/payments/settle");
 const { refreshStripeAccount } = await import("@/lib/payments/stripe-account");
 const { POST } = await import("@/app/api/webhooks/stripe/route");
@@ -35,6 +37,7 @@ beforeEach(() => {
   vi.stubEnv("STRIPE_WEBHOOK_SECRET", SECRET);
   vi.mocked(settleCheckout).mockReset().mockResolvedValue("confirmed");
   vi.mocked(refreshStripeAccount).mockReset().mockResolvedValue();
+  vi.mocked(applyRefundUpdate).mockReset().mockResolvedValue();
   vi.spyOn(console, "error").mockImplementation(() => {});
   useDb();
 });
@@ -80,6 +83,10 @@ describe("POST /api/webhooks/stripe", () => {
   it("refreshes the account on account.updated", async () => {
     await post(evt({ type: "account.updated", data: { object: { id: "acct_1", object: "account" } } }));
     expect(refreshStripeAccount).toHaveBeenCalledWith("acct_1", db.client);
+  });
+  it.each(["refund.updated", "refund.failed"])("%s updates the refund", async (type) => {
+    await post(evt({ type, data: { object: { id: "re_1", object: "refund" } } }));
+    expect(applyRefundUpdate).toHaveBeenCalledWith(db.client, expect.objectContaining({ id: "re_1" }), "acct_1");
   });
   it("ignores event types we don't handle", async () => {
     expect((await post(evt({ type: "payout.paid" }))).status).toBe(200);

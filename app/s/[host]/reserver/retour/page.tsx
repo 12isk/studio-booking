@@ -56,7 +56,8 @@ async function checkCheckout(admin: Admin, studioId: string, bookingId: string):
     if (!payment || !account?.stripe_account_id || !mode || account.stripe_livemode !== (mode === "live")) return none;
     const session = await stripeClient().checkout.sessions.retrieve(payment.provider_ref, {}, { stripeAccount: account.stripe_account_id });
     if (session.payment_status === "paid") await settleCheckout(admin, session, account.stripe_account_id);
-    const status = session.status === "open" || session.status === "complete" ? session.status : "expired";
+    // Stripe types its enums as open-ended, so narrow to the three we know.
+    const status = session.status === "open" ? "open" : session.status === "complete" ? "complete" : "expired";
     return { session: status, url: session.url, trouble: false };
   } catch (e) {
     console.error(`checkout return ${bookingId}`, e);

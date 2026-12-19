@@ -4,14 +4,18 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminClient } from "@/lib/booking-email";
 import { stripeClient, stripeMode } from "@/lib/payments/stripe-client";
 import { settleCheckout } from "@/lib/payments/settle";
+import { applyRefundUpdate } from "@/lib/payments/stripe-jobs";
 import { refreshStripeAccount } from "@/lib/payments/stripe-account";
 
 // Events from connected accounts. A failure answers 500 so Stripe sends the event again; every handler is idempotent.
 
 type Handler = (admin: AdminClient, event: Stripe.Event, account: string) => Promise<unknown>;
+const onRefund: Handler = (admin, event, account) => applyRefundUpdate(admin, event.data.object as Stripe.Refund, account);
 const HANDLERS: Partial<Record<Stripe.Event["type"], Handler>> = {
   "checkout.session.completed": (admin, event, account) =>
     settleCheckout(admin, event.data.object as Stripe.Checkout.Session, account),
+  "refund.updated": onRefund,
+  "refund.failed": onRefund,
   "account.updated": (admin, _event, account) => refreshStripeAccount(account, admin),
 };
 

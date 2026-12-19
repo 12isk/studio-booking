@@ -1,9 +1,28 @@
 import "server-only";
+import type Stripe from "stripe";
 import { stripeClient } from "@/lib/payments/stripe-client";
 import type { PaymentProvider } from "@/lib/payments/types";
 
 /** Checkout can't expire in under 30 minutes; the tick closes the session as soon as the hold is over. */
 const CHECKOUT_MINUTES = 31;
+
+/** Refunds part or all of a card payment. Safe to repeat: the key makes a quick repeat the same refund, and
+ *  `retry` first looks for one an earlier try made (Stripe forgets keys after a day or so). */
+export async function sendRefund(stripe: Stripe, r: {
+  stripeAccount: string; paymentIntent: string | null; amountMinor: number; refundId: string; retry: boolean;
+}): Promise<Stripe.Refund> {
+  if (!r.paymentIntent) throw new Error("payment_intent_missing");
+  const { stripeAccount } = r;
+  if (r.retry) {
+    const { data } = await stripe.refunds.list({ payment_intent: r.paymentIntent, limit: 100 }, { stripeAccount });
+    const made = data.find((x) => x.metadata?.refund_id === r.refundId);
+    if (made) return made;
+  }
+  return stripe.refunds.create(
+    { payment_intent: r.paymentIntent, amount: r.amountMinor, metadata: { refund_id: r.refundId } },
+    { stripeAccount, idempotencyKey: `refund:${r.refundId}` },
+  );
+}
 
 /** Card deposits on the studio's own Stripe account (direct charges, hosted Checkout, no platform fee). */
 export const stripeProvider: PaymentProvider = {
@@ -31,7 +50,8 @@ export const stripeProvider: PaymentProvider = {
     if (!session.url) throw new Error("checkout_without_url");
     return { kind: "redirect", redirectUrl: session.url, providerRef: session.id };
   },
+  /** The tick sends refunds itself (lib/payments/stripe-jobs.ts), because a refund is asked for in SQL. */
   async refund() {
-    throw new Error("provider_not_implemented");
+    throw new Error("refunds_run_in_the_tick");
   },
 };

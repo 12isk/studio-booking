@@ -6,6 +6,7 @@ import { sendBookingEmail } from "@/lib/email/send";
 import { addDays, clock, dayLabel } from "@/lib/format";
 import { localToUtc, parseRange, toRange } from "@/lib/time";
 import { afterSend, digestTarget, reminderDue } from "@/lib/tick";
+import { runCheckouts, runRefunds } from "@/lib/payments/stripe-jobs";
 import { appUrl } from "@/lib/env";
 import type { Locale } from "@/lib/i18n";
 
@@ -169,16 +170,27 @@ export async function runDigests(now: Date, admin: AdminClient = createAdminClie
   return sent;
 }
 
-export type TickResult = { reminders24: number; reminders2: number; expired: number; digests: number };
+export type TickResult = { reminders24: number; reminders2: number; expired: number; digests: number; checkouts: number; refunds: number };
 
-/** Runs every job; one failing job is logged and counts 0, the others still run. */
-export async function runTick(now = new Date()): Promise<TickResult> {
-  const [rem, exp, dig] = await Promise.allSettled([runReminders(now), runExpiredRequests(now), runDigests(now)]);
+/** Runs every job; one failing job is logged and counts 0, the others still run.
+ *  `only: "stripe"` skips the emails, so a local test never mails a live studio's guests. */
+export async function runTick(now = new Date(), only?: "stripe"): Promise<TickResult> {
+  const mails = only !== "stripe";
+  const [rem, exp, dig, che, ref] = await Promise.allSettled([
+    mails ? runReminders(now) : { reminders24: 0, reminders2: 0 },
+    mails ? runExpiredRequests(now) : 0,
+    mails ? runDigests(now) : 0,
+    runCheckouts(now),
+    runRefunds(now),
+  ]);
   const val = <T,>(r: PromiseSettledResult<T>, name: string, fallback: T): T => {
     if (r.status === "fulfilled") return r.value;
     console.error(`tick ${name} failed`, r.reason);
     return fallback;
   };
   const r = val(rem, "reminders", { reminders24: 0, reminders2: 0 });
-  return { ...r, expired: val(exp, "expired", 0), digests: val(dig, "digests", 0) };
+  return {
+    ...r, expired: val(exp, "expired", 0), digests: val(dig, "digests", 0),
+    checkouts: val(che, "checkouts", 0), refunds: val(ref, "refunds", 0),
+  };
 }
