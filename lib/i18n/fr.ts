@@ -19,6 +19,16 @@ export const fr = {
   dashboard: { title: "Vos studios", empty: "Aucun studio pour l'instant.", draft: "Brouillon", live: "En ligne", suspended: "Suspendu" },
   studio: { book: "Réserver", rooms: "Salles", contact: "Contact", comingSoon: "Réservation en ligne bientôt disponible.", openNow: "Ouvert", openUntil: "jusqu'à {time}", closedNow: "Fermé", opensAt: "ouvre à {time}",
     services: "Prestations", hours: "Horaires", gallery: "Le studio", from: "dès", deposit: "d'acompte", roomsOne: "salle", roomsMany: "salles", findUs: "Nous trouver", bookCta: "Réserver une session" },
+  checkoutReturn: {
+    depositPaid: "Acompte payé", resumeCta: "Reprendre le paiement", again: "Choisir un créneau",
+    confirmed: { label: "Confirmée", title: "Votre réservation est confirmée", body: "L'acompte est payé. Vous recevez la confirmation par e-mail." },
+    requested: { label: "En attente du studio", title: "Votre demande est envoyée", body: "L'acompte est payé. Le studio doit encore valider votre demande, vous recevrez sa réponse par e-mail." },
+    resume: { label: "Créneau bloqué", title: "Il reste l'acompte à payer", body: "Votre créneau est bloqué jusqu'à {time}. Passé ce délai, il redevient libre." },
+    checking: { label: "Vérification", title: "Nous vérifions votre paiement", body: "Cela prend quelques secondes. Vous pouvez fermer cette page : vous recevrez un e-mail si le paiement est passé." },
+    expired: { label: "Délai passé", title: "Le délai est passé", body: "Le créneau n'est plus bloqué et l'acompte n'a pas été débité." },
+    refunded: { label: "Acompte remboursé", title: "Le paiement est arrivé trop tard", body: "Le créneau n'était plus disponible. L'acompte de {amount} vous est remboursé sur votre carte, en général sous 5 à 10 jours." },
+    closed: { label: "Réservation annulée", title: "Cette réservation n'est plus active", body: "Retrouvez le détail dans vos réservations." },
+  },
   booking: {
     title: "Réserver", offering: "Prestation", room: "Salle", duration: "Durée", day: "Jour", time: "Heure",
     findBooking: "Retrouver ma réservation",

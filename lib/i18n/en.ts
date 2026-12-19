@@ -20,6 +20,16 @@ export const en: Dictionary = {
   dashboard: { title: "Your studios", empty: "No studios yet.", draft: "Draft", live: "Live", suspended: "Suspended" },
   studio: { book: "Book", rooms: "Rooms", contact: "Contact", comingSoon: "Online booking coming soon.", openNow: "Open", openUntil: "until {time}", closedNow: "Closed", opensAt: "opens at {time}",
     services: "Services", hours: "Hours", gallery: "The studio", from: "from", deposit: "deposit", roomsOne: "room", roomsMany: "rooms", findUs: "Find us", bookCta: "Book a session" },
+  checkoutReturn: {
+    depositPaid: "Deposit paid", resumeCta: "Resume payment", again: "Pick a slot",
+    confirmed: { label: "Confirmed", title: "Your booking is confirmed", body: "The deposit is paid. A confirmation is on its way by email." },
+    requested: { label: "Waiting for the studio", title: "Your request is sent", body: "The deposit is paid. The studio still has to accept your request; you'll get its answer by email." },
+    resume: { label: "Slot held", title: "The deposit is still to be paid", body: "Your slot is held until {time}. After that it becomes free again." },
+    checking: { label: "Checking", title: "We're checking your payment", body: "This takes a few seconds. You can close this page: you'll get an email if the payment went through." },
+    expired: { label: "Time is up", title: "Time is up", body: "The slot is no longer held and the deposit wasn't charged." },
+    refunded: { label: "Deposit refunded", title: "The payment came too late", body: "The slot was no longer available. The deposit of {amount} is being refunded to your card, usually within 5 to 10 days." },
+    closed: { label: "Booking cancelled", title: "This booking is no longer active", body: "See the details in your bookings." },
+  },
   booking: {
     title: "Book", offering: "Service", room: "Room", duration: "Length", day: "Day", time: "Time",
     findBooking: "Find my booking",
