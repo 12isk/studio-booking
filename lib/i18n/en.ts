@@ -76,7 +76,7 @@ export const en: Dictionary = {
     room_has_bookings: "This room has upcoming bookings. Cancel them before hiding it.", last_room: "A studio that is online must keep at least one visible room.",
   },
   onboarding: {
-    title: "Create your studio", resume: "Finish setup", later: "Finish later", back: "Back", next: "Continue",
+    title: "Create your studio", resume: "Finish setup", later: "Finish later", back: "Back", next: "Continue", skip: "Later",
     codeTitle: "Invitation code", codeHint: "One code creates one studio.", codeInvalid: "This code isn't valid or was already used.", codeFailed: "We can't check it right now. Try again.",
     steps: {
       studio: { title: "Your studio", hint: "Guests see this on your booking page." },
@@ -157,7 +157,8 @@ export const en: Dictionary = {
     kinds: { hourly: "Hourly", block: "Package", service: "Service" },
     kindHelp: { hourly: "The client picks the length, price per hour.", block: "Fixed length, fixed price (e.g. 3-hour pack).", service: "A fixed-length service (e.g. mixing one track)." },
     empty: "No services yet.", emptyAddons: "No extras.", ownerOnly: "Only the owner can change prices.",
-    saved: "Saved.", invalid: "Check the fields.", failed: "Could not save.", lastActive: "A live studio must keep at least one visible service.",
+    saved: "Saved.", invalid: "Check the fields.", failed: "Could not save.", presets: { hourly: "Hourly", block: "4 h package", service: "Service" }, presetNames: { hourly: "Hourly session", block: "4 h package" },
+    lastActive: "A live studio must keep at least one visible service.",
   },
   cal: {
     calendar: "Calendar", day: "Day", week: "Week", today: "Today", prev: "Previous", next: "Next",

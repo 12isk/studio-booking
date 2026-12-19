@@ -1,11 +1,14 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { HoursEditor } from "@/app/d/[slug]/horaires/editor";
+import { PaymentEditor } from "@/app/d/[slug]/paiement/editor";
 import { RulesEditor } from "@/app/d/[slug]/regles/editor";
 import { RoomsEditor } from "@/app/d/[slug]/salles/editor";
 import { BrandingForm } from "@/app/d/[slug]/studio/branding-form";
+import { PricesEditor } from "@/app/d/[slug]/tarifs/editor";
 import { StepFooter, StepFrame, WizardShell, nextBtn } from "@/components/wizard-shell";
 import { STEPS, isStep, stepIndex, type Step } from "@/lib/onboarding";
+import { loadSetup } from "@/lib/setup";
 import { coverPublicUrl } from "@/lib/studio-page";
 import { createSessionClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -30,13 +33,13 @@ async function CurrentStep({ params, searchParams }: Pick<Props, "params" | "sea
   if (!isStep(etape)) notFound();
   const studio = await getDraft(slug);
   if (stepIndex(etape) > stepIndex(studio.step)) redirect(`/onboarding/${slug}/${studio.step}`);
-  const missing = (await searchParams).manque === "1";
+  const { manque, stripe } = await searchParams;
   const previous = STEPS[stepIndex(etape) - 1];
-  const step: StepProps = { slug, studio, step: etape, missing, back: previous && `/onboarding/${slug}/${previous}` };
+  const step: StepProps = { slug, studio, step: etape, missing: manque === "1", stripeFailed: stripe === "erreur", back: previous && `/onboarding/${slug}/${previous}` };
   return <StepFrame step={etape}><StepBody {...step} /></StepFrame>;
 }
 
-type StepProps = { slug: string; studio: Awaited<ReturnType<typeof getDraft>>; step: Step; back?: string; missing: boolean };
+type StepProps = { slug: string; studio: Awaited<ReturnType<typeof getDraft>>; step: Step; back?: string; missing: boolean; stripeFailed: boolean };
 
 function StepBody(p: StepProps) {
   switch (p.step) {
@@ -45,6 +48,8 @@ function StepBody(p: StepProps) {
     case "salles": return <><RoomsEditor slug={p.slug} studioId={p.studio.id} owner /><ContinueFooter {...p} /></>;
     case "horaires": return <HoursEditor slug={p.slug} studioId={p.studio.id} wizard={p.back} />;
     case "regles": return <RulesEditor slug={p.slug} studioId={p.studio.id} wizard={p.back} />;
+    case "tarifs": return <><div className="space-y-12"><PricesEditor studio={p.studio} owner presets /></div><ContinueFooter {...p} /></>;
+    case "paiements": return <PaymentStep {...p} />;
     default: return <ContinueFooter {...p} />;
   }
 }
@@ -69,13 +74,19 @@ async function BrandingStep({ slug, studio, back }: StepProps) {
   );
 }
 
+/** Can wait: Stripe's checks take days, and only going live needs it. */
+async function PaymentStep(p: StepProps) {
+  const { payments } = await loadSetup(p.studio.id);
+  return <><PaymentEditor studio={p.studio} failed={p.stripeFailed} /><ContinueFooter {...p} label={payments ? t.next : t.skip} /></>;
+}
+
 /** For steps made of lists, where each item is saved on its own: « Continuer » only checks and moves on. */
-function ContinueFooter({ slug, step, back, missing }: StepProps) {
+function ContinueFooter({ slug, step, back, missing, label = t.next }: StepProps & { label?: string }) {
   const note = missing && step in t.missing ? t.missing[step as keyof typeof t.missing] : null;
   return (
     <form action={completeStep.bind(null, slug, step)}>
       {note && <p role="alert" className="mt-6 text-[13px] text-rec-ink">{note}</p>}
-      <StepFooter back={back}><button className={nextBtn}>{t.next}</button></StepFooter>
+      <StepFooter back={back}><button className={nextBtn}>{label}</button></StepFooter>
     </form>
   );
 }

@@ -8,7 +8,8 @@ import { openStripeConnect } from "../connect";
 export async function GET(request: NextRequest, { params }: RouteContext<"/d/[slug]/paiement/stripe">) {
   const { slug } = await params;
   const ctx = await getStudioContext(slug);
-  const page = new URL(`/d/${slug}/paiement`, request.nextUrl.origin);
+  // A studio still being set up goes back to its setup.
+  const page = new URL(ctx.studio.status === "draft" ? `/onboarding/${slug}/paiements` : `/d/${slug}/paiement`, request.nextUrl.origin);
   if (ctx.role !== "owner") return NextResponse.redirect(page);
 
   try {

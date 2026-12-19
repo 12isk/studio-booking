@@ -19,6 +19,7 @@ async function ownerContext(slug: string) {
 async function done(slug: string, studioId: string): Promise<PriceState> {
   await revalidateStudioHosts(studioId, slug);
   revalidatePath(`/d/${slug}/tarifs`);
+  revalidatePath(`/onboarding/${slug}`, "layout");
   return { status: "saved", at: Date.now() };
 }
 

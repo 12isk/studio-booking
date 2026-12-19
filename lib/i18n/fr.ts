@@ -75,7 +75,7 @@ export const fr = {
     room_has_bookings: "Cette salle a des réservations à venir. Annulez-les avant de la masquer.", last_room: "Un studio en ligne doit garder au moins une salle visible.",
   },
   onboarding: {
-    title: "Créer votre studio", resume: "Finir l'installation", later: "Finir plus tard", back: "Retour", next: "Continuer",
+    title: "Créer votre studio", resume: "Finir l'installation", later: "Finir plus tard", back: "Retour", next: "Continuer", skip: "Plus tard",
     codeTitle: "Code d'invitation", codeHint: "Un code permet de créer un studio.", codeInvalid: "Ce code n'est pas valable ou a déjà été utilisé.", codeFailed: "Vérification impossible. Réessayez.",
     steps: {
       studio: { title: "Votre studio", hint: "Ces informations apparaissent sur votre page de réservation." },
@@ -156,7 +156,8 @@ export const fr = {
     kinds: { hourly: "À l'heure", block: "Forfait", service: "Service" },
     kindHelp: { hourly: "Le client choisit la durée, prix par heure.", block: "Durée fixe, prix fixe (ex. pack 3 heures).", service: "Une prestation à durée fixe (ex. mix d'un titre)." },
     empty: "Aucune prestation pour l'instant.", emptyAddons: "Aucune option.", ownerOnly: "Seul le propriétaire peut modifier les tarifs.",
-    saved: "Enregistré.", invalid: "Vérifiez les champs.", failed: "Enregistrement impossible.", lastActive: "Un studio en ligne doit garder au moins une prestation visible.",
+    saved: "Enregistré.", invalid: "Vérifiez les champs.", failed: "Enregistrement impossible.", presets: { hourly: "À l'heure", block: "Forfait 4 h", service: "Prestation" }, presetNames: { hourly: "Session à l'heure", block: "Forfait 4 h" },
+    lastActive: "Un studio en ligne doit garder au moins une prestation visible.",
   },
   cal: {
     calendar: "Calendrier", day: "Jour", week: "Semaine", today: "Aujourd'hui", prev: "Précédent", next: "Suivant",

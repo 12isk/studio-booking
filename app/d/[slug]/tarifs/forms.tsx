@@ -30,8 +30,8 @@ export function OfferingForm({ slug, rooms, currencyLabel, initial = blank, sort
   const [kind, setKind] = useState<Kind>(initial.kind);
   const isNew = !initial.id;
   return (
-    // A new-service form resets after each save (key changes); an edit form keeps its values.
-    <form key={isNew ? state.at : undefined} action={action} className="grid grid-cols-2 gap-4">
+    // A new-service form empties after each save (key changes); an edit form, or a refused one, keeps its values.
+    <form key={isNew ? state.at : undefined} action={action} onReset={(e) => e.preventDefault()} className="grid grid-cols-2 gap-4">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       {isNew && <input type="hidden" name="sort" value={sort} />}
       <Field label={t.name} className="col-span-2"><input name="name" required minLength={2} maxLength={80} defaultValue={initial.name} className={inputCls} /></Field>
@@ -67,12 +67,38 @@ export function OfferingForm({ slug, rooms, currencyLabel, initial = blank, sort
   );
 }
 
+// Starting points for the setup. The price is always left to the studio.
+const PRESETS: { id: keyof typeof t.presets; values: OfferingValues }[] = [
+  { id: "hourly", values: { ...blank, name: t.presetNames.hourly, kind: "hourly", minHours: 1 } },
+  { id: "block", values: { ...blank, name: t.presetNames.block, kind: "block", hours: 4 } },
+  { id: "service", values: { ...blank, kind: "service", hours: 1 } },
+];
+
+export function NewOffering({ presets, ...props }: { slug: string; rooms: { id: string; name: string }[]; currencyLabel: string; sort: number; presets: boolean }) {
+  const [preset, setPreset] = useState<(typeof PRESETS)[number] | null>(null);
+  return (
+    <>
+      {presets && (
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {PRESETS.map((p) => (
+            <button key={p.id} type="button" aria-pressed={preset?.id === p.id} onClick={() => setPreset(p)}
+              className="h-11 rounded-full border border-line-strong px-4 text-[14px] transition-colors duration-150 ease-studio hover:bg-raised aria-pressed:border-ink">
+              {t.presets[p.id]}
+            </button>
+          ))}
+        </div>
+      )}
+      <OfferingForm key={preset?.id} {...props} initial={preset?.values} />
+    </>
+  );
+}
+
 export function AddonForm({ slug, currencyLabel, initial }: {
   slug: string; currencyLabel: string; initial?: { id: string; name: string; price: number; perHour: boolean };
 }) {
   const [state, action, pending] = useActionState<PriceState, FormData>(saveAddon.bind(null, slug), { status: "idle" });
   return (
-    <form key={initial ? undefined : state.at} action={action} className="grid grid-cols-2 gap-4">
+    <form key={initial ? undefined : state.at} action={action} onReset={(e) => e.preventDefault()} className="grid grid-cols-2 gap-4">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <Field label={t.name} className="col-span-2 sm:col-span-1"><input name="name" required minLength={2} maxLength={80} defaultValue={initial?.name} className={inputCls} /></Field>
       <Field label={`${t.price} (${currencyLabel})`} className="col-span-2 sm:col-span-1">

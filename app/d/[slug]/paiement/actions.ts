@@ -25,6 +25,7 @@ export async function saveManualPayment(slug: string, _: PaymentState, form: For
   // /reserver reads the account (hold length, instructions) through the host cache.
   await revalidateStudioHosts(ctx.studio.id, slug);
   revalidatePath(`/d/${slug}/paiement`);
+  revalidatePath(`/onboarding/${slug}`, "layout");
   return { status: "saved", at: Date.now() };
 }
 

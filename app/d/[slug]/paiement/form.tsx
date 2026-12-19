@@ -19,7 +19,7 @@ export function PaymentForm({ slug, initial, holdMinutes }: { slug: string; init
   const remove = (key: number) => setRows((rs) => rs.filter((r) => r.key !== key));
 
   return (
-    <form action={action} className="space-y-8">
+    <form action={action} onReset={(e) => e.preventDefault()} className="space-y-8">
       <fieldset>
         <legend className="mb-3 text-[13px] text-ink-3">{t.methods}</legend>
         <ul className="space-y-3">
@@ -30,7 +30,7 @@ export function PaymentForm({ slug, initial, holdMinutes }: { slug: string; init
                   {MANUAL_METHODS.map((m) => <option key={m} value={m}>{fr.booking.methods[m]}</option>)}
                 </select>
               </label>
-              <label className="block"><span className={labelCls}>{t.number}</span>
+              <label className="col-span-2 block sm:col-span-1"><span className={labelCls}>{t.number}</span>
                 <input name="number" defaultValue={r.number} maxLength={40} className={`${inputCls} timecode`} />
               </label>
               <label className="block"><span className={labelCls}>{t.holder}</span>
