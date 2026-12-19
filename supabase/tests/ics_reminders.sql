@@ -1,7 +1,7 @@
 -- Calendar feed tokens and reminder bookkeeping (week 4C).
--- Run against a database with the seed applied (e.g. Supabase SQL editor or the MCP).
+-- Uses its own studio. Run against any database (e.g. Supabase SQL editor or the MCP).
 -- Everything rolls back: the block always ends by raising RESULT with the outcomes.
--- Fixtures sit in 2027 on room b002 so real bookings never fall in the candidate window.
+-- Fixtures sit in 2027 so real bookings never fall in the candidate window.
 -- Expected:
 --   cols:t/t/t
 --   regen:changed other_kept:t outsider:not_allowed
@@ -21,8 +21,7 @@ end $f$;
 
 do $$
 declare
-  s  uuid := '5b0d1e2a-0000-4000-8000-00000000a001';
-  r2 uuid := '5b0d1e2a-0000-4000-8000-00000000b002';
+  s uuid; r2 uuid;
   staff_u uuid := gen_random_uuid();
   other_u uuid := gen_random_uuid();
   out_u   uuid := gen_random_uuid();
@@ -37,6 +36,9 @@ begin
     exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'bookings' and column_name = 'expiry_notified_at'), '/',
     exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'studios' and column_name = 'digest_sent_on'), ' ');
 
+  insert into public.studios (slug, name, country, currency, timezone)
+  values ('ics-sql-test', 'SQL test', 'CI', 'XOF', 'Africa/Abidjan') returning id into s;
+  insert into public.rooms (studio_id, name) values (s, 'R') returning id into r2;
   insert into auth.users (id, email, aud, role) values
     (staff_u, 'icsstaff@example.invalid', 'authenticated', 'authenticated'),
     (other_u, 'icsother@example.invalid', 'authenticated', 'authenticated'),

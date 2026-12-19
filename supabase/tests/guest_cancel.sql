@@ -1,5 +1,5 @@
 -- Guest lookup codes, guest cancellation with the tiered refund rule, and delete-my-data.
--- Run against a database with the seed applied (e.g. Supabase SQL editor or the MCP).
+-- Uses its own studio. Run against any database (e.g. Supabase SQL editor or the MCP).
 -- Everything rolls back: the block always ends by raising RESULT with the outcomes.
 -- concat() keeps a NULL visible as an empty value instead of wiping RESULT.
 -- now() is the transaction start, so "exactly 48 h before" below is exact.
@@ -54,9 +54,7 @@ language sql as $f$ select encode(sha256(convert_to(id::text || ':' || code, 'UT
 
 do $$
 declare
-  s  uuid := '5b0d1e2a-0000-4000-8000-00000000a001';
-  r1 uuid := '5b0d1e2a-0000-4000-8000-00000000b001';
-  r2 uuid := '5b0d1e2a-0000-4000-8000-00000000b002';
+  s uuid; r1 uuid; r2 uuid;
   s2 uuid; r3 uuid;
   rule jsonb := '{"tiers":[{"hours_before":48,"percent":100},{"hours_before":24,"percent":50},{"hours_before":0,"percent":0}]}';
   ph text := '+2250712345678';
@@ -67,7 +65,10 @@ declare
   res text := '';
   n int;
 begin
-  update public.studios set refund_rule = rule, booking_mode = 'instant' where id = s;
+  insert into public.studios (slug, name, country, currency, timezone, refund_rule, booking_mode)
+  values ('guest-cancel-main', 'SQL test', 'CI', 'XOF', 'Africa/Abidjan', rule, 'instant') returning id into s;
+  insert into public.rooms (studio_id, name) values (s, 'R1') returning id into r1;
+  insert into public.rooms (studio_id, name) values (s, 'R2') returning id into r2;
 
   -- Pure rule
   res := concat(res, 'pct:' || public.refund_percent(rule, 72) || '/' || public.refund_percent(rule, 48) || '/'
