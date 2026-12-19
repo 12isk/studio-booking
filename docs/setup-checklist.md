@@ -48,5 +48,5 @@ Check 10 minutes later: `select status_code, created from net._http_response ord
 3. Developers → API keys → put the sandbox secret key in `.env.local` as `STRIPE_SECRET_KEY` (never in the chat).
 4. `PLATFORM_ALERT_EMAIL` in `.env.local` and on Vercel: where the 7-day unhandled-refund alert goes.
 5. Stripe CLI: `winget install Stripe.StripeCli`, then `stripe login` on the sandbox.
-6. `STRIPE_WEBHOOK_SECRET`: run `stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe` and paste the `whsec_` value it prints into `.env.local`. Restart the dev server after changing env vars.
+6. `STRIPE_WEBHOOK_SECRET`: run `stripe listen --events checkout.session.completed,account.updated,account.application.deauthorized,refund.updated,refund.failed --forward-connect-to localhost:3000/api/webhooks/stripe` and paste the `whsec_` value it prints into `.env.local`. Restart the dev server after changing env vars.
 7. Before the first live French studio: activate the platform account on Stripe, put the live `STRIPE_SECRET_KEY` on Vercel, add a live webhook endpoint `https://studio.12isk.xyz/api/webhooks/stripe` that listens to **connected accounts** for `checkout.session.completed`, `account.updated`, `account.application.deauthorized`, `refund.updated` and `refund.failed`, and put its secret on Vercel as `STRIPE_WEBHOOK_SECRET`. Redeploy.
