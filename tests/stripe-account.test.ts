@@ -8,9 +8,9 @@ vi.mock("@/lib/studio-cache", () => ({ revalidateStudioHosts: vi.fn() }));
 
 const { revalidateStudioHosts } = await import("@/lib/studio-cache");
 const { accountState, connectState, refreshStripeAccount, runAccountChecks, startStripeConnect } = await import("@/lib/payments/stripe-account");
-type Db = Parameters<typeof startStripeConnect>[2];
+type Db = Parameters<typeof startStripeConnect>[1];
 
-const studio = { id: "s1", slug: "sandbox-paris", name: "Studio Test Paris", country: "FR", currency: "EUR", contactEmail: null as string | null };
+const studio = { id: "s1", slug: "sandbox-paris", country: "FR", currency: "EUR" };
 const account = (status: string, deadlines: string[] = []) => ({
   id: "acct_1",
   configuration: { merchant: { capabilities: { card_payments: { status } } } },
@@ -65,10 +65,10 @@ describe("startStripeConnect", () => {
   it("creates the account, saves it, and returns the onboarding link", async () => {
     const s = fakeStripe();
     const { client, calls } = dbWith(null);
-    expect(await startStripeConnect(studio, "owner@example.invalid", client as Db, s.client)).toBe("https://connect.stripe.com/x");
+    expect(await startStripeConnect(studio, client as Db, s.client)).toBe("https://connect.stripe.com/x");
     const [params, options] = s.accounts.create.mock.calls[0] as unknown as [Stripe.V2.Core.AccountCreateParams, object];
     expect(params).toEqual({
-      contact_email: "owner@example.invalid", display_name: "Studio Test Paris", dashboard: "full",
+      dashboard: "full", // no email or name: France-based platforms may send those only through account tokens
       identity: { country: "fr" },
       defaults: { currency: "eur", responsibilities: { fees_collector: "stripe", losses_collector: "stripe" } },
       configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
@@ -87,15 +87,10 @@ describe("startStripeConnect", () => {
       } },
     });
   });
-  it("prefers the studio's contact email", async () => {
-    const s = fakeStripe();
-    await startStripeConnect({ ...studio, contactEmail: "studio@example.invalid" }, "owner@example.invalid", dbWith(null).client as Db, s.client);
-    expect((s.accounts.create.mock.calls[0] as unknown as [{ contact_email: string }])[0].contact_email).toBe("studio@example.invalid");
-  });
   it("a second click on an unfinished account makes a new link, no new account", async () => {
     const s = fakeStripe();
     const { client, calls } = dbWith({ stripe_account_id: "acct_1", stripe_livemode: false });
-    await startStripeConnect(studio, "o@example.invalid", client as Db, s.client);
+    await startStripeConnect(studio, client as Db, s.client);
     expect(s.accounts.create).not.toHaveBeenCalled();
     expect(writes(calls)).toHaveLength(0);
     expect(s.accountLinks.create).toHaveBeenCalledWith(expect.objectContaining({ account: "acct_1" }));
@@ -104,19 +99,19 @@ describe("startStripeConnect", () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_x");
     const s = fakeStripe();
     const { client, calls } = dbWith({ stripe_account_id: "acct_1", stripe_livemode: false });
-    await startStripeConnect(studio, "o@example.invalid", client as Db, s.client);
+    await startStripeConnect(studio, client as Db, s.client);
     expect(arg(writes(calls)[0], "upsert")?.[0]).toMatchObject({ stripe_account_id: "acct_new", stripe_livemode: true, charges_enabled: false });
   });
   it("a test key never replaces a live account", async () => {
     const s = fakeStripe();
     const { client, calls } = dbWith({ stripe_account_id: "acct_1", stripe_livemode: true });
-    await expect(startStripeConnect(studio, "o@example.invalid", client as Db, s.client)).rejects.toThrow("live_account_exists");
+    await expect(startStripeConnect(studio, client as Db, s.client)).rejects.toThrow("live_account_exists");
     expect(s.accounts.create).not.toHaveBeenCalled();
     expect(writes(calls)).toHaveLength(0);
   });
   it("refuses a studio outside France", async () => {
     const s = fakeStripe();
-    await expect(startStripeConnect({ ...studio, country: "CI", currency: "XOF" }, "o@example.invalid", dbWith(null).client as Db, s.client))
+    await expect(startStripeConnect({ ...studio, country: "CI", currency: "XOF" }, dbWith(null).client as Db, s.client))
       .rejects.toThrow("country_not_supported");
     expect(s.accounts.create).not.toHaveBeenCalled();
   });

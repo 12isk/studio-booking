@@ -37,8 +37,7 @@ export function connectState(
 /** Creates the studio's account if needed and returns a one-time onboarding URL.
  *  Callers must have checked that the user owns the studio. */
 export async function startStripeConnect(
-  studio: { id: string; slug: string; name: string; country: string; currency: string; contactEmail: string | null },
-  ownerEmail: string,
+  studio: { id: string; slug: string; country: string; currency: string },
   admin: AdminClient = createAdminClient(),
   stripe: Stripe = stripeClient(),
 ): Promise<string> {
@@ -55,8 +54,7 @@ export async function startStripeConnect(
   let accountId = row?.stripe_livemode === livemode ? row.stripe_account_id : null;
   if (!accountId) {
     const account = await stripe.v2.core.accounts.create({
-      contact_email: studio.contactEmail ?? ownerEmail,
-      display_name: studio.name,
+      // No email or name: a France-based platform may send those only through account tokens. Onboarding asks for them.
       dashboard: "full",
       identity: { country: "fr" },
       defaults: { currency: "eur", responsibilities: { fees_collector: "stripe", losses_collector: "stripe" } },
