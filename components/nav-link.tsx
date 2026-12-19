@@ -10,7 +10,7 @@ export function NavLink({ href, icon, children, exact = false }: { href: string;
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex h-9 items-center gap-2.5 rounded-lg border px-2 text-[14px] transition-colors duration-150 ease-studio ${
+      className={`flex h-9 max-md:h-11 items-center gap-2.5 rounded-lg border px-2 text-[14px] transition-colors duration-150 ease-studio ${
         active
           ? "border-line bg-surface font-medium text-ink shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
           : "border-transparent text-ink-2 hover:bg-[#ebebea] hover:text-ink"

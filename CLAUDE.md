@@ -102,7 +102,7 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - "Control room": tokens in `app/globals.css` (graphite ramp, `stone`, one accent `rec` #d9481c / `rec-ink` #b93d14). DM Sans 400/500; Geist Mono `.timecode` for times, amounts, refs, hosts.
 - `RecDot` marks only what is live now. lucide 16px stroke 1.5. Radius 8/12/16. Easing `ease-studio` 150ms.
 - Studio pages: stone canvas, studio `--brand` only as a small accent. Prices read `price / duration`. Booking buttons are pills.
-- Motion: CSS only (`.rise`, `.rise-in`, `.ticket-in`, `.page-in`) except the studio page and `/reserver` (gsap + lenis, dynamic import, off under `prefers-reduced-motion`).
+- Motion: CSS only (`.rise`, `.rise-in`, `.ticket-in`, `.page-in`) except the studio page and `/reserver` (gsap + lenis) and the dashboard's mobile menu (`components/shell-frame.tsx`, gsap). Always dynamic import, off under `prefers-reduced-motion`.
 
 ## Build log (moved out 2026-12-18)
 

@@ -83,7 +83,7 @@ export const fr = {
     passTime: "19:00 – 23:00", passGuest: "Kader Touré", passDeposit: "Acompte", passAmount: "15 000 F CFA",
     passMethod: "Payé par Wave", passRef: "R-4K7Q", footer: "Réservation en ligne pour studios d'enregistrement",
   },
-  shell: { studios: "Studios", account: "Compte", host: "Adresse", status: "Statut", hint: "Le calendrier et les réservations arrivent ici." },
+  shell: { studios: "Studios", account: "Compte", openMenu: "Ouvrir le menu", closeMenu: "Fermer le menu", host: "Adresse", status: "Statut", hint: "Le calendrier et les réservations arrivent ici." },
   deposits: {
     title: "Acomptes", intro: "Réservations en attente de l'acompte. Vérifiez la réception sur votre téléphone, puis marquez-la reçue.",
     empty: "Aucun acompte en attente.", expiresAt: "expire {time}", expired: "expirée", method: "Reçu par", txRef: "Réf. transaction (facultatif)",

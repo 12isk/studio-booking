@@ -4,7 +4,6 @@ import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { redirect } from "next/navigation";
 import { createSessionClient } from "@/lib/supabase/server";
-import { signOut } from "@/app/connexion/actions";
 import { fr } from "@/lib/i18n/fr";
 import { StudioTable, type StudioRow } from "@/components/studio-table";
 import { env } from "@/lib/env";
@@ -21,9 +20,6 @@ export default function DashboardHome() {
     >
       <header className="flex h-14 items-center justify-between border-b border-line px-6">
         <h1 className="text-[15px] font-medium">{fr.dashboard.title}</h1>
-        <form action={signOut} className="md:hidden">
-          <button className="text-[13px] text-ink-2">{fr.auth.signOut}</button>
-        </form>
       </header>
       <main className="w-full max-w-[1440px] px-6 py-8 md:px-8">
         <Suspense fallback={<div className="h-24 rounded-xl border border-line" />}>

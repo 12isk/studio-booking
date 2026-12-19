@@ -43,11 +43,11 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
         </summary>
         <div className="absolute inset-x-0 top-[52px] z-10 rounded-xl border border-line bg-surface p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
           {ctx.studios.map((s) => (
-            <Link key={s.slug} href={`/d/${s.slug}`} className={`flex h-9 items-center rounded-lg px-2 text-[14px] hover:bg-raised ${s.slug === slug ? "font-medium" : "text-ink-2"}`}>
+            <Link key={s.slug} href={`/d/${s.slug}`} className={`flex h-9 max-md:h-11 items-center rounded-lg px-2 text-[14px] hover:bg-raised ${s.slug === slug ? "font-medium" : "text-ink-2"}`}>
               {s.name}
             </Link>
           ))}
-          <Link href="/d" className="flex h-9 items-center rounded-lg border-t border-line px-2 text-[13px] text-ink-3 hover:bg-raised">{t.allStudios}</Link>
+          <Link href="/d" className="flex h-9 max-md:h-11 items-center rounded-lg border-t border-line px-2 text-[13px] text-ink-3 hover:bg-raised">{t.allStudios}</Link>
         </div>
       </details>
 
@@ -64,6 +64,10 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
         </NavLink>
         <NavLink href={`${base}/reservation`} icon={<Plus size={16} strokeWidth={1.5} />}>{t.newBooking}</NavLink>
         <NavLink href={`${base}/blocages`} icon={<Ban size={16} strokeWidth={1.5} />}>{t.blocks}</NavLink>
+      </div>
+
+      {/* Settings, apart from the day-to-day pages. */}
+      <div className="space-y-0.5">
         <NavLink href={`${base}/tarifs`} icon={<Tag size={16} strokeWidth={1.5} />}>{fr.prices.title}</NavLink>
         <NavLink href={`${base}/studio`} icon={<Store size={16} strokeWidth={1.5} />}>{fr.studioPage.title}</NavLink>
         {ctx.role === "owner" && <NavLink href={`${base}/paiement`} icon={<CreditCard size={16} strokeWidth={1.5} />}>{fr.payment.title}</NavLink>}

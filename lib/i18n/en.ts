@@ -84,7 +84,7 @@ export const en: Dictionary = {
     passTime: "19:00 – 23:00", passGuest: "Kader Touré", passDeposit: "Deposit", passAmount: "15,000 XOF",
     passMethod: "Paid with Wave", passRef: "R-4K7Q", footer: "Online booking for recording studios",
   },
-  shell: { studios: "Studios", account: "Account", host: "Address", status: "Status", hint: "The calendar and bookings will live here." },
+  shell: { studios: "Studios", account: "Account", openMenu: "Open menu", closeMenu: "Close menu", host: "Address", status: "Status", hint: "The calendar and bookings will live here." },
   deposits: {
     title: "Deposits", intro: "Bookings waiting for their deposit. Check it arrived on your phone, then mark it received.",
     empty: "No deposits waiting.", expiresAt: "expires {time}", expired: "expired", method: "Received via", txRef: "Transaction ref. (optional)",

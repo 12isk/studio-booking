@@ -15,7 +15,7 @@ export default function PricesPage({ params }: PageProps<"/d/[slug]/tarifs">) {
   return (
     <>
       <PageHeader title={t.title} />
-      <main className="grid gap-12 px-6 py-8 md:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+      <main className="grid grid-cols-1 gap-12 px-6 py-8 md:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
         <Suspense fallback={null}><Prices params={params} /></Suspense>
       </main>
     </>
