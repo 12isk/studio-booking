@@ -40,7 +40,7 @@ export async function runRefundAlerts(now: Date, admin: AdminClient = createAdmi
   ]);
   if (studiosError || bookingsError) throw studiosError ?? bookingsError;
   const bookingOf = new Map((bookings ?? []).map((b) => [b.id, b]));
-  const platform = process.env.PLATFORM_ALERT_EMAIL;
+  const platform = process.env.PLATFORM_EMAIL_ALERT;
 
   let sent = 0;
   for (const s of studios ?? []) {

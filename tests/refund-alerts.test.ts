@@ -41,7 +41,7 @@ function setup(refunds: ReturnType<typeof refund>[], contact: string | null = "s
 const stamps = (calls: Call[]) => calls.filter((c) => first(c) === "update").map((c) => [arg(c, "update")?.[0], arg(c, "in")?.[1]]);
 
 beforeEach(() => {
-  vi.stubEnv("PLATFORM_ALERT_EMAIL", "platform@example.invalid");
+  vi.stubEnv("PLATFORM_EMAIL_ALERT", "platform@example.invalid");
   send.mockReset().mockResolvedValue("sent");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -77,7 +77,7 @@ describe("runRefundAlerts", () => {
     expect(stamps(calls)).toEqual([[{ admin_alerted_at: now.toISOString() }, ["1"]]]);
   });
   it("leaves the row for later without an address to write to", async () => {
-    vi.stubEnv("PLATFORM_ALERT_EMAIL", "");
+    vi.stubEnv("PLATFORM_EMAIL_ALERT", "");
     const { client, calls } = setup([refund("1", { created_at: hoursAgo(170).toISOString() })], null);
     expect(await runRefundAlerts(now, client as Db)).toBe(0);
     expect(send).not.toHaveBeenCalled();
