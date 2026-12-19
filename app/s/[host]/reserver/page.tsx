@@ -90,7 +90,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
     <StudioMotion />
-    <StudioHeader name={studio.name} />
+    <StudioHeader name={studio.name} lookup={getDictionary(locale).lookup.link} />
     <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pt-10 pb-16 md:pt-16">
       <h1 className="rise text-[32px] font-normal leading-[1.08] tracking-[-0.03em]">{t.title}</h1>
       {offering && recap && <div aria-hidden="true" className="mt-8 border-t border-line" />}

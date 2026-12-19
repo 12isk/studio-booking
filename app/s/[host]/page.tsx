@@ -15,7 +15,7 @@ import { formatMoney, type Currency } from "@/lib/money";
 import { coverPublicUrl } from "@/lib/studio-page";
 import { env } from "@/lib/env";
 import { StudioMotion } from "@/components/studio-motion";
-import { BookLink, StudioHeader } from "@/components/studio-header";
+import { BookLink, LookupLink, StudioHeader } from "@/components/studio-header";
 
 export async function generateMetadata({ params }: PageProps<"/s/[host]">): Promise<Metadata> {
   const host = decodeHostParam((await params).host);
@@ -59,7 +59,7 @@ async function StudioHome({ params }: { params: Promise<{ host: string }> }) {
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
       <StudioMotion />
-      <StudioHeader name={studio.name} book={t.studio.book} />
+      <StudioHeader name={studio.name} book={t.studio.book} lookup={t.lookup.link} />
 
       <main className="flex-1">
         <section data-hero aria-labelledby="studio-name" className="mx-auto flex max-w-[1080px] flex-col items-center px-5 pt-16 text-center md:px-10 md:pt-24">
@@ -72,7 +72,10 @@ async function StudioHome({ params }: { params: Promise<{ host: string }> }) {
           {studio.tagline && (
             <p style={{ "--i": 2 } as CSSProperties} className="rise mt-5 max-w-[34ch] text-[18px] leading-snug tracking-[-0.01em] text-ink-2 [text-wrap:balance] md:text-[22px]">{studio.tagline}</p>
           )}
-          <div className="rise mt-9" style={{ "--i": 3 } as CSSProperties}><BookLink className="h-12 px-6 text-[14px]">{t.studio.bookCta}</BookLink></div>
+          <div className="rise mt-9 flex flex-wrap items-center justify-center gap-2" style={{ "--i": 3 } as CSSProperties}>
+            <BookLink className="h-12 px-6 text-[14px]">{t.studio.bookCta}</BookLink>
+            <LookupLink className="inline-flex h-12 px-6 text-[14px] sm:hidden">{t.lookup.link}</LookupLink>
+          </div>
 
           <dl style={{ "--i": 4 } as CSSProperties} className="rise mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] tracking-[-0.01em]">
             <Figure count={rooms.length} value={String(rooms.length)} label={rooms.length > 1 ? t.studio.roomsMany : t.studio.roomsOne} />

@@ -25,16 +25,19 @@ Dashboard → Authentication → URL Configuration:
 
 1. Resend → Domains → add `mail.platform.tld` → add the DNS records it shows in Vercel DNS → wait for Verified.
 2. Create an API key (sending access only) → `RESEND_API_KEY` in Vercel and `.env.local`.
-3. `EMAIL_FROM` = `Studio Booking <reservations@mail.platform.tld>`.
+3. `EMAIL_FROM` = the bare address `reservations@studio.12isk.xyz` (no name, no `< >`: the code adds the studio's name itself).
 
 ## 4. Turn on app-tick (reminders, digest)
 
-The job `app-tick` already runs every 5 min and does nothing until these two secrets exist. Supabase → SQL editor:
+The job `app-tick` runs every 5 min and does nothing until both Vault secrets hold real values. Both rows exist already (created 2026-12-18), so **update** them; don't create them again (create_secret fails with `duplicate key ... secrets_name_idx`).
+
+`app_url` is set to `https://studio.12isk.xyz` (done, tick answers 200). Replace the cron secret with your real value: in the Supabase SQL editor, swap the text between the quotes for the exact `CRON_SECRET` you put on Vercel (no `<` `>`):
 
 ```sql
-select vault.create_secret('https://app.platform.tld', 'app_url');
-select vault.create_secret('<the CRON_SECRET you set on Vercel>', 'cron_secret');
+select vault.update_secret((select id from vault.secrets where name = 'cron_secret'), 'PASTE-YOUR-CRON-SECRET-HERE');
 ```
+
+When you get a real domain later, update `app_url` the same way.
 
 Check 10 minutes later: `select status_code, created from net._http_response order by created desc limit 3;` should show `200`.
 
