@@ -143,6 +143,36 @@ export type Database = {
         Update: { created_at?: string; description?: string | null; id?: string; is_active?: boolean; name?: string; photo_path?: string | null; sort?: number; studio_id?: string }
         Relationships: []
       }
+      signup_codes: {
+        Row: {
+          claimed_by: string | null; code: string; created_at: string; expires_at: string; id: string
+          note: string | null; sends: number; studio_id: string | null
+        }
+        Insert: {
+          claimed_by?: string | null; code: string; created_at?: string; expires_at?: string; id?: string
+          note?: string | null; sends?: number; studio_id?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["signup_codes"]["Insert"]>
+        Relationships: []
+      }
+      invitations: {
+        Row: {
+          accepted_at: string | null; accepted_by: string | null; created_at: string; created_by: string | null
+          email: string; expires_at: string; id: string; kind: string
+          role: Database["public"]["Enums"]["member_role"] | null; signup_code_id: string | null
+          studio_id: string | null; token_hash: string
+        }
+        Insert: {
+          accepted_at?: string | null; accepted_by?: string | null; created_at?: string; created_by?: string | null
+          email: string; expires_at: string; id?: string; kind: string
+          role?: Database["public"]["Enums"]["member_role"] | null; signup_code_id?: string | null
+          studio_id?: string | null; token_hash: string
+        }
+        Update: Partial<Database["public"]["Tables"]["invitations"]["Insert"]>
+        Relationships: [
+          { foreignKeyName: "invitations_studio_id_fkey"; columns: ["studio_id"]; isOneToOne: false; referencedRelation: "studios"; referencedColumns: ["id"] },
+        ]
+      }
       studio_domains: {
         Row: { created_at: string; hostname: string; studio_id: string; verified_at: string | null }
         Insert: { created_at?: string; hostname: string; studio_id: string; verified_at?: string | null }
@@ -169,6 +199,7 @@ export type Database = {
           name: string; onboarding_step: string; primary_color: string; refund_rule: Json; request_expiry_hours: number
           slot_step_minutes: number; slug: string; status: Database["public"]["Enums"]["studio_status"]
           timezone: string; went_live_at: string | null; digest_sent_on: string | null
+          onboarding_step_at: string | null; onboarding_reminders: number
         }
         Insert: {
           accent_color?: string; address?: string | null; booking_mode?: Database["public"]["Enums"]["booking_mode"]
@@ -179,6 +210,7 @@ export type Database = {
           name: string; onboarding_step?: string; primary_color?: string; refund_rule?: Json; request_expiry_hours?: number
           slot_step_minutes?: number; slug: string; status?: Database["public"]["Enums"]["studio_status"]
           timezone: string; went_live_at?: string | null; digest_sent_on?: string | null
+          onboarding_step_at?: string | null; onboarding_reminders?: number
         }
         Update: Partial<Database["public"]["Tables"]["studios"]["Insert"]>
         Relationships: []
@@ -228,6 +260,21 @@ export type Database = {
       mark_refund_done: { Args: { p_reference: string | null; p_refund: string }; Returns: undefined }
       release_manual_hold: { Args: { p_booking: string }; Returns: undefined }
       set_manual_payment_account: { Args: { p_hold_minutes: number; p_instructions: Json; p_studio: string }; Returns: undefined }
+      begin_signup: { Args: { p_code: string; p_email: string; p_token_hash: string }; Returns: string }
+      accept_invitation: { Args: { p_token_hash: string; p_user: string }; Returns: Json }
+      claim_signup_code: { Args: { p_code: string }; Returns: undefined }
+      create_studio: {
+        Args: {
+          p_address: string | null; p_contact_email: string | null; p_contact_phone: string | null
+          p_country: string; p_name: string; p_slug: string
+        }
+        Returns: string
+      }
+      set_opening_hours: { Args: { p_hours: Json; p_studio: string }; Returns: undefined }
+      studio_team: {
+        Args: { p_studio: string }
+        Returns: { created_at: string; email: string; role: Database["public"]["Enums"]["member_role"]; user_id: string }[]
+      }
       studio_is_live: { Args: { p_studio: string }; Returns: boolean }
       regenerate_ics_token: { Args: { p_studio: string }; Returns: string }
       due_reminder_candidates: {
