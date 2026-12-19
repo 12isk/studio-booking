@@ -37,6 +37,19 @@ export const fr = {
       invite_other_email: "Cette invitation est pour un autre e-mail.", code_used: "Ce code a déjà servi à créer un studio.",
     },
   },
+  branding: {
+    logo: "Logo", logoHint: "JPG, PNG ou WebP. Nous le réduisons pour vous.", choose: "Choisir un logo", replace: "Remplacer", remove: "Retirer", uploading: "Envoi…",
+    color: "Couleur", colorHint: "Une petite touche, à côté du nom quand il n'y a pas de logo.", preview: "Aperçu de l'en-tête",
+    save: "Enregistrer", saved: "Enregistré.", tooBig: "Image trop lourde (20 Mo max).", badType: "Format non pris en charge (JPG, PNG ou WebP).",
+    uploadFailed: "Envoi impossible. Réessayez.", invalid: "Vérifiez les champs.", failed: "Enregistrement impossible. Réessayez.", ownerOnly: "Seul le propriétaire peut modifier la page.",
+  },
+  rooms: {
+    title: "Salles", hint: "Les salles que vos clients peuvent réserver. Leurs photos se règlent dans Page du studio.", empty: "Aucune salle pour l'instant.",
+    name: "Nom de la salle", description: "Description (facultatif)", descriptionHint: "Surface, matériel, ambiance. 240 caractères max.",
+    addTitle: "Ajouter une salle", add: "Ajouter la salle", edit: "Modifier", save: "Enregistrer", hide: "Masquer", show: "Réafficher", hidden: "Masquée", saved: "Enregistré.",
+    invalid: "Le nom doit faire entre 2 et 60 caractères.", failed: "Enregistrement impossible. Réessayez.", ownerOnly: "Seul le propriétaire peut modifier les salles.",
+    room_has_bookings: "Cette salle a des réservations à venir. Annulez-les avant de la masquer.", last_room: "Un studio en ligne doit garder au moins une salle visible.",
+  },
   onboarding: {
     title: "Créer votre studio", resume: "Finir l'installation", later: "Finir plus tard", back: "Retour", next: "Continuer",
     codeTitle: "Code d'invitation", codeHint: "Un code permet de créer un studio.", codeInvalid: "Ce code n'est pas valable ou a déjà été utilisé.", codeFailed: "Vérification impossible. Réessayez.",

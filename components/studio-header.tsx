@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { coverPublicUrl } from "@/lib/studio-page";
 
-// Shared by the public studio pages (home, booking). The brand colour appears only as the dot.
+// Shared by the public studio pages (home, booking). The brand colour appears only as the dot, which a logo replaces.
 // The hairline shows once the page has scrolled (StudioMotion sets data-scrolled; without JS it always shows).
 
 /** The one black pill action of the public studio pages. */
@@ -21,13 +22,21 @@ export function LookupLink({ className, children }: { className: string; childre
   );
 }
 
-export function StudioHeader({ name, book, lookup }: { name: string; book?: string; lookup?: string }) {
+/** The studio's logo, or a dot in its colour. Decorative: the name is always written next to it. */
+export function StudioMark({ logoUrl }: { logoUrl: string | null }) {
+  return logoUrl
+    // eslint-disable-next-line @next/next/no-img-element -- already shrunk to 256 px at upload, width unknown
+    ? <img src={logoUrl} alt="" className="h-6 w-auto max-w-[120px] shrink-0 object-contain" />
+    : <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-brand" />;
+}
+
+export function StudioHeader({ studio, book, lookup }: { studio: { name: string; logo_path: string | null }; book?: string; lookup?: string }) {
   return (
     <header data-header className="sticky top-0 z-30 border-b border-black/[0.08] bg-stone/85 backdrop-blur-md transition-colors duration-300 ease-studio [html.lenis_&:not([data-scrolled])]:border-transparent">
       <div className="mx-auto flex h-14 w-full max-w-[1080px] items-center justify-between gap-4 px-5 md:px-10">
         <Link href="/" className="flex min-w-0 items-center gap-2 text-[14px] tracking-[-0.01em] transition-colors duration-150 ease-studio hover:text-ink-2">
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-brand" />
-          <span className="truncate">{name}</span>
+          <StudioMark logoUrl={studio.logo_path ? coverPublicUrl(process.env.NEXT_PUBLIC_SUPABASE_URL!, studio.logo_path) : null} />
+          <span className="truncate">{studio.name}</span>
         </Link>
         {(lookup || book) && (
           <div className="flex shrink-0 items-center gap-2">

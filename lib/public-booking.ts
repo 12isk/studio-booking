@@ -3,6 +3,7 @@ import { createAnonClient } from "@/lib/supabase/anon";
 import { getStudioByHost, getRooms, type PublicStudio } from "@/lib/tenant";
 import { getAddons, getHours, getOfferings } from "@/lib/catalog";
 import { busyFromRpc, dayWindow, sessionMinutes, slotsFor } from "@/lib/availability";
+import { bookable } from "@/lib/offerings";
 import type { Busy } from "@/lib/slots";
 import { cacheLife, cacheTag } from "next/cache";
 import { hostTag } from "@/lib/tenant";
@@ -16,7 +17,7 @@ export async function loadCatalog(host: string) {
   const [rooms, offerings, addons, hours] = await Promise.all([
     getRooms(host, studio.id), getOfferings(host, studio.id), getAddons(host, studio.id), getHours(host, studio.id),
   ]);
-  return { studio, rooms, offerings, addons, hours };
+  return { studio, rooms, offerings: bookable(offerings, rooms), addons, hours };
 }
 
 /** Live busy ranges for one room around a local day. Never cached: availability changes every minute. */

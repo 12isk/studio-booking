@@ -48,7 +48,7 @@ async function MyBookings({ params, searchParams }: { params: Promise<{ host: st
 
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
-      <StudioHeader name={studio.name} book={dict.studio.book} />
+      <StudioHeader studio={studio} book={dict.studio.book} />
       <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pt-10 pb-16 md:pt-16">
         <h1 className="rise text-[32px] font-normal leading-[1.08] tracking-[-0.03em]">{t.title}</h1>
         {resultText && (

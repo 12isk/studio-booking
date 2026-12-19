@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
+import { RoomsEditor } from "@/app/d/[slug]/salles/editor";
+import { BrandingForm } from "@/app/d/[slug]/studio/branding-form";
 import { StepFooter, StepFrame, WizardShell, nextBtn } from "@/components/wizard-shell";
 import { STEPS, isStep, stepIndex, type Step } from "@/lib/onboarding";
+import { coverPublicUrl } from "@/lib/studio-page";
 import { createSessionClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { fr } from "@/lib/i18n/fr";
@@ -28,10 +31,19 @@ async function CurrentStep({ params, searchParams }: Pick<Props, "params" | "sea
   const missing = (await searchParams).manque === "1";
   const previous = STEPS[stepIndex(etape) - 1];
   const step: StepProps = { slug, studio, step: etape, missing, back: previous && `/onboarding/${slug}/${previous}` };
-  return <StepFrame step={etape}>{etape === "studio" ? <IdentityStep {...step} /> : <ContinueFooter {...step} />}</StepFrame>;
+  return <StepFrame step={etape}><StepBody {...step} /></StepFrame>;
 }
 
 type StepProps = { slug: string; studio: Awaited<ReturnType<typeof getDraft>>; step: Step; back?: string; missing: boolean };
+
+function StepBody(p: StepProps) {
+  switch (p.step) {
+    case "studio": return <IdentityStep {...p} />;
+    case "image": return <BrandingStep {...p} />;
+    case "salles": return <><RoomsEditor slug={p.slug} studioId={p.studio.id} owner /><ContinueFooter {...p} /></>;
+    default: return <ContinueFooter {...p} />;
+  }
+}
 
 async function IdentityStep({ slug, studio }: StepProps) {
   const { data, error } = await (await createSessionClient()).from("studios")
@@ -41,6 +53,15 @@ async function IdentityStep({ slug, studio }: StepProps) {
     <StudioForm slug={slug} rootDomain={env.rootDomain} initial={{
       name: studio.name, slug, country: studio.country, contactEmail: data.contact_email ?? "", contactPhone: data.contact_phone ?? "", address: data.address ?? "",
     }} />
+  );
+}
+
+async function BrandingStep({ slug, studio, back }: StepProps) {
+  const { data, error } = await (await createSessionClient()).from("studios").select("logo_path, primary_color").eq("id", studio.id).single();
+  if (error) throw new Error(`studio: ${error.message}`);
+  return (
+    <BrandingForm slug={slug} studioId={studio.id} name={studio.name} color={data.primary_color} wizard={back}
+      logoPath={data.logo_path ?? ""} logoUrl={data.logo_path ? coverPublicUrl(env.supabaseUrl, data.logo_path) : null} />
   );
 }
 

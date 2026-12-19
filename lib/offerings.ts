@@ -57,3 +57,7 @@ export const addonRow = (a: AddonInput, currency: Currency) => ({
 
 /** Minor units back to the number shown in the form (XOF: as is; EUR: euros). */
 export const toUnits = (minor: number, currency: Currency) => minor / MINOR_PER_UNIT[currency];
+
+/** What guests can book: a service tied to a hidden room has no room to pick, so it is left out. */
+export const bookable = <T extends { roomId: string | null }>(offerings: T[], rooms: { id: string }[]): T[] =>
+  offerings.filter((o) => !o.roomId || rooms.some((r) => r.id === o.roomId));

@@ -21,3 +21,18 @@ export const StudioIdentity = z.object({
   return { ...s, contactPhone };
 });
 export type StudioIdentity = z.infer<typeof StudioIdentity>;
+
+/** `""` means no logo. The folder is what branding_owner_write checks on upload. */
+export const BrandingInput = (studioId: string) => z.object({
+  logoPath: z.union([
+    z.literal("").transform(() => null),
+    z.string().regex(new RegExp(`^${studioId}/logo-[A-Za-z0-9-]{1,64}\\.(webp|png)$`)),
+  ]),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).transform((c) => c.toLowerCase()),
+});
+
+export const RoomInput = z.object({
+  id: z.uuid().optional(),
+  name: z.string().trim().min(2).max(60),
+  description: z.string().trim().max(240).transform(orNull),
+});

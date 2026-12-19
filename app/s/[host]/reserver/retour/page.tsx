@@ -102,7 +102,7 @@ async function Return({ params, searchParams }: {
 
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
-      <StudioHeader name={studio.name} lookup={dict.lookup.link} />
+      <StudioHeader studio={studio} lookup={dict.lookup.link} />
       <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pt-10 pb-16 md:pt-16">
         <div className="ticket-in">
           <SessionTicket

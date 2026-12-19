@@ -59,7 +59,7 @@ async function StudioHome({ params }: { params: Promise<{ host: string }> }) {
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
       <StudioMotion />
-      <StudioHeader name={studio.name} book={t.studio.book} lookup={t.lookup.link} />
+      <StudioHeader studio={studio} book={t.studio.book} lookup={t.lookup.link} />
 
       <main className="flex-1">
         <section data-hero aria-labelledby="studio-name" className="mx-auto flex max-w-[1080px] flex-col items-center px-5 pt-16 text-center md:px-10 md:pt-24">

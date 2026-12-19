@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AddonInput, OfferingInput, addonRow, offeringRow } from "@/lib/offerings";
+import { bookable, AddonInput, OfferingInput, addonRow, offeringRow } from "@/lib/offerings";
 
 const parse = (o: Record<string, unknown>) => OfferingInput.safeParse({ roomId: "", description: "", ...o });
 
@@ -28,5 +28,12 @@ describe("AddonInput", () => {
   it("checkbox maps to per hour", () => {
     expect(addonRow(AddonInput.parse({ name: "Ingénieur son", price: "5000", perHour: "on" }), "XOF")).toEqual({ name: "Ingénieur son", per_hour: true, price_minor: 5000 });
     expect(AddonInput.parse({ name: "Beat", price: "10000" }).perHour).toBe(false);
+  });
+});
+
+describe("bookable", () => {
+  it("leaves out a service tied to a hidden room: guests could not pick a room for it", () => {
+    const list = [{ id: "a", roomId: null }, { id: "b", roomId: "r1" }, { id: "c", roomId: "hidden" }];
+    expect(bookable(list, [{ id: "r1" }]).map((o) => o.id)).toEqual(["a", "b"]);
   });
 });

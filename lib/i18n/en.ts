@@ -38,6 +38,19 @@ export const en: Dictionary = {
       invite_other_email: "This invitation is for another email.", code_used: "This code was already used to create a studio.",
     },
   },
+  branding: {
+    logo: "Logo", logoHint: "JPG, PNG or WebP. We shrink it for you.", choose: "Choose a logo", replace: "Replace", remove: "Remove", uploading: "Uploading…",
+    color: "Colour", colorHint: "A small touch, next to the name when there is no logo.", preview: "Header preview",
+    save: "Save", saved: "Saved.", tooBig: "Image too large (20 MB max).", badType: "Unsupported format (JPG, PNG or WebP).",
+    uploadFailed: "Upload failed. Try again.", invalid: "Check the fields.", failed: "We couldn't save it. Try again.", ownerOnly: "Only the owner can edit the page.",
+  },
+  rooms: {
+    title: "Rooms", hint: "The rooms guests can book. Their photos are set in Studio page.", empty: "No rooms yet.",
+    name: "Room name", description: "Description (optional)", descriptionHint: "Size, gear, mood. 240 characters max.",
+    addTitle: "Add a room", add: "Add room", edit: "Edit", save: "Save", hide: "Hide", show: "Show again", hidden: "Hidden", saved: "Saved.",
+    invalid: "The name must be between 2 and 60 characters.", failed: "We couldn't save it. Try again.", ownerOnly: "Only the owner can edit rooms.",
+    room_has_bookings: "This room has upcoming bookings. Cancel them before hiding it.", last_room: "A studio that is online must keep at least one visible room.",
+  },
   onboarding: {
     title: "Create your studio", resume: "Finish setup", later: "Finish later", back: "Back", next: "Continue",
     codeTitle: "Invitation code", codeHint: "One code creates one studio.", codeInvalid: "This code isn't valid or was already used.", codeFailed: "We can't check it right now. Try again.",
