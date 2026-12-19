@@ -13,9 +13,10 @@ type Photo = { path: string; url: string };
 type RoomPhoto = { id: string; name: string; path: string; url: string | null };
 type UploadError = "tooBig" | "badType" | "uploadFailed" | "galleryFull";
 
-export function StudioPageForm(props: { slug: string; studioId: string; tagline: string; coverPath: string; coverUrl: string | null; gallery: Photo[]; rooms: RoomPhoto[]; publicUrl: string }) {
+export function StudioPageForm(props: { slug: string; studioId: string; tagline: string; contactEmail: string; coverPath: string; coverUrl: string | null; gallery: Photo[]; rooms: RoomPhoto[]; publicUrl: string }) {
   const [state, action, pending] = useActionState<StudioPageState, FormData>(saveStudioPage.bind(null, props.slug), { status: "idle" });
   const [tagline, setTagline] = useState(props.tagline);
+  const [contactEmail, setContactEmail] = useState(props.contactEmail);
   const [cover, setCover] = useState<{ path: string; url: string | null }>({ path: props.coverPath, url: props.coverUrl });
   const [gallery, setGallery] = useState<Photo[]>(props.gallery);
   const [rooms, setRooms] = useState<RoomPhoto[]>(props.rooms);
@@ -177,6 +178,13 @@ export function StudioPageForm(props: { slug: string; studioId: string; tagline:
         <span className="mt-1.5 flex justify-between text-[13px] text-ink-3">
           <span>{t.taglineHint}</span><span className="timecode">{tagline.length}/140</span>
         </span>
+      </label>
+
+      <label className="block">
+        <span className={labelCls}>{t.contactEmail}</span>
+        <input name="contactEmail" type="email" autoComplete="email" value={contactEmail} maxLength={120}
+          onChange={(e) => setContactEmail(e.target.value)} className={inputCls} />
+        <span className="mt-1.5 block text-[13px] text-ink-3">{t.contactEmailHint}</span>
       </label>
 
       <div className="flex items-center gap-4">

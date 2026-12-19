@@ -45,6 +45,7 @@ export const en: Dictionary = {
   studioPage: {
     title: "Studio page", hint: "What your clients see first on your booking page.",
     tagline: "Tagline", taglineHint: "One sentence under the studio name. 140 characters max.",
+    contactEmail: "Contact email", contactEmailHint: "Visible to everyone on your public page. You also get deposit notices, cancellations and the evening summary there.",
     cover: "Cover photo", coverHint: "JPG, PNG or WebP, 5 MB max. A landscape photo of the studio works best.",
     choose: "Choose a photo", replace: "Replace", remove: "Remove", uploading: "Uploading…",
     save: "Save", saved: "Saved.", view: "View the page", ownerOnly: "Only the owner can edit the page.",

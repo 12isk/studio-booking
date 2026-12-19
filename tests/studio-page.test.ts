@@ -60,3 +60,21 @@ describe("room photos", () => {
     expect(parse("other/room-r1.jpg").success).toBe(false);
   });
 });
+
+describe("contact email", () => {
+  const parse = (o: Record<string, unknown>) => StudioPageInput(STUDIO).safeParse({ tagline: "", coverPath: "", ...o });
+  it("trims the address and empties it to null", () => {
+    expect(parse({ contactEmail: "  studio@example.com " }).data?.contactEmail).toBe("studio@example.com");
+    expect(parse({ contactEmail: "   " }).data?.contactEmail).toBeNull();
+  });
+  it("leaves the saved address alone when the field is missing", () => {
+    const res = parse({});
+    expect(res.success).toBe(true);
+    expect(res.data?.contactEmail).toBeUndefined();
+  });
+  it("refuses a bad or too long address", () => {
+    expect(parse({ contactEmail: "studio@example" }).success).toBe(false);
+    expect(parse({ contactEmail: "Akan Music <studio@example.com>" }).success).toBe(false);
+    expect(parse({ contactEmail: `${"a".repeat(60)}@${"b".repeat(60)}.com` }).success).toBe(false);
+  });
+});

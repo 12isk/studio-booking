@@ -44,6 +44,7 @@ export const fr = {
   studioPage: {
     title: "Page du studio", hint: "Ce que vos clients voient en premier sur votre page de réservation.",
     tagline: "Accroche", taglineHint: "Une phrase sous le nom du studio. 140 caractères max.",
+    contactEmail: "Email de contact", contactEmailHint: "Visible par tous sur votre page publique. Vous y recevez aussi les avis d'acompte, les annulations et le résumé du soir.",
     cover: "Photo de couverture", coverHint: "JPG, PNG ou WebP, 5 Mo max. Une photo en paysage du studio rend le mieux.",
     choose: "Choisir une photo", replace: "Remplacer", remove: "Retirer", uploading: "Envoi…",
     save: "Enregistrer", saved: "Enregistré.", view: "Voir la page", ownerOnly: "Seul le propriétaire peut modifier la page.",

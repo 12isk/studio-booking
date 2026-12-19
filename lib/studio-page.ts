@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// The studio's public page settings: a short tagline and a cover photo in the public branding bucket.
+// The studio's public page settings: tagline, contact email, and photos in the public branding bucket.
 
 const TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const;
 export const COVER_TYPES = Object.keys(TYPES);
@@ -20,6 +20,11 @@ export const coverPublicUrl = (supabaseUrl: string, path: string) =>
 
 export const StudioPageInput = (studioId: string) => z.object({
   tagline: z.string().trim().max(140).transform((v) => v || null),
+  // Shown on the public page and used for the studio's notices. "" clears it; a missing field leaves it unchanged.
+  contactEmail: z.string().trim().pipe(z.union([
+    z.literal("").transform(() => null),
+    z.email().max(120),
+  ])).optional(),
   coverPath: z.union([
     z.literal("").transform(() => null),
     z.string().regex(new RegExp(`^${studioId}/cover-[A-Za-z0-9-]{1,64}\\.(jpg|png|webp)$`)),

@@ -58,7 +58,7 @@ Out: per-booking platform fee, SMS/WhatsApp, two-way Google Calendar sync, clien
 proxy.ts               host -> /s/[host] rewrite, session refresh on app host
 app/
   s/[host]/            public studio site (French paths: /reserver, /mes-reservations)
-  connexion/ auth/     staff sign-in
+  connexion/ auth/     staff sign-in, password reset
   d/                   dashboard: /d (studio list), /d/[slug] calendar (day/week), /reservation (manual), /blocages, /tarifs (prices), /acomptes (deposits), /paiement (owner), /r/[ref] (booking: approve/decline/cancel), /remboursements (refund queue), /agenda (.ics link)
   onboarding/ admin/   week 6-7
   api/                 availability, cron/tick (built), ics/[token] (built), webhooks/{stripe,cinetpay/[accountId]} (later)
@@ -118,12 +118,14 @@ Per-week detail (booking flow, manual deposits, requests/cancellations, lookup +
 
 ## Pending
 
-- Live 2026-12-18: https://studio.12isk.xyz (Vercel project `studio-booking`, team isksprojs, prj_XeXJ48ENGZePH8FtLMrydATYNy1J, deploys from GitHub main). Cloudflare CNAME `studio` → Vercel, DNS only. `NEXT_PUBLIC_ROOT_DOMAIN=studio.12isk.xyz` (app at the root; studios at `<slug>.studio.12isk.xyz`, one Cloudflare CNAME + Vercel domain each until a wildcard). app-tick verified: 200 with the JSON summary. Partner site live at https://demo-abidjan.studio.12isk.xyz (page, /reserver, /mes-reservations 200 over HTTPS). Resend DNS records exist for `studio.12isk.xyz` (send.studio, resend._domainkey.studio), so `EMAIL_FROM` = `reservations@studio.12isk.xyz`, a bare address: `lib/email/send.ts` sends as `<studio name> <EMAIL_FROM>`, and a value that already has a name gives Resend 422 Invalid `from` (hit 2026-12-18). Still to do: Supabase Auth Site URL + redirect `https://studio.12isk.xyz/auth/callback`; partner numbers + contact_email; one real booking end to end.
-- Week 4 code is done; the gate (partner takes real paid bookings) waits on setup: see `docs/setup-checklist.md`.
+- Live 2026-12-18: https://studio.12isk.xyz (Vercel project `studio-booking`, team isksprojs, prj_XeXJ48ENGZePH8FtLMrydATYNy1J, deploys from GitHub main). Cloudflare CNAME `studio` → Vercel, DNS only. `NEXT_PUBLIC_ROOT_DOMAIN=studio.12isk.xyz` (app at the root; studios at `<slug>.studio.12isk.xyz`, one Cloudflare CNAME + Vercel domain each until a wildcard). app-tick verified: 200 with the JSON summary. Partner site live at https://demo-abidjan.studio.12isk.xyz (page, /reserver, /mes-reservations 200 over HTTPS). Resend DNS records exist for `studio.12isk.xyz` (send.studio, resend._domainkey.studio), so `EMAIL_FROM` = `reservations@studio.12isk.xyz`, a bare address: `lib/email/send.ts` sends as `<studio name> <EMAIL_FROM>`, and a value that already has a name gives Resend 422 Invalid `from` (hit 2026-12-18). Supabase Auth URLs set; lookup emails and the code login work live.
+- Week 4 gate (partner takes real paid bookings): only step 5 of `docs/setup-checklist.md` is left.
 - Week 5 (Stripe): the Stripe connector reaches a test sandbox ("12isk sandbox"). Next: plan the Stripe adapter (Standard accounts + direct charges, to confirm) and enable Connect in the sandbox.
 - Mix & Master books a room slot like any service with a duration (decided 2026-12-18), so nothing to build.
-- `demo-abidjan`: partner's real Wave/OM numbers at `/d/demo-abidjan/paiement` (current one is the placeholder `+2250700000000`) and the studio `contact_email`.
+- Partner studio is named « Akan Music » since 2026-12-19 (`studios.name`; the slug and domain stay `demo-abidjan`; `supabase/seed.sql` keeps the old name). It still needs real Wave/OM numbers at `/d/demo-abidjan/paiement` (now the placeholder `+2250700000000`) and a `contact_email` (null): the owner sets it at `/d/demo-abidjan/studio` (field added 2026-12-19; it is shown on the public page).
+- Password sign-in confirmed and password reset live 2026-12-19 (`/connexion/mot-de-passe-oublie` → `/connexion/nouveau-mot-de-passe`). Email links open only in the browser that asked for them and work once. Localhost is not in Supabase's redirect URLs, so on :3000 sign in with the password.
+- Small ideas, not started: `send.ts` accepts an `EMAIL_FROM` that already has a name; the lookup page says when a newer code was sent.
 - Real partner data to replace the seed (AKANMUSIK prices are on demo-abidjan); 5–8 studio interviews.
-- Git: everything up to 2026-12-18 is pushed (commit 9acdf54 on main). Work from the clone `C:\Users\iskei\CODING\studio-booking-git` from now on (copy `.env.local` there and `npm install`); the old `studio-booking` folder is a stale file copy.
+- Work in the clone `C:\Users\iskei\CODING\studio-booking-git` (a push to main deploys). Set up 2026-12-19; the dev server on :3000 runs from it. The old `studio-booking` folder is a stale copy.
 - Confirm in the dev terminal that the `/s/[host]` blocking-prerender-metadata warning is gone.
 - Tick the vault's `8-Week Plan.md` as work lands: the `studio-pane` mod (`C:\Users\iskei\CODING\claude-mods\studio-pane`, installed at user scope) reads it, the hub and this section. Edit the mod there, then `/reload-plugins`.

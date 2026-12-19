@@ -29,7 +29,7 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
   if (ctx.role !== "owner") return <p className="text-[14px] text-ink-2">{t.ownerOnly}</p>;
   const supabase = await createSessionClient();
   const [{ data }, { data: rooms }] = await Promise.all([
-    supabase.from("studios").select("tagline, cover_path, gallery_paths").eq("id", ctx.studio.id).single(),
+    supabase.from("studios").select("tagline, contact_email, cover_path, gallery_paths").eq("id", ctx.studio.id).single(),
     supabase.from("rooms").select("id, name, photo_path").eq("studio_id", ctx.studio.id).eq("is_active", true).order("sort"),
   ]);
   const appHost = new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000");
@@ -39,6 +39,7 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
       slug={slug}
       studioId={ctx.studio.id}
       tagline={data?.tagline ?? ""}
+      contactEmail={data?.contact_email ?? ""}
       coverPath={data?.cover_path ?? ""}
       coverUrl={data?.cover_path ? coverPublicUrl(env.supabaseUrl, data.cover_path) : null}
       gallery={(data?.gallery_paths ?? []).map((path) => ({ path, url: coverPublicUrl(env.supabaseUrl, path) }))}
