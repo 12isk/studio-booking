@@ -12,6 +12,8 @@ export type PaymentAccount = {
   hold_minutes: number | null;
   manual_instructions: Json | null;
   cinetpay_site_id: string | null;
+  stripe_account_id: string | null;
+  stripe_livemode: boolean | null;
 };
 
 export type DepositRequest = {

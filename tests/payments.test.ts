@@ -7,7 +7,8 @@ import { pendingDepositWindow, toPendingDeposit } from "@/lib/deposits";
 const STUDIO = "5b0d1e2a-0000-4000-8000-00000000a001";
 const acc = (over: Partial<PaymentAccount>): PaymentAccount => ({
   id: "acc", studio_id: STUDIO, provider: "manual", charges_enabled: true, hold_minutes: null,
-  manual_instructions: [{ method: "wave", number: "+2250700000000" }], cinetpay_site_id: null, ...over,
+  manual_instructions: [{ method: "wave", number: "+2250700000000" }], cinetpay_site_id: null,
+  stripe_account_id: null, stripe_livemode: null, ...over,
 });
 const req: DepositRequest = {
   bookingId: "b1", reference: "AB12CD34", amountMinor: 13_500, currency: "XOF",
@@ -16,20 +17,27 @@ const req: DepositRequest = {
 
 describe("activeAccount", () => {
   it("picks the manual account when it is the only enabled one", () => {
-    expect(activeAccount([acc({})])?.provider).toBe("manual");
+    expect(activeAccount([acc({})], null)?.provider).toBe("manual");
   });
   it("returns null with no account", () => {
-    expect(activeAccount([])).toBeNull();
+    expect(activeAccount([], null)).toBeNull();
   });
   it("never picks the CinetPay demo placeholder", () => {
-    expect(activeAccount([acc({ provider: "cinetpay", cinetpay_site_id: "DEMO-PLACEHOLDER", manual_instructions: null })])).toBeNull();
+    expect(activeAccount([acc({ provider: "cinetpay", cinetpay_site_id: "DEMO-PLACEHOLDER", manual_instructions: null })], null)).toBeNull();
   });
   it("skips accounts that can't take payments", () => {
-    expect(activeAccount([acc({ charges_enabled: false })])).toBeNull();
+    expect(activeAccount([acc({ charges_enabled: false })], null)).toBeNull();
   });
   it("only picks providers that have an adapter", () => {
     const real = acc({ id: "cp", provider: "cinetpay", cinetpay_site_id: "123456", manual_instructions: null });
-    expect(activeAccount([real, acc({ id: "m" })])?.id).toBe("m");
+    expect(activeAccount([real, acc({ id: "m" })], null)?.id).toBe("m");
+  });
+  it("puts an enabled card account first, only with a key of the same mode", () => {
+    const card = acc({ id: "st", provider: "stripe", stripe_account_id: "acct_1", stripe_livemode: false });
+    expect(activeAccount([acc({ id: "m" }), card], "test")?.id).toBe("st");
+    expect(activeAccount([acc({ id: "m" }), card], "live")?.id).toBe("m"); // sandbox account in production
+    expect(activeAccount([card], null)).toBeNull();
+    expect(activeAccount([acc({ id: "m" }), { ...card, charges_enabled: false }], "test")?.id).toBe("m");
   });
 });
 

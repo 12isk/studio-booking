@@ -3,6 +3,7 @@ import { requestStudioHost } from "@/lib/request-host";
 import { HoldInput, holdLimitReached, isSlotTaken, planHold, recentHoldsFilter, type HoldError } from "@/lib/booking";
 import { loadBusy, loadCatalog, loadPaymentAccounts } from "@/lib/public-booking";
 import { activeAccount, holdMinutesFor, providerFor } from "@/lib/payments";
+import { stripeMode } from "@/lib/payments/stripe-client";
 import type { DepositStart } from "@/lib/payments/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Currency } from "@/lib/money";
@@ -33,7 +34,7 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   if (!cat) return { status: "error", error: "unavailable" };
 
   // No usable payment account (or only the demo placeholder): take no hold at all.
-  const account = activeAccount(await loadPaymentAccounts(host, cat.studio.id));
+  const account = activeAccount(await loadPaymentAccounts(host, cat.studio.id), stripeMode());
   if (!account) return { status: "error", error: "unavailable" };
 
   const busy = await loadBusy(cat.studio, parsed.data.roomId, parsed.data.date);

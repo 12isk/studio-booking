@@ -10,6 +10,7 @@ import { decodeHostParam } from "@/lib/host";
 import { getDictionary } from "@/lib/i18n";
 import { loadBusy, loadCatalog, loadPaymentAccounts } from "@/lib/public-booking";
 import { activeAccount, holdMinutesFor } from "@/lib/payments";
+import { stripeMode } from "@/lib/payments/stripe-client";
 import { durationChoices, sessionMinutes, slotsFor } from "@/lib/availability";
 import { elapsedMinutes, localDateOf } from "@/lib/time";
 import { addDays, clock, dayLabel, durationLabel, offeringPrice } from "@/lib/format";
@@ -75,7 +76,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
     ? slotsFor({ date, roomId: room.id, minutes, rules: studio, hours, busy: await loadBusy(studio, room.id, date), now: new Date() })
     : [];
   const slot = slots.find((s) => s.start.toISOString() === sp.start) ?? null;
-  const account = slot ? activeAccount(await loadPaymentAccounts(host!, studio.id)) : null;
+  const account = slot ? activeAccount(await loadPaymentAccounts(host!, studio.id), stripeMode()) : null;
   // What the guest is promised: the account's hold, never past the session start (same rule as holdExpiry).
   const holdMinutes = slot && account
     ? Math.min(holdMinutesFor(account, studio.hold_minutes), Math.floor((slot.start.getTime() - new Date().getTime()) / 60_000))

@@ -55,7 +55,7 @@ export async function loadPaymentAccounts(host: string, studioId: string): Promi
   }
   const { data, error } = await admin
     .from("payment_accounts")
-    .select("id, studio_id, provider, charges_enabled, hold_minutes, manual_instructions, cinetpay_site_id")
+    .select("id, studio_id, provider, charges_enabled, hold_minutes, manual_instructions, cinetpay_site_id, stripe_account_id, stripe_livemode")
     .eq("studio_id", studioId);
   if (error) throw error;
   return data ?? [];
