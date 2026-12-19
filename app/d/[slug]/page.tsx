@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { pillCls } from "@/components/studio-header";
 import { RecDot } from "@/components/logo";
 import { Timeline, rulerRange, type TimelineItem, type TimelineRow } from "@/components/timeline";
 import { getStudioContext } from "@/lib/dashboard";
@@ -167,9 +168,9 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
                 ))}
               </ul>
             ) : (
-              <div className="mt-3 flex min-h-12 items-center justify-between gap-4 border-y border-line text-[14px]">
+              <div className="mt-3 flex min-h-16 items-center justify-between gap-4 border-y border-line py-3 text-[14px]">
                 <span className="text-ink-2">{t.emptyDay}</span>
-                <Link href={`/d/${slug}/reservation`} className="text-ink underline-offset-4 hover:underline">{t.addBooking}</Link>
+                <Link href={`/d/${slug}/reservation`} className={`${pillCls} h-10 px-5 text-[14px]`}>{t.addBooking}</Link>
               </div>
             )}
           </section>
