@@ -3,9 +3,11 @@ import { createHash, randomBytes } from "node:crypto";
 import { appUrl } from "@/lib/env";
 import { deliver } from "@/lib/email/deliver";
 import { renderLinkEmail } from "@/lib/email/templates";
+import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 import { passwordErrorKey, type PasswordError } from "@/lib/password";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createSessionClient } from "@/lib/supabase/server";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -92,4 +94,48 @@ export async function acceptWithPassword(
   }
   const accepted = await acceptAs(token, data.user.id, admin);
   return accepted.ok ? { ok: true, email: inv.email, next: accepted.next } : accepted;
+}
+
+const MEMBER_DAYS = 7;
+const MAX_PENDING = 10;
+
+/** Emails an invitation to join a studio. The caller has checked that `by` owns it; studio_team checks again. */
+export async function inviteMember(
+  studio: { id: string; name: string }, email: string, role: "owner" | "staff", by: string,
+): Promise<"sent" | "already_member" | "too_many" | "failed"> {
+  const to = email.trim().toLowerCase();
+  const admin = createAdminClient();
+  const [team, pending] = await Promise.all([
+    (await createSessionClient()).rpc("studio_team", { p_studio: studio.id }),
+    admin.from("invitations").select("id, email").eq("studio_id", studio.id).eq("kind", "member").is("accepted_at", null),
+  ]);
+  if (team.error || pending.error) { console.error("invite", (team.error ?? pending.error)!.message); return "failed"; }
+  if (team.data.some((m) => m.email.toLowerCase() === to)) return "already_member";
+
+  // One link per person: the old one stops working as soon as its row goes.
+  const old = pending.data.find((i) => i.email === to);
+  if (!old && pending.data.length >= MAX_PENDING) return "too_many";
+  if (old) {
+    const { error } = await admin.from("invitations").delete().eq("id", old.id);
+    if (error) { console.error("replace invitation", error.message); return "failed"; }
+  }
+
+  const { token, hash } = newToken();
+  const { data: row, error } = await admin.from("invitations").insert({
+    kind: "member", studio_id: studio.id, email: to, role, token_hash: hash, created_by: by,
+    expires_at: new Date(Date.now() + MEMBER_DAYS * 86_400_000).toISOString(),
+  }).select("id").single();
+  if (error) { console.error("invite", error.message); return "failed"; }
+
+  const t = fr.linkEmail;
+  const sent = await deliver({
+    fromName: studio.name, to, idempotencyKey: hash,
+    content: renderLinkEmail({
+      heading: studio.name, subject: fill(t.memberSubject, { studio: studio.name }), intro: fill(t.memberIntro, { studio: studio.name }),
+      cta: t.memberCta, url: invitationUrl(token), outro: t.memberOutro,
+    }),
+  });
+  if (sent === "sent") return "sent";
+  await admin.from("invitations").delete().eq("id", row.id);
+  return "failed";
 }

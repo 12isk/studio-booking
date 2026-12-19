@@ -112,7 +112,22 @@ export const en: Dictionary = {
       slug_taken: "This address is taken. Try another one.", slug_reserved: "This address is reserved. Try another one.", failed: "We couldn't save it. Try again.",
     },
   },
+  team: {
+    title: "Team", members: "Members", you: "(you)", since: "since {date}", pending: "Pending invitations", until: "valid until {date}", expired: "link expired",
+    inviteTitle: "Invite someone", email: "Email", role: "Role", roles: { owner: "Owner", staff: "Staff" },
+    staffLimits: "Staff manage bookings and deposits. They can't change settings, payments or members.",
+    invite: "Send invitation", sent: "Invitation sent. The link works for 7 days.", resend: "Resend", cancel: "Cancel", manage: "Manage",
+    makeOwner: "Make owner", makeStaff: "Make staff", remove: "Remove from studio", leave: "Leave the studio",
+    removeWarning: "{email} will lose access to the studio, and their calendar link will stop working.",
+    leaveWarning: "You will lose access to this studio, and your calendar link will stop working.",
+    errors: {
+      invalid: "Check the email address and the role.", failed: "That didn't work. Try again.", ownerOnly: "Only the owner can manage the team.",
+      already_member: "This person is already in the studio.", too_many: "10 invitations are already pending. Cancel one first.", last_owner: "There must be at least one owner.",
+    },
+  },
   linkEmail: {
+    memberSubject: "{studio} invited you to Studio Booking", memberIntro: "{studio} invites you to manage its bookings.",
+    memberCta: "Join the studio", memberOutro: "This link works for 7 days. If you weren't expecting it, ignore this email.",
     signupSubject: "Create your Studio Booking account", signupIntro: "Here is your link to create your account and set up your studio.",
     signupCta: "Create my account", signupOutro: "This link works for 24 hours. If you didn't ask for it, ignore this email.",
   },

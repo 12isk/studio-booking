@@ -111,7 +111,22 @@ export const fr = {
       slug_taken: "Cette adresse est déjà prise. Essayez-en une autre.", slug_reserved: "Cette adresse est réservée. Essayez-en une autre.", failed: "Enregistrement impossible. Réessayez.",
     },
   },
+  team: {
+    title: "Équipe", members: "Membres", you: "(vous)", since: "depuis le {date}", pending: "Invitations en attente", until: "valable jusqu'au {date}", expired: "lien expiré",
+    inviteTitle: "Inviter quelqu'un", email: "E-mail", role: "Rôle", roles: { owner: "Propriétaire", staff: "Équipe" },
+    staffLimits: "L'équipe gère les réservations et les acomptes. Elle ne peut pas changer les réglages, les paiements ni les membres.",
+    invite: "Envoyer l'invitation", sent: "Invitation envoyée. Le lien est valable 7 jours.", resend: "Renvoyer", cancel: "Annuler", manage: "Gérer",
+    makeOwner: "Passer propriétaire", makeStaff: "Passer en équipe", remove: "Retirer du studio", leave: "Quitter le studio",
+    removeWarning: "{email} n'aura plus accès au studio, et son lien d'agenda cessera de fonctionner.",
+    leaveWarning: "Vous n'aurez plus accès à ce studio, et votre lien d'agenda cessera de fonctionner.",
+    errors: {
+      invalid: "Vérifiez l'adresse e-mail et le rôle.", failed: "Action impossible. Réessayez.", ownerOnly: "Seul le propriétaire peut gérer l'équipe.",
+      already_member: "Cette personne fait déjà partie du studio.", too_many: "10 invitations sont déjà en attente. Annulez-en une d'abord.", last_owner: "Il faut au moins un propriétaire.",
+    },
+  },
   linkEmail: {
+    memberSubject: "{studio} vous invite sur Studio Booking", memberIntro: "{studio} vous invite à gérer ses réservations.",
+    memberCta: "Rejoindre le studio", memberOutro: "Ce lien est valable 7 jours. Si vous n'attendiez pas cette invitation, ignorez cet e-mail.",
     signupSubject: "Créez votre compte Studio Booking", signupIntro: "Voici votre lien pour créer votre compte et configurer votre studio.",
     signupCta: "Créer mon compte", signupOutro: "Ce lien est valable 24 h. Si vous n'avez rien demandé, ignorez cet e-mail.",
   },

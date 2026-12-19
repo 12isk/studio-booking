@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, Clock, CreditCard, DoorOpen, Plus, ScrollText, Tag, Store, Undo2 } from "lucide-react";
+import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, Clock, CreditCard, DoorOpen, Plus, ScrollText, Tag, Store, Undo2, Users } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { RecDot } from "@/components/logo";
@@ -83,7 +83,12 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
           </>
         )}
         <NavLink href={`${base}/studio`} icon={<Store size={16} strokeWidth={1.5} />}>{fr.studioPage.title}</NavLink>
-        {ctx.role === "owner" && <NavLink href={`${base}/paiement`} icon={<CreditCard size={16} strokeWidth={1.5} />}>{fr.payment.title}</NavLink>}
+        {ctx.role === "owner" && (
+          <>
+            <NavLink href={`${base}/paiement`} icon={<CreditCard size={16} strokeWidth={1.5} />}>{fr.payment.title}</NavLink>
+            <NavLink href={`${base}/equipe`} icon={<Users size={16} strokeWidth={1.5} />}>{fr.team.title}</NavLink>
+          </>
+        )}
       </div>
     </nav>
   );
