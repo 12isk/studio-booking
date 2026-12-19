@@ -9,6 +9,7 @@ import { deposit } from "@/lib/pricing";
 import { SessionTicket } from "@/components/session-ticket";
 import { RecDot } from "@/components/logo";
 import { pillCls } from "@/components/studio-header";
+import { leaveForCheckout } from "@/lib/checkout-return";
 import { deadlineLabel, holdLabel } from "@/lib/format";
 import type { ManualInstruction } from "@/lib/payments/manual";
 
@@ -32,7 +33,8 @@ export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, t
   const [state, action, pending] = useActionState<HoldState, FormData>(createHold, { status: "idle" });
   const [picked, setPicked] = useState<string[]>([]);
   const checkoutUrl = state.status === "held" && state.deposit.kind === "redirect" ? state.deposit.redirectUrl : null;
-  useEffect(() => { if (checkoutUrl) window.location.assign(checkoutUrl); }, [checkoutUrl]);
+  const returnPath = state.status === "held" ? state.returnPath : null;
+  useEffect(() => { if (checkoutUrl && returnPath) leaveForCheckout(window, returnPath, checkoutUrl); }, [checkoutUrl, returnPath]);
   const money = (m: number, c: Currency = pricing.currency) => formatMoney(m, c, locale);
 
   if (state.status === "held") {

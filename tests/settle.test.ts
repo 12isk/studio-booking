@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type Stripe from "stripe";
 import { arg, fakeDb, first, type Call } from "./fake-db";
 
+vi.mock("@/lib/env", () => ({ appUrl: () => "https://app.test" }));
 vi.mock("@/lib/email/send", () => ({ sendBookingEmail: vi.fn() }));
 vi.mock("@/lib/booking-email", () => ({
   bookingEmailContext: vi.fn(async () => ({
-    to: "g@example.invalid", locale: "fr", replyTo: null, fromName: "S",
+    to: "g@example.invalid", locale: "fr", replyTo: "studio@example.invalid", fromName: "S",
     data: { studioName: "S", reference: "AB12", room: "A", whenLabel: "x", depositMinor: 1200, totalMinor: 4000,
       currency: "EUR", guestName: "G", guestPhone: null },
   })),
@@ -27,13 +28,14 @@ function db(opts: { payment?: object | null; account?: string; outcome?: string;
     if (c.table === "payments" && first(c) === "select") return { data: payment };
     if (c.table === "payment_accounts") return { data: { stripe_account_id: opts.account ?? "acct_1" } };
     if (c.table === "bookings") return { data: { status: opts.booking ?? "confirmed" } };
-    if (c.table === "studios") return { data: { id: "s1", name: "S", timezone: "Europe/Paris" } };
+    if (c.table === "studios") return { data: { id: "s1", slug: "s", name: "S", timezone: "Europe/Paris" } };
     return {};
   });
 }
 const rpcs = (calls: Call[]) => calls.filter((c) => c.table.startsWith("rpc:"));
 const stamps = (calls: Call[]) => calls.filter((c) => c.table === "payments" && first(c) === "update");
 
+const kinds = () => send.mock.calls.map(([a]) => a.kind);
 beforeEach(() => { send.mockReset().mockResolvedValue("sent"); });
 
 describe("settleCheckout", () => {
@@ -58,30 +60,39 @@ describe("settleCheckout", () => {
     const { client, calls } = db();
     expect(await settleCheckout(client as Db, session(), "acct_1")).toBe("confirmed");
     expect(arg(rpcs(calls)[0], "args")?.[0]).toEqual({ p_payment: "p1", p_provider_payment_id: "pi_1", p_method: "card", p_payer_phone: null });
-    expect(send).toHaveBeenCalledTimes(1);
+    expect(kinds()).toEqual(["booking_confirmed", "booking_paid"]);
     expect(send.mock.calls[0][0]).toMatchObject({ kind: "booking_confirmed", to: "g@example.invalid", bookingId: "b1", studioId: "s1" });
     expect(arg(stamps(calls)[0], "update")?.[0]).toEqual({ checkout_closed_at: expect.any(String) });
   });
   it("a request studio sends « request received »", async () => {
     const { client } = db({ outcome: "pending_approval", booking: "pending_approval" });
     expect(await settleCheckout(client as Db, session(), "acct_1")).toBe("pending_approval");
-    expect(send.mock.calls[0][0].kind).toBe("request_received");
+    expect(kinds()).toEqual(["request_received", "request_paid"]);
+    expect(send.mock.calls[1][0]).toMatchObject({ to: "studio@example.invalid", replyTo: "g@example.invalid" });
+    expect(send.mock.calls[1][0].content.text).toContain("https://app.test/d/s/r/AB12");
   });
   it("a duplicate sends the email for the booking's current status (email_log drops a real duplicate)", async () => {
     const { client } = db({ outcome: "duplicate" });
     expect(await settleCheckout(client as Db, session(), "acct_1")).toBe("duplicate");
-    expect(send.mock.calls[0][0].kind).toBe("booking_confirmed");
+    expect(kinds()).toEqual(["booking_confirmed", "booking_paid"]);
   });
   it("a duplicate on a cancelled booking sends nothing", async () => {
     const { client } = db({ outcome: "duplicate", booking: "cancelled_by_client" });
     await settleCheckout(client as Db, session(), "acct_1");
     expect(send).not.toHaveBeenCalled();
   });
-  it.each(["refund_late_payment", "refund_late_started"])("%s: no confirmation, checkout closed", async (outcome) => {
+  it.each(["refund_late_payment", "refund_late_started"])("%s: the guest is told about the refund, checkout closed", async (outcome) => {
     const { client, calls } = db({ outcome, booking: "expired" });
     expect(await settleCheckout(client as Db, session(), "acct_1")).toBe(outcome);
-    expect(send).not.toHaveBeenCalled();
+    expect(kinds()).toEqual(["late_payment"]);
+    expect(send.mock.calls[0][0].content.text).toContain("remboursé sur votre carte");
     expect(stamps(calls)).toHaveLength(1);
+  });
+  it("retries when only the studio's email failed", async () => {
+    send.mockResolvedValueOnce("sent").mockResolvedValueOnce("failed");
+    const { client, calls } = db();
+    await settleCheckout(client as Db, session(), "acct_1");
+    expect(stamps(calls)).toHaveLength(0);
   });
   it("keeps the checkout open when the email failed, so the tick retries, but not for ever", async () => {
     send.mockResolvedValue("failed");

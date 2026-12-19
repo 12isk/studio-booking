@@ -15,7 +15,8 @@ const BATCH = 50;
 const HOUR = 3600_000;
 /** A checkout Stripe won't answer for (the studio disconnected) is given up after this long. */
 const CHECKOUT_GIVE_UP_MS = 72 * HOUR;
-const MAX_REFUND_ATTEMPTS = 5;
+/** Minutes after the refund was asked for at which each try may run; past the last one, staff take over. */
+const REFUND_TRIES_MIN = [0, 5, 30, 180, 720];
 
 type RefundState = Enums<"refund_status">;
 const message = (e: unknown) => (e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e)).slice(0, 500);
@@ -103,7 +104,7 @@ export async function runRefunds(now: Date, admin?: AdminClient, stripe?: Stripe
   const db = admin ?? createAdminClient();
   const accounts = await accountsOfMode(db);
   if (!accounts) return 0;
-  const columns = "id, studio_id, payment_id, amount_minor, status, attempts, provider_refund_id";
+  const columns = "id, studio_id, payment_id, amount_minor, status, attempts, provider_refund_id, created_at";
   const studios = [...accounts.keys()];
   const [waiting, stuck] = await Promise.all([
     db.from("refunds").select(columns).eq("status", "pending").gt("amount_minor", 0).in("studio_id", studios)
@@ -129,9 +130,11 @@ export async function runRefunds(now: Date, admin?: AdminClient, stripe?: Stripe
         if (!r.provider_refund_id) throw new Error("provider_refund_id_missing");
         await saveRefund(db, r.id, "processing", await api.refunds.retrieve(r.provider_refund_id, {}, { stripeAccount }), now);
       } else {
+        const waited = now.getTime() - new Date(r.created_at).getTime();
+        if (waited < (REFUND_TRIES_MIN[r.attempts] ?? 0) * 60_000) continue;
         const refund = await sendRefund(api, {
           stripeAccount, paymentIntent: intentOf.get(r.payment_id) ?? null,
-          amountMinor: r.amount_minor, refundId: r.id, retry: r.attempts > 0,
+          amountMinor: r.amount_minor, refundId: r.id, attempts: r.attempts,
         });
         await saveRefund(db, r.id, "pending", refund, now);
       }
@@ -141,7 +144,7 @@ export async function runRefunds(now: Date, admin?: AdminClient, stripe?: Stripe
       if (r.status !== "pending") continue;
       const attempts = r.attempts + 1;
       const { error: saveError } = await db.from("refunds").update({
-        attempts, last_error: message(e), ...(attempts >= MAX_REFUND_ATTEMPTS ? { status: "failed" as const } : {}),
+        attempts, last_error: message(e), ...(attempts >= REFUND_TRIES_MIN.length ? { status: "failed" as const } : {}),
       }).eq("id", r.id).eq("status", "pending");
       if (saveError) console.error(`tick refund stamp ${r.id}`, saveError);
     }

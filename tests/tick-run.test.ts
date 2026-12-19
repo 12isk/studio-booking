@@ -5,6 +5,7 @@ let db: ReturnType<typeof fakeDb>;
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => db.client }));
 vi.mock("@/lib/env", () => ({ appUrl: () => "https://app.test" }));
 vi.mock("@/lib/payments/stripe-jobs", () => ({ runCheckouts: vi.fn(), runRefunds: vi.fn() }));
+vi.mock("@/lib/payments/stripe-account", () => ({ runAccountChecks: vi.fn(async () => 3) }));
 const { runCheckouts, runRefunds } = await import("@/lib/payments/stripe-jobs");
 const { GET } = await import("@/app/api/cron/tick/route");
 
@@ -20,7 +21,7 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 it("runs the Stripe jobs with the others", async () => {
-  expect(await (await tick()).json()).toMatchObject({ reminders24: 0, digests: 0, alerts: 0, checkouts: 2, refunds: 1 });
+  expect(await (await tick()).json()).toMatchObject({ reminders24: 0, digests: 0, alerts: 0, accounts: 3, checkouts: 2, refunds: 1 });
   expect(db.calls.length).toBeGreaterThan(0);
 });
 it("?only=stripe sends no reminder or digest", async () => {

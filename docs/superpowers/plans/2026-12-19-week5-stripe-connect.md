@@ -24,7 +24,7 @@
 - Secrets: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` in env only; the user pastes them. Never print them. `PLATFORM_ALERT_EMAIL` is an env var too (`platform_admins` is empty today).
 - No platform fee: never send `application_fee_amount`.
 - Checkout: `mode: "payment"`, `allowed_payment_method_types: ["card"]` (so no payment settles days later; stripe 23 removed `payment_method_types`), `adaptive_pricing: { enabled: false }`, `expires_at` = now + 31 min, `customer_email` = guest email, `locale` = studio locale, `metadata: { booking_id, reference }` on both the session and its payment intent. Nothing else about the guest goes to Stripe.
-- Every Stripe write has an idempotency key: `account:<studio_id>:<live|test>`, `checkout:<booking_id>`, `refund:<refund_id>`.
+- Every Stripe write has an idempotency key: `account:<studio_id>:<live|test>`, `checkout:<booking_id>`, `refund:<refund_id>` (then `:<attempt>` on retries: Stripe replays a stored error under the same key).
 - Only `apply_payment_success()` moves a booking out of `hold`.
 - Amounts stay integer minor units. Stripe is offered only to studios with `country = 'FR'` and `currency = 'EUR'`.
 - Copy in `lib/i18n/fr.ts` first, then `en.ts`. Dashboard and guest pages follow the "control room" rules in `CLAUDE.md`.
@@ -218,4 +218,4 @@ expect(activeAccount([acc({ id: "m" }), { ...card, charges_enabled: false }], "t
 - [ ] **Step 4:** Ask whether to delete `sandbox-paris` and its test bookings, or keep it for week 6.
 - [ ] **Step 5:** Tick the vault's `8-Week Plan.md`. Update the vault hub, `Stripe Connect.md`, `Payments.md` and Build Log, plus `CLAUDE.md` (providers line, layout, Pending). Run `/compress` last.
 
-**Left for the first real French studio (user):** activate the live Stripe platform account and its Connect profile; put a live key on Vercel; create the live webhook endpoint at `https://studio.12isk.xyz/api/webhooks/stripe` with events from **Connected accounts** (`checkout.session.completed`, `account.updated`, `refund.updated`, `refund.failed`) and put its secret on Vercel; make one real booking and refund it.
+**Left for the first real French studio (user):** activate the live Stripe platform account and its Connect profile; put a live key on Vercel; create the live webhook endpoint at `https://studio.12isk.xyz/api/webhooks/stripe` with events from **Connected accounts** (`checkout.session.completed`, `account.updated`, `account.application.deauthorized`, `refund.updated`, `refund.failed`) and put its secret on Vercel; make one real booking and refund it.

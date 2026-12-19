@@ -80,8 +80,8 @@ describe("POST /api/webhooks/stripe", () => {
     expect((await post(evt({ livemode: true }))).status).toBe(200);
     expect(db.calls).toHaveLength(0);
   });
-  it("refreshes the account on account.updated", async () => {
-    await post(evt({ type: "account.updated", data: { object: { id: "acct_1", object: "account" } } }));
+  it.each(["account.updated", "account.application.deauthorized"])("refreshes the account on %s", async (type) => {
+    await post(evt({ type, data: { object: { id: "x_1", object: "account" } } }));
     expect(refreshStripeAccount).toHaveBeenCalledWith("acct_1", db.client);
   });
   it.each(["refund.updated", "refund.failed"])("%s updates the refund", async (type) => {

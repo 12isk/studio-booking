@@ -2,6 +2,7 @@ import "server-only";
 import type Stripe from "stripe";
 import { bookingEmailContext, type AdminClient } from "@/lib/booking-email";
 import { renderEmail } from "@/lib/email/templates";
+import { appUrl } from "@/lib/env";
 import { sendBookingEmail } from "@/lib/email/send";
 
 export type SettleResult =
@@ -37,8 +38,7 @@ export async function settleCheckout(
   });
   if (applyError) throw applyError;
 
-  const emailed = outcome === "refund_late_payment" || outcome === "refund_late_started"
-    ? true : await emailGuest(admin, payment.studio_id, payment.booking_id);
+  const emailed = await sendEmails(admin, payment.studio_id, payment.booking_id, outcome.startsWith("refund_late"));
   // A failed email leaves the checkout open: the next tick settles it again ('duplicate') and resends.
   if (emailed || Date.now() - session.created * 1000 > EMAIL_RETRY_MS) {
     const { error: stampError } = await admin.from("payments").update({ checkout_closed_at: new Date().toISOString() })
@@ -48,21 +48,31 @@ export async function settleCheckout(
   return outcome as SettleResult;
 }
 
-/** Sends the email for the booking's status now. False only when the send failed. */
-async function emailGuest(admin: AdminClient, studioId: string, bookingId: string): Promise<boolean> {
+/** Tells the guest, and the studio when there is a booking to prepare or approve: a card booking asks nothing of
+ *  staff, so without this email a request could expire unseen. False only when a send failed. */
+async function sendEmails(admin: AdminClient, studioId: string, bookingId: string, late: boolean): Promise<boolean> {
   const [{ data: booking, error: bookingError }, { data: studio, error: studioError }] = await Promise.all([
     admin.from("bookings").select("status").eq("id", bookingId).single(),
-    admin.from("studios").select("id, name, timezone").eq("id", studioId).single(),
+    admin.from("studios").select("id, slug, name, timezone").eq("id", studioId).single(),
   ]);
   if (bookingError) throw bookingError;
   if (studioError) throw studioError;
-  const kind = booking.status === "confirmed" ? "booking_confirmed"
-    : booking.status === "pending_approval" ? "request_received" : null;
-  if (!kind) return true;
+  // A paid booking that is `expired` came too late, whichever caller finds it.
+  const kinds = late || booking.status === "expired" ? ["late_payment", null] as const
+    : booking.status === "confirmed" ? ["booking_confirmed", "booking_paid"] as const
+    : booking.status === "pending_approval" ? ["request_received", "request_paid"] as const : null;
+  if (!kinds) return true;
   const mail = await bookingEmailContext(admin, studio, bookingId);
-  if (!mail?.to) return true;
-  return await sendBookingEmail({
-    studioId, bookingId, kind, to: mail.to, replyTo: mail.replyTo, fromName: mail.fromName,
-    content: renderEmail(kind, mail.data, mail.locale),
-  }) !== "failed";
+  if (!mail) return true;
+  const [guestKind, studioKind] = kinds;
+  const base = { studioId, bookingId, fromName: mail.fromName };
+  const data = { ...mail.data, refundMinor: mail.data.depositMinor, dashboardUrl: `${appUrl()}/d/${studio.slug}/r/${mail.data.reference}` };
+  const sends = [];
+  if (mail.to) {
+    sends.push(sendBookingEmail({ ...base, kind: guestKind, to: mail.to, replyTo: mail.replyTo, content: renderEmail(guestKind, data, mail.locale) }));
+  }
+  if (studioKind && mail.replyTo) { // replyTo is the studio's contact address
+    sends.push(sendBookingEmail({ ...base, kind: studioKind, to: mail.replyTo, replyTo: mail.to, content: renderEmail(studioKind, data, mail.locale) }));
+  }
+  return !(await Promise.all(sends)).includes("failed");
 }

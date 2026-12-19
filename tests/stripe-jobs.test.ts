@@ -104,7 +104,7 @@ describe("refundStatus", () => {
 
 describe("runRefunds", () => {
   const setup = (row: object, opts: { provider?: string; created?: object; listed?: object[] } = {}) => {
-    const refund = { id: "r1", studio_id: "s1", payment_id: "p1", amount_minor: 600, status: "pending", attempts: 0, provider_refund_id: null, ...row };
+    const refund = { id: "r1", studio_id: "s1", payment_id: "p1", amount_minor: 600, status: "pending", attempts: 0, provider_refund_id: null, created_at: ago(24 * 60), ...row };
     const db = fakeDb((c) => {
       if (c.table === "payment_accounts") return { data: ACCOUNTS };
       if (c.table === "refunds" && first(c) === "select") {
@@ -138,10 +138,22 @@ describe("runRefunds", () => {
     expect(s.refunds.create).not.toHaveBeenCalled();
     expect(updates(s.calls, "refunds")[0]).toMatchObject({ status: "succeeded", provider_refund_id: "re_9" });
   });
-  it("after a failed try with nothing at Stripe, sends it again with the same key", async () => {
+  it("a retry uses a new key, because Stripe replays a stored error for the old one", async () => {
     const s = setup({ attempts: 2 }, { listed: [] });
     await runRefunds(now, s.client as Db, s.stripe);
-    expect(s.refunds.create).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ idempotencyKey: "refund:r1" }));
+    expect(s.refunds.create).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ idempotencyKey: "refund:r1:2" }));
+  });
+  it("spreads the tries over 12 hours, so a short outage doesn't end in a manual task", async () => {
+    const sent = async (attempts: number, minutes: number) => {
+      const s = setup({ attempts, created_at: ago(minutes) });
+      await runRefunds(now, s.client as Db, s.stripe);
+      return s.refunds.create.mock.calls.length;
+    };
+    expect(await sent(0, 0)).toBe(1);
+    expect([await sent(1, 4), await sent(1, 5)]).toEqual([0, 1]);
+    expect([await sent(2, 29), await sent(2, 30)]).toEqual([0, 1]);
+    expect([await sent(3, 179), await sent(3, 180)]).toEqual([0, 1]);
+    expect([await sent(4, 719), await sent(4, 720)]).toEqual([0, 1]);
   });
   it("a refund waiting for the studio's balance is processing, not handled", async () => {
     const s = setup({}, { created: { status: "pending" } });

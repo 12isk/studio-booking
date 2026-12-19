@@ -5,7 +5,8 @@ import type { ManualInstruction } from "@/lib/payments/manual";
 export type EmailKind =
   | "deposit_instructions" | "deposit_pending" | "booking_confirmed" | "request_received"
   | "request_declined" | "booking_cancelled" | "client_cancel_confirmed" | "client_cancelled"
-  | "booking_reminder" | "booking_reminder_2h" | "request_expired";
+  | "booking_reminder" | "booking_reminder_2h" | "request_expired"
+  | "booking_paid" | "request_paid" | "late_payment";
 
 export type BookingEmailData = {
   studioName: string;
@@ -53,7 +54,7 @@ export function renderEmail(kind: EmailKind, data: BookingEmailData, locale: Loc
     [t.deposit, money(data.depositMinor)],
     [t.total, money(data.totalMinor)],
   ];
-  if (kind === "deposit_pending" || kind === "client_cancelled") rows.unshift([t.guest, data.guestPhone ? `${data.guestName} · ${data.guestPhone}` : data.guestName]);
+  if (["deposit_pending", "client_cancelled", "booking_paid", "request_paid"].includes(kind)) rows.unshift([t.guest, data.guestPhone ? `${data.guestName} · ${data.guestPhone}` : data.guestName]);
   if ((kind === "booking_reminder" || kind === "booking_reminder_2h") && data.address) rows.push([t.address, data.address]);
   const closing = kind === "request_declined" || kind === "booking_cancelled" || kind === "request_expired";
   if (closing && data.reason) rows.push([t.reasonLabel, data.reason]);
@@ -96,6 +97,12 @@ export function renderEmail(kind: EmailKind, data: BookingEmailData, locale: Loc
       subject = fill(t.reminder2hSubject, vars); intro = t.reminder2hIntro; outro = t.balance; break;
     case "request_expired":
       subject = fill(t.expiredSubject, vars); intro = t.expiredIntro; break;
+    case "booking_paid":
+      subject = fill(t.bookingPaidSubject, vars); intro = t.bookingPaidIntro; link = data.dashboardUrl ?? null; cta = t.bookingCta; break;
+    case "request_paid":
+      subject = fill(t.requestPaidSubject, vars); intro = t.requestPaidIntro; link = data.dashboardUrl ?? null; cta = t.requestCta; break;
+    case "late_payment":
+      subject = fill(t.latePaymentSubject, vars); intro = t.latePaymentIntro; outro = fill(t.refundLineCard, vars); break;
   }
   if (closing && (data.refundMinor ?? 0) > 0) outro = fill(refundLine, vars);
   const showPay = kind === "deposit_instructions" && pay.length > 0;

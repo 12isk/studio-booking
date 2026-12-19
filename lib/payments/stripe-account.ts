@@ -78,22 +78,58 @@ export async function startStripeConnect(
   return link.url;
 }
 
-/** Re-reads the account at Stripe (onboarding return, `account.updated`) and refreshes the public pages. */
+const noAccess = (e: unknown) => {
+  const { type, code } = (e ?? {}) as { type?: string; code?: string };
+  return type === "StripePermissionError" || code === "account_invalid";
+};
+
+/** Re-reads the account at Stripe (onboarding return, webhook, tick) and refreshes the public pages if it changed. */
 export async function refreshStripeAccount(
   stripeAccountId: string, admin: AdminClient = createAdminClient(), stripe: Stripe = stripeClient(),
 ): Promise<void> {
-  const { data: row, error } = await admin.from("payment_accounts").select("studio_id, stripe_livemode")
+  const { data: row, error } = await admin.from("payment_accounts").select("studio_id, stripe_livemode, charges_enabled")
     .eq("stripe_account_id", stripeAccountId).maybeSingle();
   if (error) throw error;
   if (!row || row.stripe_livemode !== (stripeMode() === "live")) return;
 
-  const account = await stripe.v2.core.accounts.retrieve(stripeAccountId, { include: ["configuration.merchant", "requirements"] });
-  const state = accountState(account);
+  let state: ReturnType<typeof accountState>;
+  try {
+    state = accountState(await stripe.v2.core.accounts.retrieve(stripeAccountId, { include: ["configuration.merchant", "requirements"] }));
+  } catch (e) {
+    // The studio disconnected us: guests must not be sent to a card payment that can't work.
+    if (!noAccess(e)) throw e;
+    console.error(`stripe account ${stripeAccountId}: no access`, e);
+    state = { chargesEnabled: false, detailsSubmitted: false };
+  }
   const { error: saveError } = await admin.from("payment_accounts").update({
     charges_enabled: state.chargesEnabled, details_submitted: state.detailsSubmitted, last_checked_at: new Date().toISOString(),
   }).eq("stripe_account_id", stripeAccountId);
   if (saveError) throw saveError;
+  if (state.chargesEnabled === row.charges_enabled) return;
 
   const { data: studio } = await admin.from("studios").select("slug").eq("id", row.studio_id).single();
   if (studio) await revalidateStudioHosts(row.studio_id, studio.slug, admin);
+}
+
+/** Tick job, in case an event is missed: unfinished accounts every 15 minutes, active ones once a day. */
+export async function runAccountChecks(now: Date, admin?: AdminClient, stripe?: Stripe): Promise<number> {
+  const mode = stripeMode();
+  if (!mode) return 0;
+  const db = admin ?? createAdminClient();
+  const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
+  const { data, error } = await db.from("payment_accounts").select("stripe_account_id")
+    .eq("provider", "stripe").eq("stripe_livemode", mode === "live").not("stripe_account_id", "is", null)
+    .or(`last_checked_at.is.null,last_checked_at.lt.${ago(24 * 60)},and(charges_enabled.is.false,last_checked_at.lt.${ago(15)})`)
+    .order("last_checked_at", { ascending: true, nullsFirst: true }).limit(20);
+  if (error) throw error;
+  let done = 0;
+  for (const { stripe_account_id: id } of data ?? []) {
+    try {
+      await refreshStripeAccount(id!, db, stripe ?? stripeClient());
+      done++;
+    } catch (e) {
+      console.error(`tick account ${id} failed`, e);
+    }
+  }
+  return done;
 }

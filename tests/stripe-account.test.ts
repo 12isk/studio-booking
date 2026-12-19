@@ -7,7 +7,7 @@ vi.mock("@/lib/env", () => ({ appUrl: () => "https://app.test", env: {} }));
 vi.mock("@/lib/studio-cache", () => ({ revalidateStudioHosts: vi.fn() }));
 
 const { revalidateStudioHosts } = await import("@/lib/studio-cache");
-const { accountState, connectState, refreshStripeAccount, startStripeConnect } = await import("@/lib/payments/stripe-account");
+const { accountState, connectState, refreshStripeAccount, runAccountChecks, startStripeConnect } = await import("@/lib/payments/stripe-account");
 type Db = Parameters<typeof startStripeConnect>[2];
 
 const studio = { id: "s1", slug: "sandbox-paris", name: "Studio Test Paris", country: "FR", currency: "EUR", contactEmail: null as string | null };
@@ -138,6 +138,25 @@ describe("refreshStripeAccount", () => {
     await refreshStripeAccount("acct_1", client as Db, fakeStripe(account("restricted", ["past_due"])).client);
     expect(arg(writes(calls)[0], "update")?.[0]).toMatchObject({ charges_enabled: false, details_submitted: false });
   });
+  it("doesn't refresh the public pages when nothing changed", async () => {
+    await refreshStripeAccount("acct_1", dbWith({ ...row, charges_enabled: true }).client as Db, fakeStripe().client);
+    expect(revalidateStudioHosts).not.toHaveBeenCalled();
+  });
+  it("turns charges off when the studio disconnected us", async () => {
+    const s = fakeStripe();
+    s.accounts.retrieve.mockRejectedValue(Object.assign(new Error("no access"), { type: "StripePermissionError", statusCode: 403 }));
+    const { client, calls } = dbWith({ ...row, charges_enabled: true });
+    await refreshStripeAccount("acct_1", client as Db, s.client);
+    expect(arg(writes(calls)[0], "update")?.[0]).toMatchObject({ charges_enabled: false, last_checked_at: expect.any(String) });
+    expect(revalidateStudioHosts).toHaveBeenCalled();
+  });
+  it("changes nothing when Stripe is just down", async () => {
+    const s = fakeStripe();
+    s.accounts.retrieve.mockRejectedValue(Object.assign(new Error("oops"), { type: "StripeAPIError", statusCode: 500 }));
+    const { client, calls } = dbWith({ ...row, charges_enabled: true });
+    await expect(refreshStripeAccount("acct_1", client as Db, s.client)).rejects.toThrow("oops");
+    expect(writes(calls)).toHaveLength(0);
+  });
   it("ignores an account we don't know, or one made with the other kind of key", async () => {
     const s = fakeStripe();
     await refreshStripeAccount("acct_x", dbWith(null).client as Db, s.client);
@@ -148,5 +167,27 @@ describe("refreshStripeAccount", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { client } = fakeDb((c) => (first(c) === "select" ? { data: row } : { error: { message: "down" } }));
     await expect(refreshStripeAccount("acct_1", client as Db, fakeStripe().client)).rejects.toBeTruthy();
+  });
+});
+
+describe("runAccountChecks", () => {
+  const now = new Date("2027-01-16T09:00:00Z");
+  it("re-reads stale accounts of the key's mode, and one failure doesn't stop the next", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const s = fakeStripe();
+    s.accounts.retrieve.mockRejectedValueOnce(new Error("down"));
+    const { client, calls } = fakeDb((c) => c.table === "studios" ? { data: { slug: "x" } }
+      : c.ops.some(([n]) => n === "maybeSingle") ? { data: { studio_id: "s1", stripe_livemode: false, charges_enabled: false } }
+      : first(c) === "select" ? { data: [{ stripe_account_id: "acct_1" }, { stripe_account_id: "acct_2" }] } : {});
+    expect(await runAccountChecks(now, client as Db, s.client)).toBe(1);
+    expect(calls[0].ops).toContainEqual(["eq", ["stripe_livemode", false]]);
+    // unfinished: every 15 min; active: once a day
+    expect(arg(calls[0], "or")?.[0]).toBe("last_checked_at.is.null,last_checked_at.lt.2027-01-15T09:00:00.000Z,and(charges_enabled.is.false,last_checked_at.lt.2027-01-16T08:45:00.000Z)");
+  });
+  it("does nothing without a key", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "");
+    const { client, calls } = fakeDb(() => ({}));
+    expect(await runAccountChecks(now, client as Db)).toBe(0);
+    expect(calls).toHaveLength(0);
   });
 });

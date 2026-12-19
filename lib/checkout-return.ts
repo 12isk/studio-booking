@@ -14,3 +14,12 @@ export function returnView(
     default: return "closed";
   }
 }
+
+type LeavingWindow = { history: Pick<History, "replaceState">; location: Pick<Location, "assign"> };
+
+/** Sends the guest to Stripe. The booking page they leave would show their own held slot as taken, so the
+ *  browser's Back button is first pointed at the return page, which offers to resume the payment. */
+export function leaveForCheckout(win: LeavingWindow, returnPath: string, checkoutUrl: string) {
+  win.history.replaceState(null, "", returnPath);
+  win.location.assign(checkoutUrl);
+}

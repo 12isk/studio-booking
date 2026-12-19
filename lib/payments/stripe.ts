@@ -6,21 +6,22 @@ import type { PaymentProvider } from "@/lib/payments/types";
 /** Checkout can't expire in under 30 minutes; the tick closes the session as soon as the hold is over. */
 const CHECKOUT_MINUTES = 31;
 
-/** Refunds part or all of a card payment. Safe to repeat: the key makes a quick repeat the same refund, and
- *  `retry` first looks for one an earlier try made (Stripe forgets keys after a day or so). */
+/** Refunds part or all of a card payment. Safe to repeat: two runs of the same try share a key, and a later try
+ *  first looks for a refund an earlier one made. Each try has its own key because Stripe stores a failed answer
+ *  under the key for a day and would only replay it. */
 export async function sendRefund(stripe: Stripe, r: {
-  stripeAccount: string; paymentIntent: string | null; amountMinor: number; refundId: string; retry: boolean;
+  stripeAccount: string; paymentIntent: string | null; amountMinor: number; refundId: string; attempts: number;
 }): Promise<Stripe.Refund> {
   if (!r.paymentIntent) throw new Error("payment_intent_missing");
   const { stripeAccount } = r;
-  if (r.retry) {
+  if (r.attempts > 0) {
     const { data } = await stripe.refunds.list({ payment_intent: r.paymentIntent, limit: 100 }, { stripeAccount });
     const made = data.find((x) => x.metadata?.refund_id === r.refundId);
     if (made) return made;
   }
   return stripe.refunds.create(
     { payment_intent: r.paymentIntent, amount: r.amountMinor, metadata: { refund_id: r.refundId } },
-    { stripeAccount, idempotencyKey: `refund:${r.refundId}` },
+    { stripeAccount, idempotencyKey: `refund:${r.refundId}${r.attempts > 0 ? `:${r.attempts}` : ""}` },
   );
 }
 

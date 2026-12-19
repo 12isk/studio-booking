@@ -18,7 +18,7 @@ export type HoldState =
   | { status: "error"; error: HoldError }
   | {
       status: "held"; reference: string; start: string; end: string; expiresAt: string;
-      totalMinor: number; depositMinor: number; currency: Currency; deposit: DepositStart; emailed: boolean;
+      totalMinor: number; depositMinor: number; currency: Currency; deposit: DepositStart; returnPath: string; emailed: boolean;
     };
 
 export async function createHold(_: HoldState, form: FormData): Promise<HoldState> {
@@ -74,12 +74,13 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   const locale = studio.locale === "en" ? "en" : "fr";
   const room = cat.rooms.find((r) => r.id === row.room_id)?.name ?? "";
   const whenLabel = `${dayLabel(parsed.data.date, locale, "long")}, ${clock(result.plan.start, studio.timezone)}–${clock(result.plan.end, studio.timezone)}`;
+  const returnPath = `/reserver/retour?resa=${booking.id}`;
   let deposit: DepositStart;
   try {
     deposit = await providerFor(account.provider).createDeposit(account, {
       bookingId: booking.id, reference: booking.reference, amountMinor: row.deposit_minor, currency: row.currency,
       guest: { name: row.guest_name, phone: row.guest_phone, email: row.guest_email },
-      returnUrl: `${await requestStudioOrigin()}/reserver/retour?resa=${booking.id}`,
+      returnUrl: (await requestStudioOrigin()) + returnPath,
       label: `${getDictionary(locale).booking.deposit} · ${room} · ${whenLabel}`, locale,
     });
     const { error: payError } = await admin.from("payments").insert({
@@ -124,6 +125,6 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   return {
     status: "held", reference: booking.reference, start: result.plan.start.toISOString(), end: result.plan.end.toISOString(),
     expiresAt: row.hold_expires_at, totalMinor: result.plan.quote.totalMinor, depositMinor: result.plan.quote.depositMinor,
-    currency: result.plan.quote.currency, deposit, emailed,
+    currency: result.plan.quote.currency, deposit, returnPath, emailed,
   };
 }
