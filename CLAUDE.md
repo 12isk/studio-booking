@@ -32,7 +32,7 @@ PRD (source of truth for scope): https://claude.ai/artifact/9fwXMhCTwDARwdjZ62Dg
 - **Tenant isolation.** Every table has `studio_id`. RLS on every table. Guest actions (booking, lookup) go through server route handlers using the service client, never direct client inserts.
 - **No double bookings.** Enforced in Postgres by `no_double_booking`, an exclusion constraint on `(room_id, occupied)` for statuses `hold`, `pending_approval`, `confirmed` (`occupied` = during + buffer, set by trigger). App checks are a UX nicety, not the guarantee. A booking is `hold` for 10 minutes during payment. Only `apply_payment_success()` moves a booking out of `hold`.
 - **Time.** Store `timestamptz` in UTC. Convert to the studio's time zone (Europe/Paris with DST, Africa/Abidjan) only at the edges. Test DST changes (last Sunday of March and October).
-- **Money.** Each studio connects its own Stripe / CinetPay account; the platform never holds client money. All payment code goes through the `PaymentProvider` interface in `lib/payments/`. Webhooks are the source of truth and must be idempotent on the provider reference. A refund that can't be automated returns `manual_required` and shows up as a task in the dashboard. Providers: `manual` (built, week 3), `cinetpay` and `stripe` (adapters not built; `providerFor` throws `provider_not_implemented`).
+- **Money.** Each studio connects its own Stripe / CinetPay account; the platform never holds client money. All payment code goes through the `PaymentProvider` interface in `lib/payments/`. Webhooks are the source of truth and must be idempotent on the provider reference. A refund that can't be automated returns `manual_required` and shows up as a task in the dashboard. Providers: `manual` (week 3), `stripe` (week 5: direct charges, hosted Checkout, card only), `cinetpay` (not built; `providerFor` throws `provider_not_implemented`). Card refunds are asked for in SQL and sent by the tick, never through `provider.refund()`. A Stripe test account is ignored in production and a test key never replaces a live account (`stripe_livemode`).
 - **Amounts.** Store integer minor units plus currency. XOF has no minor unit.
 - **Per-studio rules.** Booking mode (request or instant), deposit %, refund rule and pricing type (hourly, block, per service) are settings, never hardcoded.
 
@@ -57,18 +57,18 @@ Out: per-booking platform fee, SMS/WhatsApp, two-way Google Calendar sync, clien
 ```
 proxy.ts               host -> /s/[host] rewrite, session refresh on app host
 app/
-  s/[host]/            public studio site (French paths: /reserver, /mes-reservations)
+  s/[host]/            public studio site (French paths: /reserver, /reserver/retour after Stripe, /mes-reservations)
   connexion/ auth/     staff sign-in, password reset
   d/                   dashboard: /d (studio list), /d/[slug] calendar (day/week), /reservation (manual), /blocages, /tarifs (prices), /acomptes (deposits), /paiement (owner), /r/[ref] (booking: approve/decline/cancel), /remboursements (refund queue), /agenda (.ics link)
   onboarding/ admin/   week 6-7
-  api/                 availability, cron/tick (built), ics/[token] (built), webhooks/{stripe,cinetpay/[accountId]} (later)
+  api/                 availability, cron/tick (built), ics/[token] (built), webhooks/stripe (built), webhooks/cinetpay/[accountId] (later)
 lib/
   host.ts tenant.ts theme.ts time.ts slots.ts pricing.ts money.ts
   catalog.ts availability.ts public-booking.ts booking.ts   public booking flow
   lookup.ts lookup-code.ts guest-refund.ts                  guest lookup, guest cancel, refund rule
   dashboard.ts calendar.ts manual.ts format.ts              dashboard
   tick.ts reminders.ts ics.ts                               cron tick rules + jobs, calendar feed
-  payments/            provider interface + adapters (manual built; CinetPay when a partner has a company, week 5: Stripe)
+  payments/            provider interface, manual, stripe (checkout), settle (paid checkout -> booking + emails), stripe-account (Connect), stripe-jobs (tick); CinetPay when a partner has a company
   email/               templates (pure) + Resend sender
   deposits.ts pending-deposits.ts                           manual deposits queue
   supabase/            anon, server (session), browser, admin (service role)
@@ -120,7 +120,8 @@ Per-week detail (booking flow, manual deposits, requests/cancellations, lookup +
 
 - Live 2026-12-18: https://studio.12isk.xyz (Vercel project `studio-booking`, team isksprojs, prj_XeXJ48ENGZePH8FtLMrydATYNy1J, deploys from GitHub main). Cloudflare CNAME `studio` → Vercel, DNS only. `NEXT_PUBLIC_ROOT_DOMAIN=studio.12isk.xyz` (app at the root; studios at `<slug>.studio.12isk.xyz`, one Cloudflare CNAME + Vercel domain each until a wildcard). app-tick verified: 200 with the JSON summary. Partner site live at https://demo-abidjan.studio.12isk.xyz (page, /reserver, /mes-reservations 200 over HTTPS). Resend DNS records exist for `studio.12isk.xyz` (send.studio, resend._domainkey.studio), so `EMAIL_FROM` = `reservations@studio.12isk.xyz`, a bare address: `lib/email/send.ts` sends as `<studio name> <EMAIL_FROM>`, and a value that already has a name gives Resend 422 Invalid `from` (hit 2026-12-18). Supabase Auth URLs set; lookup emails and the code login work live.
 - Week 4 gate ticked 2026-12-19 at the user's request. Still open (step 5 of `docs/setup-checklist.md`): real Wave/OM numbers (guests see the demo number today), contact email, first real paid booking. Rehearsed 2026-12-19 with test booking 4C666530, 2 h reminder included; the 24 h one on 95CCD6CF (due 15:30 UTC that day) is still to check in `email_log`. Test bookings 4C666530, 95CCD6CF, 5D665FC1, C3BB6875: delete only once the user confirms.
-- Week 5 (Stripe): plan written, `docs/superpowers/plans/2026-12-19-week5-stripe-connect.md`; nothing built. Settled: Accounts v2 with the full dashboard, 10-min hold with the Checkout closed early, card only when Stripe is active, refund alerts at 48 h (studio) and 7 days (admin). Before Task 1 the user enables Connect in "12isk sandbox", adds `STRIPE_SECRET_KEY` and `PLATFORM_ALERT_EMAIL` to `.env.local`, and installs the Stripe CLI.
+- Week 5 (Stripe) built 2026-12-19 and tested in the sandbox on `sandbox-paris` (test studio in the live DB): onboarding, card payment, Back, expiry, 100 % and 50 % refunds. Webhook delivery is not tested yet: it needs `STRIPE_WEBHOOK_SECRET` from `stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe`. Before the first live French studio: activate the platform on Stripe, then on Vercel `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (connected-accounts endpoint, events in `docs/setup-checklist.md`) and `PLATFORM_ALERT_EMAIL`. Without those keys production shows no card payment.
+- Stripe test onboarding: skip the ID check (« Skip for now »); use birth date 01/01/1901 and address `address_full_match`. Real details are refused in test mode.
 - Mix & Master books a room slot like any service with a duration (decided 2026-12-18), so nothing to build.
 - Partner studio is named « Akan Music » since 2026-12-19 (`studios.name`; the slug and domain stay `demo-abidjan`; `supabase/seed.sql` keeps the old name). It still needs real Wave/OM numbers at `/d/demo-abidjan/paiement` (now the placeholder `+2250700000000`) and a `contact_email` (null): the owner sets it at `/d/demo-abidjan/studio` (field added 2026-12-19; it is shown on the public page).
 - Password sign-in confirmed and password reset live 2026-12-19 (`/connexion/mot-de-passe-oublie` → `/connexion/nouveau-mot-de-passe`). Email links open only in the browser that asked for them and work once. Localhost is not in Supabase's redirect URLs, so on :3000 sign in with the password.
