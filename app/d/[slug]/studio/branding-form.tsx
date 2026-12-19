@@ -2,9 +2,9 @@
 import { useActionState, useRef, useState, type CSSProperties } from "react";
 import { ImageUp } from "lucide-react";
 import { saveBranding, type BrandingState } from "./branding-actions";
-import { labelCls, primaryBtn } from "@/components/form-bits";
+import { labelCls } from "@/components/form-bits";
+import { SettingsFooter } from "@/components/settings-footer";
 import { StudioMark } from "@/components/studio-header";
-import { StepFooter, nextBtn } from "@/components/wizard-shell";
 import { LOGO_MAX_FILE_BYTES, logoObjectPath, shrinkLogo } from "@/lib/logo";
 import { COVER_TYPES, coverPublicUrl } from "@/lib/studio-page";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
@@ -45,7 +45,6 @@ export function BrandingForm(props: { slug: string; studioId: string; name: stri
   return (
     <form action={action} onReset={(e) => e.preventDefault()}>
       <input type="hidden" name="logoPath" value={logo.path} />
-      {props.wizard && <input type="hidden" name="wizard" value="1" />}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <span className={labelCls}>{t.logo}</span>
@@ -78,15 +77,7 @@ export function BrandingForm(props: { slug: string; studioId: string; name: stri
         </div>
       </div>
 
-      {state.status === "error" && <p role="alert" className="mt-4 text-[13px] text-rec-ink">{t[state.message ?? "failed"]}</p>}
-      {props.wizard ? (
-        <StepFooter back={props.wizard}><button disabled={pending || upload.busy} className={nextBtn}>{fr.onboarding.next}</button></StepFooter>
-      ) : (
-        <div className="mt-6 flex items-center gap-4">
-          <button disabled={pending || upload.busy} className={primaryBtn}>{t.save}</button>
-          {state.status === "saved" && <p key={state.at} role="status" className="text-[13px] text-ink-2">{t.saved}</p>}
-        </div>
-      )}
+      <SettingsFooter wizard={props.wizard} pending={pending || upload.busy} saved={state.at} error={state.message && t[state.message]} />
     </form>
   );
 }

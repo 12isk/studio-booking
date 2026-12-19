@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
+import { HoursEditor } from "@/app/d/[slug]/horaires/editor";
+import { RulesEditor } from "@/app/d/[slug]/regles/editor";
 import { RoomsEditor } from "@/app/d/[slug]/salles/editor";
 import { BrandingForm } from "@/app/d/[slug]/studio/branding-form";
 import { StepFooter, StepFrame, WizardShell, nextBtn } from "@/components/wizard-shell";
@@ -41,6 +43,8 @@ function StepBody(p: StepProps) {
     case "studio": return <IdentityStep {...p} />;
     case "image": return <BrandingStep {...p} />;
     case "salles": return <><RoomsEditor slug={p.slug} studioId={p.studio.id} owner /><ContinueFooter {...p} /></>;
+    case "horaires": return <HoursEditor slug={p.slug} studioId={p.studio.id} wizard={p.back} />;
+    case "regles": return <RulesEditor slug={p.slug} studioId={p.studio.id} wizard={p.back} />;
     default: return <ContinueFooter {...p} />;
   }
 }

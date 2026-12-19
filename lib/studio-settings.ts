@@ -3,6 +3,7 @@ import { toE164 } from "@/lib/phone";
 import { RESERVED_SLUGS, SLUG } from "@/lib/slug";
 
 export { RESERVED_SLUGS, suggestSlug } from "@/lib/slug";
+// Hours and rules are in opening-hours.ts and booking-rules.ts: their forms load them in the browser, without the phone library.
 
 // What owners type in the setup and on the settings pages. Pure, so it is unit tested.
 

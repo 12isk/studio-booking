@@ -41,8 +41,32 @@ export const en: Dictionary = {
   branding: {
     logo: "Logo", logoHint: "JPG, PNG or WebP. We shrink it for you.", choose: "Choose a logo", replace: "Replace", remove: "Remove", uploading: "Uploading…",
     color: "Colour", colorHint: "A small touch, next to the name when there is no logo.", preview: "Header preview",
-    save: "Save", saved: "Saved.", tooBig: "Image too large (20 MB max).", badType: "Unsupported format (JPG, PNG or WebP).",
+    tooBig: "Image too large (20 MB max).", badType: "Unsupported format (JPG, PNG or WebP).",
     uploadFailed: "Upload failed. Try again.", invalid: "Check the fields.", failed: "We couldn't save it. Try again.", ownerOnly: "Only the owner can edit the page.",
+  },
+  settings: { save: "Save", saved: "Saved." },
+  hours: {
+    title: "Hours", hint: "Guests can only book within these hours, in every room.", ownerOnly: "Only the owner can edit the hours.",
+    opens: "opens", closes: "closes", closed: "Closed", allDay: "All day", nextDay: "Ends the next day",
+    copy: "Copy {day}'s hours to every day", none: "None", days: "{n} days",
+    lossy: "Your current hours have a break in the day, which this page can't show. Saving will replace them with the ones below.",
+    buffer: "Break between sessions", bufferHint: "To tidy up and prepare the room.", lead: "Minimum notice", leadHint: "Between booking and start.",
+    horizon: "Bookable up to", horizonHint: "In advance.",
+    empty: "Open at least one day.", invalid: "Check the times.", failed: "We couldn't save it. Try again.",
+  },
+  rules: {
+    title: "Rules", hint: "How a booking is confirmed, and what happens when it is cancelled.", ownerOnly: "Only the owner can edit the rules.",
+    mode: "Confirmation",
+    modes: {
+      instant: { title: "Instant", hint: "The booking is confirmed as soon as the deposit is paid." },
+      request: { title: "On request", hint: "You accept or decline each booking. Declining refunds the deposit." },
+    },
+    expiry: "Time to answer", expiryHint: "Without an answer, the request expires and the deposit is refunded.", hours: "hours", hoursBefore: "h before",
+    deposit: "Deposit", depositHint: "Share of the price paid when booking, between 10 and 100%. The rest is paid at the studio.",
+    refund: "If the guest cancels", full: "Full refund until", partial: "Then refund", partialUntil: "Until",
+    custom: "Your current rule is more detailed than this form. Saving will replace it with the one below.",
+    newOnly: "Applies to new bookings only.",
+    invalid: "Check the fields: the partial refund must end closer to the session than the full refund.", failed: "We couldn't save it. Try again.",
   },
   rooms: {
     title: "Rooms", hint: "The rooms guests can book. Their photos are set in Studio page.", empty: "No rooms yet.",

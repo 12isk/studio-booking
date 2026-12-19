@@ -40,8 +40,32 @@ export const fr = {
   branding: {
     logo: "Logo", logoHint: "JPG, PNG ou WebP. Nous le réduisons pour vous.", choose: "Choisir un logo", replace: "Remplacer", remove: "Retirer", uploading: "Envoi…",
     color: "Couleur", colorHint: "Une petite touche, à côté du nom quand il n'y a pas de logo.", preview: "Aperçu de l'en-tête",
-    save: "Enregistrer", saved: "Enregistré.", tooBig: "Image trop lourde (20 Mo max).", badType: "Format non pris en charge (JPG, PNG ou WebP).",
+    tooBig: "Image trop lourde (20 Mo max).", badType: "Format non pris en charge (JPG, PNG ou WebP).",
     uploadFailed: "Envoi impossible. Réessayez.", invalid: "Vérifiez les champs.", failed: "Enregistrement impossible. Réessayez.", ownerOnly: "Seul le propriétaire peut modifier la page.",
+  },
+  settings: { save: "Enregistrer", saved: "Enregistré." },
+  hours: {
+    title: "Horaires", hint: "Vos clients réservent seulement pendant ces horaires, dans toutes les salles.", ownerOnly: "Seul le propriétaire peut modifier les horaires.",
+    opens: "ouverture", closes: "fermeture", closed: "Fermé", allDay: "Toute la journée", nextDay: "Se termine le lendemain",
+    copy: "Copier les horaires du {day} sur tous les jours", none: "Aucun", days: "{n} jours",
+    lossy: "Vos horaires actuels ont une pause dans la journée, que cette page ne sait pas afficher. Enregistrer les remplacera par ceux ci-dessous.",
+    buffer: "Pause entre deux sessions", bufferHint: "Pour ranger et préparer la salle.", lead: "Délai minimum", leadHint: "Entre la réservation et le début.",
+    horizon: "Réservable jusqu'à", horizonHint: "À l'avance.",
+    empty: "Ouvrez au moins un jour.", invalid: "Vérifiez les heures.", failed: "Enregistrement impossible. Réessayez.",
+  },
+  rules: {
+    title: "Règles", hint: "Comment une réservation se confirme, et ce qui se passe en cas d'annulation.", ownerOnly: "Seul le propriétaire peut modifier les règles.",
+    mode: "Confirmation",
+    modes: {
+      instant: { title: "Immédiate", hint: "La réservation est confirmée dès que l'acompte est payé." },
+      request: { title: "Sur demande", hint: "Vous acceptez ou refusez chaque réservation. Un refus rembourse l'acompte." },
+    },
+    expiry: "Temps pour répondre", expiryHint: "Sans réponse, la demande expire et l'acompte est remboursé.", hours: "heures", hoursBefore: "h avant",
+    deposit: "Acompte", depositHint: "Part du prix payée à la réservation, entre 10 et 100 %. Le reste se règle au studio.",
+    refund: "Si le client annule", full: "Remboursement intégral jusqu'à", partial: "Puis remboursement de", partialUntil: "Jusqu'à",
+    custom: "Votre règle actuelle est plus détaillée que ce formulaire. Enregistrer la remplacera par celle ci-dessous.",
+    newOnly: "S'applique aux nouvelles réservations seulement.",
+    invalid: "Vérifiez les champs : le remboursement partiel s'arrête plus près de la session que le remboursement intégral.", failed: "Enregistrement impossible. Réessayez.",
   },
   rooms: {
     title: "Salles", hint: "Les salles que vos clients peuvent réserver. Leurs photos se règlent dans Page du studio.", empty: "Aucune salle pour l'instant.",

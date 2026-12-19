@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, CreditCard, DoorOpen, Plus, Tag, Store, Undo2 } from "lucide-react";
+import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, Clock, CreditCard, DoorOpen, Plus, ScrollText, Tag, Store, Undo2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { RecDot } from "@/components/logo";
@@ -76,6 +76,12 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
       <div className="space-y-0.5">
         <NavLink href={`${base}/salles`} icon={<DoorOpen size={16} strokeWidth={1.5} />}>{fr.rooms.title}</NavLink>
         <NavLink href={`${base}/tarifs`} icon={<Tag size={16} strokeWidth={1.5} />}>{fr.prices.title}</NavLink>
+        {ctx.role === "owner" && (
+          <>
+            <NavLink href={`${base}/horaires`} icon={<Clock size={16} strokeWidth={1.5} />}>{fr.hours.title}</NavLink>
+            <NavLink href={`${base}/regles`} icon={<ScrollText size={16} strokeWidth={1.5} />}>{fr.rules.title}</NavLink>
+          </>
+        )}
         <NavLink href={`${base}/studio`} icon={<Store size={16} strokeWidth={1.5} />}>{fr.studioPage.title}</NavLink>
         {ctx.role === "owner" && <NavLink href={`${base}/paiement`} icon={<CreditCard size={16} strokeWidth={1.5} />}>{fr.payment.title}</NavLink>}
       </div>
