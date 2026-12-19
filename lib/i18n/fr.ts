@@ -125,6 +125,8 @@ export const fr = {
     },
   },
   linkEmail: {
+    setupSubject: "Votre page de réservation n'est pas encore en ligne", setupIntro: "{studio} est presque prêt. Reprenez à l'étape « {step} ».",
+    setupCta: "Finir l'installation", setupOutro: "Tout ce que vous avez saisi est enregistré.", setupHelp: "Besoin d'un coup de main ? Répondez à cet e-mail.",
     memberSubject: "{studio} vous invite sur Studio Booking", memberIntro: "{studio} vous invite à gérer ses réservations.",
     memberCta: "Rejoindre le studio", memberOutro: "Ce lien est valable 7 jours. Si vous n'attendiez pas cette invitation, ignorez cet e-mail.",
     signupSubject: "Créez votre compte Studio Booking", signupIntro: "Voici votre lien pour créer votre compte et configurer votre studio.",

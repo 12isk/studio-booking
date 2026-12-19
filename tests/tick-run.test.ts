@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 it("runs the Stripe jobs with the others", async () => {
-  expect(await (await tick()).json()).toMatchObject({ reminders24: 0, digests: 0, alerts: 0, accounts: 3, checkouts: 2, refunds: 1 });
+  expect(await (await tick()).json()).toMatchObject({ reminders24: 0, digests: 0, setups: 0, alerts: 0, accounts: 3, checkouts: 2, refunds: 1 });
   expect(db.calls.length).toBeGreaterThan(0);
 });
 it("?only=stripe sends no reminder or digest", async () => {

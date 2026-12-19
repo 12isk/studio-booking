@@ -3,7 +3,7 @@ import { bearerOk } from "@/lib/tick";
 import { runTick } from "@/lib/reminders";
 
 // GET|POST /api/cron/tick with `Authorization: Bearer <CRON_SECRET>`: reminders, expired-request emails,
-// studio digests, Stripe checkouts and refunds (`?only=stripe` runs just those two). Called by pg_cron/pg_net (app-tick) or Vercel Cron once the app URL exists.
+// studio digests, setup reminders, Stripe checkouts and refunds (`?only=stripe` runs just those two). Called by pg_cron/pg_net (app-tick) or Vercel Cron once the app URL exists.
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return NextResponse.json({ error: "not_configured" }, { status: 503 });

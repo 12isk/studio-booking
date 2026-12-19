@@ -126,6 +126,8 @@ export const en: Dictionary = {
     },
   },
   linkEmail: {
+    setupSubject: "Your booking page isn't online yet", setupIntro: "{studio} is almost ready. Pick up at “{step}”.",
+    setupCta: "Finish setup", setupOutro: "Everything you entered is saved.", setupHelp: "Need a hand? Reply to this email.",
     memberSubject: "{studio} invited you to Studio Booking", memberIntro: "{studio} invites you to manage its bookings.",
     memberCta: "Join the studio", memberOutro: "This link works for 7 days. If you weren't expecting it, ignore this email.",
     signupSubject: "Create your Studio Booking account", signupIntro: "Here is your link to create your account and set up your studio.",

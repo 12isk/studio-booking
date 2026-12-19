@@ -8,6 +8,7 @@ import { localToUtc, parseRange, toRange } from "@/lib/time";
 import { afterSend, digestTarget, reminderDue } from "@/lib/tick";
 import { runCheckouts, runRefunds } from "@/lib/payments/stripe-jobs";
 import { runAccountChecks } from "@/lib/payments/stripe-account";
+import { runSetupReminders } from "@/lib/onboarding-reminders";
 import { runRefundAlerts } from "@/lib/refund-alerts";
 import { appUrl } from "@/lib/env";
 import type { Locale } from "@/lib/i18n";
@@ -172,16 +173,17 @@ export async function runDigests(now: Date, admin: AdminClient = createAdminClie
   return sent;
 }
 
-export type TickResult = { reminders24: number; reminders2: number; expired: number; digests: number; alerts: number; accounts: number; checkouts: number; refunds: number };
+export type TickResult = { reminders24: number; reminders2: number; expired: number; digests: number; setups: number; alerts: number; accounts: number; checkouts: number; refunds: number };
 
 /** Runs every job; one failing job is logged and counts 0, the others still run.
  *  `only: "stripe"` skips the emails, so a local test never mails a live studio's guests. */
 export async function runTick(now = new Date(), only?: "stripe"): Promise<TickResult> {
   const mails = only !== "stripe";
-  const [rem, exp, dig, ale, acc, che, ref] = await Promise.allSettled([
+  const [rem, exp, dig, set, ale, acc, che, ref] = await Promise.allSettled([
     mails ? runReminders(now) : { reminders24: 0, reminders2: 0 },
     mails ? runExpiredRequests(now) : 0,
     mails ? runDigests(now) : 0,
+    mails ? runSetupReminders(now) : 0,
     mails ? runRefundAlerts(now) : 0,
     runAccountChecks(now),
     runCheckouts(now),
@@ -194,7 +196,7 @@ export async function runTick(now = new Date(), only?: "stripe"): Promise<TickRe
   };
   const r = val(rem, "reminders", { reminders24: 0, reminders2: 0 });
   return {
-    ...r, expired: val(exp, "expired", 0), digests: val(dig, "digests", 0),
+    ...r, expired: val(exp, "expired", 0), digests: val(dig, "digests", 0), setups: val(set, "setup reminders", 0),
     alerts: val(ale, "refund alerts", 0), accounts: val(acc, "accounts", 0), checkouts: val(che, "checkouts", 0), refunds: val(ref, "refunds", 0),
   };
 }
