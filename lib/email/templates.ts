@@ -22,6 +22,8 @@ export type BookingEmailData = {
   dashboardUrl?: string;
   /** Deposit the studio will send back (declined or cancelled bookings). */
   refundMinor?: number;
+  /** The deposit was paid by card, so the refund goes out by itself. */
+  paidByCard?: boolean;
   /** Reason staff typed when declining or cancelling. */
   reason?: string;
   /** Studio address, shown in reminders when set. */
@@ -61,6 +63,7 @@ export function renderEmail(kind: EmailKind, data: BookingEmailData, locale: Loc
     value: m.number + (m.holder ? ` (${m.holder})` : ""),
   }));
 
+  const refundLine = data.paidByCard ? t.refundLineCard : t.refundLine;
   let subject: string;
   let intro: string;
   let outro: string | null = null;
@@ -82,11 +85,11 @@ export function renderEmail(kind: EmailKind, data: BookingEmailData, locale: Loc
       subject = fill(t.cancelledSubject, vars); intro = t.cancelledIntro; break;
     case "client_cancel_confirmed":
       subject = fill(t.clientCancelSubject, vars); intro = t.clientCancelIntro;
-      outro = (data.refundMinor ?? 0) > 0 ? fill(t.refundLine, vars) : t.depositKept; break;
+      outro = (data.refundMinor ?? 0) > 0 ? fill(refundLine, vars) : t.depositKept; break;
     case "client_cancelled":
       subject = fill(t.clientCancelledSubject, vars); intro = t.clientCancelledIntro;
-      outro = (data.refundMinor ?? 0) > 0 ? fill(t.refundDue, vars) : t.depositKeptStudio;
-      link = data.dashboardUrl ?? null; cta = t.refundsCta; break;
+      outro = (data.refundMinor ?? 0) > 0 ? fill(data.paidByCard ? t.refundDueCard : t.refundDue, vars) : t.depositKeptStudio;
+      link = data.paidByCard ? null : data.dashboardUrl ?? null; cta = t.refundsCta; break;
     case "booking_reminder":
       subject = fill(t.reminderSubject, vars); intro = t.reminderIntro; outro = t.balance; break;
     case "booking_reminder_2h":
@@ -94,7 +97,7 @@ export function renderEmail(kind: EmailKind, data: BookingEmailData, locale: Loc
     case "request_expired":
       subject = fill(t.expiredSubject, vars); intro = t.expiredIntro; break;
   }
-  if (closing && (data.refundMinor ?? 0) > 0) outro = fill(t.refundLine, vars);
+  if (closing && (data.refundMinor ?? 0) > 0) outro = fill(refundLine, vars);
   const showPay = kind === "deposit_instructions" && pay.length > 0;
 
   const text = [
@@ -162,6 +165,34 @@ export function renderStudioDigestEmail(
     .map((r) => `<tr><td style="${td}font-family:Menlo,monospace;white-space:nowrap;padding-right:12px">${esc(r.time)}</td><td style="${td}">${esc(r.room)} · ${esc(r.guest)}${r.phone ? ` · ${esc(r.phone)}` : ""}${r.pending ? ` <strong style="color:#b93d14">${esc(t.digestPending)}</strong>` : ""}</td></tr>`)
     .join("")}</table>
 <p style="margin:24px 0 0"><a href="${esc(d.dashboardUrl)}" style="display:inline-block;padding:12px 20px;background:#111111;color:#ffffff;border-radius:999px;text-decoration:none;font-size:14px">${esc(t.digestCta)}</a></p>
+</div></body></html>`;
+  return { subject, html, text };
+}
+
+export type RefundAlertRow = { reference: string; amount: string; guest: string | null };
+
+/** Pure: refunds a studio still has to make, for the studio (48 h) or the platform (7 days). */
+export function renderRefundAlertEmail(
+  d: { audience: "studio" | "admin"; studioName: string; rows: RefundAlertRow[]; dashboardUrl: string }, locale: Locale,
+): RenderedEmail {
+  const t = getDictionary(locale).email;
+  const studio = d.audience === "studio";
+  const n = d.rows.length;
+  const vars = { studio: d.studioName, n: String(n) };
+  const subject = fill(studio ? (n === 1 ? t.refundAlertSubjectOne : t.refundAlertSubjectMany) : t.refundAlertAdminSubject, vars);
+  const intro = fill(studio ? t.refundAlertIntro : t.refundAlertAdminIntro, vars);
+  const who = (r: RefundAlertRow) => [r.reference, ...(r.guest ? [r.guest] : [])].join(" · ");
+  // The platform admin can't open a studio's dashboard, so only the studio gets the button.
+  const text = [d.studioName, "", intro, "", ...d.rows.map((r) => `${who(r)}: ${r.amount}`), ...(studio ? ["", d.dashboardUrl] : [])].join("\n");
+  const td = "padding:6px 0;font-size:14px;";
+  const html = `<!doctype html><html><body style="margin:0;background:#f4f2ee;font-family:Helvetica,Arial,sans-serif;color:#171717">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px">
+<p style="margin:0 0 24px;font-size:14px;color:#6b6b6b">${esc(d.studioName)}</p>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5">${esc(intro)}</p>
+<table style="width:100%;border-collapse:collapse">${d.rows
+    .map((r) => `<tr><td style="${td}">${esc(who(r))}</td><td style="${td}text-align:right;font-family:Menlo,monospace">${esc(r.amount)}</td></tr>`)
+    .join("")}</table>
+${studio ? `<p style="margin:24px 0 0"><a href="${esc(d.dashboardUrl)}" style="display:inline-block;padding:12px 20px;background:#111111;color:#ffffff;border-radius:999px;text-decoration:none;font-size:14px">${esc(t.refundsCta)}</a></p>` : ""}
 </div></body></html>`;
   return { subject, html, text };
 }

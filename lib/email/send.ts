@@ -8,7 +8,7 @@ export type SendResult = "sent" | "duplicate" | "skipped" | "failed";
  *  no booking (lookup codes) are not deduplicated. Never throws: an email problem must not undo a booking.
  *  Without RESEND_API_KEY (local dev) it only logs. */
 export async function sendBookingEmail(args: {
-  studioId: string; bookingId: string | null; kind: EmailKind | "lookup_code" | "studio_digest"; to: string;
+  studioId: string; bookingId: string | null; kind: EmailKind | "lookup_code" | "studio_digest" | "refund_alert" | "refund_alert_admin"; to: string;
   replyTo?: string | null; fromName: string; content: RenderedEmail; idempotencyKey?: string;
 }): Promise<SendResult> {
   const key = process.env.RESEND_API_KEY;

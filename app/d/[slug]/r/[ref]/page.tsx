@@ -47,7 +47,7 @@ async function Booking({ params, searchParams }: { params: Promise<{ slug: strin
   const [{ data: room }, { data: offering }, { data: payments }, { data: refunds }] = await Promise.all([
     supabase.from("rooms").select("name").eq("id", b.room_id).single(),
     b.offering_id ? supabase.from("offerings").select("name").eq("id", b.offering_id).single() : Promise.resolve({ data: null }),
-    supabase.from("payments").select("amount_minor, method, provider_payment_id").eq("booking_id", b.id).eq("status", "succeeded"),
+    supabase.from("payments").select("amount_minor, method, provider, provider_payment_id").eq("booking_id", b.id).eq("status", "succeeded"),
     supabase.from("refunds").select("id, amount_minor, status, reason, manual_reference").eq("booking_id", b.id).order("created_at"),
   ]);
 
@@ -57,6 +57,7 @@ async function Booking({ params, searchParams }: { params: Promise<{ slug: strin
   const currency = b.currency as Currency;
   const money = (m: number) => formatMoney(m, currency, "fr");
   const paid = payments?.[0];
+  const byCard = paid?.provider === "stripe";
   const result = sp.result && sp.result in t.results ? t.results[sp.result as keyof typeof t.results] : null;
   const status = t.statuses[b.status as keyof typeof t.statuses] ?? b.status;
   const methodLabel = (m: string | null) => (m && m in fr.booking.methods ? fr.booking.methods[m as keyof typeof fr.booking.methods] : m ?? "");
@@ -86,7 +87,7 @@ async function Booking({ params, searchParams }: { params: Promise<{ slug: strin
       </PageHeader>
       <main className="max-w-[640px] px-6 py-8 md:px-8">
         {result && sp.result && (
-          <ResultNote result={sp.result} className="mb-6">{result}{sp.refund === "1" && <> {t.refundQueued}</>}</ResultNote>
+          <ResultNote result={sp.result} className="mb-6">{result}{sp.refund === "1" && <> {byCard ? t.refundQueuedCard : t.refundQueued}</>}</ResultNote>
         )}
 
         <p className="text-[13px] text-ink-3">{status}</p>
@@ -140,7 +141,7 @@ async function Booking({ params, searchParams }: { params: Promise<{ slug: strin
                     <span className="mb-1 block">{t.reasonLabel}</span>
                     <textarea name="reason" maxLength={300} rows={2} className={field} />
                   </label>
-                  {paid && <p className="text-[13px] text-ink-2">{t.refundNote.replace("{amount}", money(paid.amount_minor))}</p>}
+                  {paid && <p className="text-[13px] text-ink-2">{(byCard ? t.refundNoteCard : t.refundNote).replace("{amount}", money(paid.amount_minor))}</p>}
                   <button className={danger}>{can.decline ? t.declineConfirm : t.cancelConfirm}</button>
                 </form>
               </details>

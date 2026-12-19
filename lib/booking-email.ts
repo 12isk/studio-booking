@@ -29,9 +29,10 @@ export async function bookingEmailContext(
     .select("id, reference, guest_email, room_id, during, deposit_minor, total_minor, currency, guest_name, guest_phone")
     .eq("id", bookingId).eq("studio_id", studio.id).single();
   if (!b) return null;
-  const [{ data: s }, { data: room }] = await Promise.all([
+  const [{ data: s }, { data: room }, { data: paid }] = await Promise.all([
     supabase.from("studios").select("name, locale, contact_email, address").eq("id", studio.id).single(),
     supabase.from("rooms").select("name").eq("id", b.room_id).single(),
+    supabase.from("payments").select("provider").eq("booking_id", b.id).eq("status", "succeeded").limit(1).maybeSingle(),
   ]);
   const locale: Locale = s?.locale === "en" ? "en" : "fr";
   const { start, end } = parseRange(b.during);
@@ -43,6 +44,7 @@ export async function bookingEmailContext(
       whenLabel: `${dayLabel(localDateOf(start, studio.timezone), locale, "long")}, ${clock(start, studio.timezone)}–${clock(end, studio.timezone)}`,
       depositMinor: b.deposit_minor, totalMinor: b.total_minor, currency: b.currency as Currency,
       guestName: b.guest_name, guestPhone: b.guest_phone, address: s?.address ?? null,
+      paidByCard: paid?.provider === "stripe",
     },
   };
 }

@@ -148,3 +148,26 @@ describe("renderStudioDigestEmail", () => {
       .toBe("Tomorrow, 2 sessions — S");
   });
 });
+
+describe("card refunds", () => {
+  const card = { ...data, currency: "EUR" as const, refundMinor: 1200, paidByCard: true };
+  it.each(["request_declined", "booking_cancelled", "request_expired", "client_cancel_confirmed"] as const)(
+    "%s says the money goes back to the card", (kind) => {
+      const e = renderEmail(kind, card, "fr");
+      expect(e.text).toContain("vous est remboursé sur votre carte, en général sous 5 à 10 jours");
+      expect(e.text).not.toContain("par le studio");
+      expect(renderEmail(kind, { ...card, paidByCard: false }, "fr").text).toContain("vous sera remboursé par le studio");
+    });
+  it("the studio's notice asks for nothing", () => {
+    const e = renderEmail("client_cancelled", card, "fr");
+    expect(e.text).toContain("Acompte remboursé automatiquement par carte");
+    expect(e.html).not.toContain("Voir les remboursements");
+    expect(e.text).not.toContain("https://");
+    const manual = renderEmail("client_cancelled", { ...card, paidByCard: false }, "fr");
+    expect(manual.text).toContain("Acompte à rembourser");
+    expect(manual.html).toContain("Voir les remboursements");
+  });
+  it("promises nothing when nothing is refunded", () => {
+    expect(renderEmail("client_cancel_confirmed", { ...card, refundMinor: 0 }, "fr").text).not.toContain("carte");
+  });
+});
