@@ -44,6 +44,8 @@ Check 10 minutes later: `select status_code, created from net._http_response ord
 ## 6. Stripe (week 5)
 
 1. Done: a test-mode sandbox ("12isk sandbox") exists and the Stripe connector in Claude can read it.
-2. Settings → Connect → get started → choose **Standard** accounts (each studio owns its account and its money; the platform never holds funds).
-3. Developers → API keys → put the test secret key in `.env.local` as `STRIPE_SECRET_KEY` (never in the chat).
-4. The webhook secret (`STRIPE_WEBHOOK_SECRET`) comes later, when the webhook route exists: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` locally.
+2. Settings → Connect → get started in the sandbox. Accounts v2, full dashboard: each studio owns its account and its money, pays Stripe's fees, and Stripe covers unrecovered losses. The platform never holds funds.
+3. Developers → API keys → put the sandbox secret key in `.env.local` as `STRIPE_SECRET_KEY` (never in the chat).
+4. `PLATFORM_ALERT_EMAIL` in `.env.local` and on Vercel: where the 7-day unhandled-refund alert goes.
+5. Stripe CLI: `winget install Stripe.StripeCli`, then `stripe login` on the sandbox.
+6. `STRIPE_WEBHOOK_SECRET`: run `stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe` and paste the `whsec_` value it prints into `.env.local`. Restart the dev server after changing env vars.
