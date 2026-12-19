@@ -43,7 +43,7 @@ export const en: Dictionary = {
     manualBody: "Send {amount} to one of the numbers below before {deadline}, with the reference {reference} as the payment note. The studio confirms your session as soon as it arrives.",
     manualSteps: ["Send the deposit", "Add the reference as the payment note", "The studio confirms by email"],
     payTo: "Where to pay", copy: "Copy", copied: "Copied", emailSent: "We also sent these instructions to your email.",
-    methods: { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Bank transfer", cash: "Cash at the studio" },
+    methods: { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Bank transfer", cash: "Cash at the studio", card: "Card" },
     errors: {
       limit: "You already have a booking waiting for its deposit. Pay it or wait for it to expire.",
       invalid: "Check the form fields.", phone: "Invalid phone number.",

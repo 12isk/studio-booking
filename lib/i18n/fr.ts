@@ -42,7 +42,7 @@ export const fr = {
     manualBody: "Envoyez {amount} à l'un des numéros ci-dessous avant {deadline}, avec la référence {reference} en motif. Le studio confirme votre session dès réception.",
     manualSteps: ["Envoyez l'acompte", "Indiquez la référence en motif", "Le studio confirme par e-mail"],
     payTo: "Où payer", copy: "Copier", copied: "Copié", emailSent: "Ces instructions vous ont aussi été envoyées par e-mail.",
-    methods: { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Virement", cash: "Espèces au studio" },
+    methods: { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Virement", cash: "Espèces au studio", card: "Carte bancaire" },
     errors: {
       limit: "Vous avez déjà une réservation en attente d'acompte. Payez-la ou attendez qu'elle expire.",
       invalid: "Vérifiez les champs du formulaire.", phone: "Numéro de téléphone invalide.",
