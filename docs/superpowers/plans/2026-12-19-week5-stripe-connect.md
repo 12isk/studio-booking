@@ -23,7 +23,7 @@
 - **Test and live never mix.** `payment_accounts.stripe_livemode` records which kind of key made the account. Every Stripe read, write or job ignores accounts whose mode differs from the current key. Production has no Stripe key until the user adds a live one, so nothing changes there before that.
 - Secrets: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` in env only; the user pastes them. Never print them. `PLATFORM_ALERT_EMAIL` is an env var too (`platform_admins` is empty today).
 - No platform fee: never send `application_fee_amount`.
-- Checkout: `mode: "payment"`, `payment_method_types: ["card"]` (so no payment settles days later), `adaptive_pricing: { enabled: false }`, `expires_at` = now + 31 min, `customer_email` = guest email, `locale` = studio locale, `metadata: { booking_id, reference }` on both the session and its payment intent. Nothing else about the guest goes to Stripe.
+- Checkout: `mode: "payment"`, `allowed_payment_method_types: ["card"]` (so no payment settles days later; stripe 23 removed `payment_method_types`), `adaptive_pricing: { enabled: false }`, `expires_at` = now + 31 min, `customer_email` = guest email, `locale` = studio locale, `metadata: { booking_id, reference }` on both the session and its payment intent. Nothing else about the guest goes to Stripe.
 - Every Stripe write has an idempotency key: `account:<studio_id>:<live|test>`, `checkout:<booking_id>`, `refund:<refund_id>`.
 - Only `apply_payment_success()` moves a booking out of `hold`.
 - Amounts stay integer minor units. Stripe is offered only to studios with `country = 'FR'` and `currency = 'EUR'`.
@@ -142,7 +142,7 @@ expect(activeAccount([acc({ id: "m" }), { ...card, charges_enabled: false }], "t
 - `stripeProvider.createDeposit` returns `{ kind: "redirect", redirectUrl: session.url, providerRef: session.id }`
 - `settleCheckout(admin: AdminClient, session: Stripe.Checkout.Session, stripeAccountId: string): Promise<"confirmed" | "pending_approval" | "duplicate" | "refund_late_payment" | "refund_late_started" | "unpaid" | "unknown">`
 
-- [ ] **Step 1: Failing tests for `createDeposit`:** called with `{ stripeAccount: "acct_1", idempotencyKey: "checkout:b1" }`; `unit_amount` 1200 and `eur`; `payment_method_types` is `["card"]`; `expires_at` is 31 min ahead; no `application_fee_amount`; guest phone and name appear nowhere in the parameters.
+- [ ] **Step 1: Failing tests for `createDeposit`:** called with `{ stripeAccount: "acct_1", idempotencyKey: "checkout:b1" }`; `unit_amount` 1200 and `eur`; `allowed_payment_method_types` is `["card"]`; `expires_at` is 31 min ahead; no `application_fee_amount`; guest phone and name appear nowhere in the parameters.
 - [ ] **Step 2: Failing tests for `settleCheckout`:**
   - `payment_status: "unpaid"` → `unpaid`, no RPC
   - no payment with this `provider_ref`, or its studio's `stripe_account_id` differs from the one given → `unknown`, no RPC

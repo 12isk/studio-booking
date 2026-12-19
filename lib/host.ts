@@ -57,3 +57,9 @@ export function studioHostFor(host: string, cookieSlug: string | null, rootDomai
   if (host.endsWith(".vercel.app") && cookieSlug && SLUG.test(cookieSlug)) return `${cookieSlug}.${normalizeHost(rootDomain)}`;
   return host;
 }
+
+/** Pure: the public origin of a studio site. `rawHost` is the request's Host header, read only for the dev port. */
+export function studioOrigin(host: string, rawHost: string): string {
+  if (host !== "localhost" && !host.endsWith(".localhost")) return `https://${host}`;
+  return `http://${host}${rawHost.match(/:\d+$/)?.[0] ?? ""}`;
+}

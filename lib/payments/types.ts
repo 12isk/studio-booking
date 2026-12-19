@@ -22,6 +22,11 @@ export type DepositRequest = {
   amountMinor: number;
   currency: Currency;
   guest: { name: string; phone: string; email: string };
+  /** Where an online checkout sends the guest back, paid or not. */
+  returnUrl: string;
+  /** What the checkout page shows as the thing being paid. */
+  label: string;
+  locale: "fr" | "en";
 };
 
 /** Online providers send the guest to a checkout page; the manual provider tells them where to pay. */

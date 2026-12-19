@@ -27,6 +27,7 @@ export const en: Dictionary = {
     addons: "Extras", perHour: "/ h", from: "from", change: "Change", noSlots: "No free slots that day.",
     submit: "Hold this slot", total: "Total", deposit: "Deposit", balance: "Balance paid at the studio",
     heldTitle: "Slot held", heldBody: "Your slot is held for {duration}.",
+    redirecting: "Taking you to the payment page…", redirectLink: "Pay now",
     reference: "Reference", session: "Your session", depositNow: "Deposit due", heldFor: "Held {duration}", heldUntil: "Held until {time}", hours: "Opening hours", closed: "Closed", hoursUnit: "h",
     manualTitle: "Pay the deposit to confirm",
     manualBody: "Send {amount} to one of the numbers below before {deadline}, with the reference {reference} as the payment note. The studio confirms your session as soon as it arrives.",

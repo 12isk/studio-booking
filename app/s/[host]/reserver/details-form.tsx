@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { createHold, type HoldState } from "./actions";
 import type { Dictionary } from "@/lib/i18n/fr";
 import { formatMoney, type Currency } from "@/lib/money";
@@ -31,6 +31,8 @@ const heading = "mb-3 text-[14px] text-ink-3";
 export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, timeZone, changeLinks }: Props) {
   const [state, action, pending] = useActionState<HoldState, FormData>(createHold, { status: "idle" });
   const [picked, setPicked] = useState<string[]>([]);
+  const checkoutUrl = state.status === "held" && state.deposit.kind === "redirect" ? state.deposit.redirectUrl : null;
+  useEffect(() => { if (checkoutUrl) window.location.assign(checkoutUrl); }, [checkoutUrl]);
   const money = (m: number, c: Currency = pricing.currency) => formatMoney(m, c, locale);
 
   if (state.status === "held") {
@@ -62,6 +64,12 @@ export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, t
           <>
             <h2 style={{ "--i": 4 } as CSSProperties} className="rise mt-8 text-[22px] font-normal tracking-[-0.02em]">{t.heldTitle}</h2>
             <p style={{ "--i": 5 } as CSSProperties} className="rise mt-2 text-[14px] text-ink-2">{t.heldBody.replace("{duration}", duration)}</p>
+            {checkoutUrl && (
+              <p role="status" style={{ "--i": 6 } as CSSProperties} className="rise mt-6 text-[14px] text-ink-2">
+                {t.redirecting}{" "}
+                <a href={checkoutUrl} className="text-ink underline underline-offset-4">{t.redirectLink}</a>
+              </p>
+            )}
           </>
         )}
         <Link href="/mes-reservations" style={{ "--i": 8 } as CSSProperties}

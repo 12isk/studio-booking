@@ -13,6 +13,7 @@ const acc = (over: Partial<PaymentAccount>): PaymentAccount => ({
 const req: DepositRequest = {
   bookingId: "b1", reference: "AB12CD34", amountMinor: 13_500, currency: "XOF",
   guest: { name: "Kader", phone: "+2250707070707", email: "k@example.com" },
+  returnUrl: "http://s.test/reserver/retour?resa=b1", label: "Acompte", locale: "fr",
 };
 
 describe("activeAccount", () => {

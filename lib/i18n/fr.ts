@@ -26,6 +26,7 @@ export const fr = {
     addons: "Options", perHour: "/ h", from: "à partir de", change: "Modifier", noSlots: "Aucun créneau libre ce jour-là.",
     submit: "Bloquer ce créneau", total: "Total", deposit: "Acompte", balance: "Reste à payer au studio",
     heldTitle: "Créneau bloqué", heldBody: "Votre créneau est réservé pendant {duration}.",
+    redirecting: "Redirection vers le paiement…", redirectLink: "Payer maintenant",
     reference: "Référence", session: "Votre session", depositNow: "Acompte à verser", heldFor: "Bloqué {duration}", heldUntil: "Bloqué jusqu'à {time}", hours: "Horaires", closed: "Fermé", hoursUnit: "h",
     manualTitle: "Payez l'acompte pour confirmer",
     manualBody: "Envoyez {amount} à l'un des numéros ci-dessous avant {deadline}, avec la référence {reference} en motif. Le studio confirme votre session dès réception.",

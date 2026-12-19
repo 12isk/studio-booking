@@ -1,5 +1,5 @@
 "use server";
-import { requestStudioHost } from "@/lib/request-host";
+import { requestStudioHost, requestStudioOrigin } from "@/lib/request-host";
 import { HoldInput, holdLimitReached, isSlotTaken, planHold, recentHoldsFilter, type HoldError } from "@/lib/booking";
 import { loadBusy, loadCatalog, loadPaymentAccounts } from "@/lib/public-booking";
 import { activeAccount, holdMinutesFor, providerFor } from "@/lib/payments";
@@ -11,6 +11,7 @@ import { renderEmail, type BookingEmailData } from "@/lib/email/templates";
 import { sendBookingEmail } from "@/lib/email/send";
 import { clock, dayLabel, deadlineLabel } from "@/lib/format";
 import { appUrl } from "@/lib/env";
+import { getDictionary } from "@/lib/i18n";
 
 export type HoldState =
   | { status: "idle" }
@@ -69,11 +70,17 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   }
 
   // The payment row is what staff (manual) or a webhook (online) later mark as paid.
+  const studio = cat.studio;
+  const locale = studio.locale === "en" ? "en" : "fr";
+  const room = cat.rooms.find((r) => r.id === row.room_id)?.name ?? "";
+  const whenLabel = `${dayLabel(parsed.data.date, locale, "long")}, ${clock(result.plan.start, studio.timezone)}–${clock(result.plan.end, studio.timezone)}`;
   let deposit: DepositStart;
   try {
     deposit = await providerFor(account.provider).createDeposit(account, {
       bookingId: booking.id, reference: booking.reference, amountMinor: row.deposit_minor, currency: row.currency,
       guest: { name: row.guest_name, phone: row.guest_phone, email: row.guest_email },
+      returnUrl: `${await requestStudioOrigin()}/reserver/retour?resa=${booking.id}`,
+      label: `${getDictionary(locale).booking.deposit} · ${room} · ${whenLabel}`, locale,
     });
     const { error: payError } = await admin.from("payments").insert({
       studio_id: row.studio_id, booking_id: booking.id, provider: account.provider, amount_minor: row.deposit_minor,
@@ -89,12 +96,9 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   // Guest gets the instructions, the studio gets a heads-up. The hold is already saved: nothing here may fail it.
   let emailed = false;
   try {
-    const studio = cat.studio;
-    const locale = studio.locale === "en" ? "en" : "fr";
     const data: BookingEmailData = {
       studioName: studio.name, reference: booking.reference,
-      room: cat.rooms.find((r) => r.id === row.room_id)?.name ?? "",
-      whenLabel: `${dayLabel(parsed.data.date, locale, "long")}, ${clock(result.plan.start, studio.timezone)}–${clock(result.plan.end, studio.timezone)}`,
+      room, whenLabel,
       depositMinor: row.deposit_minor, totalMinor: row.total_minor, currency: row.currency,
       guestName: row.guest_name, guestPhone: row.guest_phone,
       instructions: deposit.kind === "instructions" ? deposit.instructions : undefined,
