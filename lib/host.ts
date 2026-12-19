@@ -35,7 +35,7 @@ export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /** Cookie that keeps the previewed studio on a Vercel preview (set by `?studio=<slug>`, cleared by `?studio=off`). */
 export const PREVIEW_COOKIE = "preview_studio";
-const APP_PATHS = ["/d", "/connexion", "/auth", "/api", "/onboarding", "/admin"];
+const APP_PATHS = ["/d", "/connexion", "/auth", "/api", "/onboarding", "/inscription", "/invitation", "/admin"];
 
 /** Pure: which studio a Vercel preview request shows. On public paths `?studio=` wins and is remembered, else
  *  the cookie applies. App paths are never rewritten, so the dashboard and sign-in stay reachable. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseHost, studioOrigin } from "@/lib/host";
+import { parseHost, previewSlug, studioOrigin } from "@/lib/host";
 import { readableOn } from "@/lib/theme";
 
 describe("parseHost", () => {
@@ -37,5 +37,11 @@ describe("studioOrigin", () => {
   });
   it("is not fooled by a host that only contains localhost", () => {
     expect(studioOrigin("localhost.example.com", "localhost.example.com:3000")).toBe("https://localhost.example.com");
+  });
+});
+
+describe("previewSlug", () => {
+  it.each(["/inscription", "/invitation/abc", "/onboarding", "/d"])("keeps %s on the app, whatever studio is previewed", (path) => {
+    expect(previewSlug("x.vercel.app", path, null, "demo-abidjan").slug).toBeNull();
   });
 });

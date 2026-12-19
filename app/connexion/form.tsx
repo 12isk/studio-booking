@@ -8,13 +8,14 @@ import { fr } from "@/lib/i18n/fr";
 const secondary =
   "h-10 w-full rounded-lg border border-line-strong bg-surface text-[15px] font-medium text-ink transition-[background-color,transform] duration-150 ease-studio hover:bg-raised active:scale-[0.99] disabled:opacity-60";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [pwState, pwAction, pwPending] = useActionState<AuthState, FormData>(signInWithPassword, {});
   const [mlState, mlAction, mlPending] = useActionState<AuthState, FormData>(sendMagicLink, {});
   const id = useId();
   return (
     <div>
       <form action={pwAction} className="space-y-4">
+        {next && <input type="hidden" name="next" value={next} />}
         <div>
           <label htmlFor={`${id}-email`} className={authLabel}>{fr.auth.email}</label>
           <input id={`${id}-email`} name="email" type="email" required autoComplete="email" className={authInput} />
@@ -35,6 +36,7 @@ export function LoginForm() {
       </div>
 
       <form action={mlAction} className="space-y-3">
+        {next && <input type="hidden" name="next" value={next} />}
         <label htmlFor={`${id}-ml`} className="sr-only">{fr.auth.email}</label>
         <input id={`${id}-ml`} name="email" type="email" required autoComplete="email" placeholder={fr.auth.email} className={authInput} />
         <button disabled={mlPending} className={secondary}>{fr.auth.magicLink}</button>

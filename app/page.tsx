@@ -27,12 +27,18 @@ export default function Home() {
             {t.headline}
           </h1>
           <p style={{ "--i": 1 } as CSSProperties} className="rise mt-6 max-w-[36rem] text-[17px] leading-[28px] text-ink-2 md:text-[18px]">{t.sub}</p>
-          <div style={{ "--i": 2 } as CSSProperties} className="rise mt-8">
+          <div style={{ "--i": 2 } as CSSProperties} className="rise mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/connexion"
               className="inline-flex h-11 items-center rounded-lg bg-ink px-5 text-[15px] font-medium text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b]"
             >
               {fr.auth.signIn}
+            </Link>
+            <Link
+              href="/inscription"
+              className="inline-flex h-11 items-center rounded-lg border border-line-strong bg-surface px-5 text-[15px] font-medium text-ink transition-colors duration-150 ease-studio hover:bg-raised"
+            >
+              {t.createStudio}
             </Link>
           </div>
           <ul style={{ "--i": 3 } as CSSProperties} className="rise mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] text-ink-2">

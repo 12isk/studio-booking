@@ -17,6 +17,31 @@ export const en: Dictionary = {
       linkExpired: "This link is no longer valid. Request a new one.", failed: "Could not save. Try again.",
     },
   },
+  signup: {
+    title: "Create my studio", subtitle: "With the invitation code you received.", code: "Invitation code", email: "Your email", submit: "Send me the link",
+    sentTitle: "Check your email", sentBody: "A link is on its way to {email}. It works for 24 hours. Check your spam folder too.",
+    haveAccount: "I already have an account",
+    errors: {
+      invalid: "Check the code and the email.", invalid_code: "This code isn't valid or was already used.",
+      too_many: "Too many links requested with this code. Use the last email you received or contact us.", failed: "We can't send it right now. Try again in a minute.",
+    },
+  },
+  invitation: {
+    signupTitle: "Create your account", signupHint: "Then set up your studio.",
+    memberTitle: "Join {studio}", memberHint: "Get access to the calendar and bookings.",
+    create: "Create my account", accept: "Accept", signedInAs: "Signed in as {email}.",
+    otherAccount: "This invitation is for {invited}, but you are signed in as {email}.",
+    exists: "This email already has an account. Sign in to accept the invitation.",
+    goneTitle: "Link not valid", toSignIn: "Sign in", toSignup: "Request a new link",
+    errors: {
+      invite_invalid: "This link isn't valid.", invite_accepted: "This invitation was already used.", invite_expired: "This link has expired.",
+      invite_other_email: "This invitation is for another email.", code_used: "This code was already used to create a studio.",
+    },
+  },
+  linkEmail: {
+    signupSubject: "Create your Studio Booking account", signupIntro: "Here is your link to create your account and set up your studio.",
+    signupCta: "Create my account", signupOutro: "This link works for 24 hours. If you didn't ask for it, ignore this email.",
+  },
   dashboard: { title: "Your studios", empty: "No studios yet.", draft: "Draft", live: "Live", suspended: "Suspended" },
   studio: { book: "Book", rooms: "Rooms", contact: "Contact", comingSoon: "Online booking coming soon.", openNow: "Open", openUntil: "until {time}", closedNow: "Closed", opensAt: "opens at {time}",
     services: "Services", hours: "Hours", gallery: "The studio", from: "from", deposit: "deposit", roomsOne: "room", roomsMany: "rooms", findUs: "Find us", bookCta: "Book a session" },
@@ -88,6 +113,7 @@ export const en: Dictionary = {
     resetPrice: "Back to the computed price", noServices: "No active service. Add one in Prices.", newAnother: "New booking", viewDay: "View the day",
   },
   landing: {
+    createStudio: "Create my studio",
     headline: "Your studio's bookings, deposit included",
     sub: "A booking site in your colours. Clients pick a room and a slot, then pay the deposit by card or mobile money, straight to your account.",
     factPay: "Card and mobile money", factMarkets: "France and Côte d'Ivoire", factPayout: "Deposit paid to the studio",

@@ -16,6 +16,31 @@ export const fr = {
       linkExpired: "Ce lien n'est plus valable. Demandez-en un nouveau.", failed: "Enregistrement impossible. Réessayez.",
     },
   },
+  signup: {
+    title: "Créer mon studio", subtitle: "Avec le code d'invitation que vous avez reçu.", code: "Code d'invitation", email: "Votre e-mail", submit: "Recevoir le lien",
+    sentTitle: "Regardez vos e-mails", sentBody: "Un lien vient de partir vers {email}. Il est valable 24 h. Pensez aux indésirables.",
+    haveAccount: "J'ai déjà un compte",
+    errors: {
+      invalid: "Vérifiez le code et l'e-mail.", invalid_code: "Ce code n'est pas valable ou a déjà été utilisé.",
+      too_many: "Trop de liens demandés avec ce code. Utilisez le dernier e-mail reçu ou contactez-nous.", failed: "Envoi impossible pour le moment. Réessayez dans une minute.",
+    },
+  },
+  invitation: {
+    signupTitle: "Créez votre compte", signupHint: "Puis configurez votre studio.",
+    memberTitle: "Rejoindre {studio}", memberHint: "Accédez au calendrier et aux réservations.",
+    create: "Créer mon compte", accept: "Accepter", signedInAs: "Connecté avec {email}.",
+    otherAccount: "Cette invitation est pour {invited}, mais vous êtes connecté avec {email}.",
+    exists: "Un compte existe déjà pour cet e-mail. Connectez-vous pour accepter l'invitation.",
+    goneTitle: "Lien non valable", toSignIn: "Se connecter", toSignup: "Demander un nouveau lien",
+    errors: {
+      invite_invalid: "Ce lien n'est pas valable.", invite_accepted: "Cette invitation a déjà été utilisée.", invite_expired: "Ce lien a expiré.",
+      invite_other_email: "Cette invitation est pour un autre e-mail.", code_used: "Ce code a déjà servi à créer un studio.",
+    },
+  },
+  linkEmail: {
+    signupSubject: "Créez votre compte Studio Booking", signupIntro: "Voici votre lien pour créer votre compte et configurer votre studio.",
+    signupCta: "Créer mon compte", signupOutro: "Ce lien est valable 24 h. Si vous n'avez rien demandé, ignorez cet e-mail.",
+  },
   dashboard: { title: "Vos studios", empty: "Aucun studio pour l'instant.", draft: "Brouillon", live: "En ligne", suspended: "Suspendu" },
   studio: { book: "Réserver", rooms: "Salles", contact: "Contact", comingSoon: "Réservation en ligne bientôt disponible.", openNow: "Ouvert", openUntil: "jusqu'à {time}", closedNow: "Fermé", opensAt: "ouvre à {time}",
     services: "Prestations", hours: "Horaires", gallery: "Le studio", from: "dès", deposit: "d'acompte", roomsOne: "salle", roomsMany: "salles", findUs: "Nous trouver", bookCta: "Réserver une session" },
@@ -87,6 +112,7 @@ export const fr = {
     resetPrice: "Revenir au prix calculé", noServices: "Aucune prestation active. Ajoutez-en dans Tarifs.", newAnother: "Nouvelle réservation", viewDay: "Voir le jour",
   },
   landing: {
+    createStudio: "Créer mon studio",
     headline: "Les réservations de votre studio, acompte encaissé",
     sub: "Un site de réservation à vos couleurs. Vos clients choisissent une salle et un créneau, puis versent l'acompte par carte ou mobile money, directement sur votre compte.",
     factPay: "Carte et mobile money", factMarkets: "France et Côte d'Ivoire", factPayout: "Acompte versé au studio",

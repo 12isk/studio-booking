@@ -1,4 +1,5 @@
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { fill } from "@/lib/i18n/fill";
 import { formatMoney, type Currency } from "@/lib/money";
 import type { ManualInstruction } from "@/lib/payments/manual";
 
@@ -35,7 +36,6 @@ export type RenderedEmail = { subject: string; html: string; text: string };
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 
 /** Pure: subject, HTML and plain text for one booking email, in the studio's language. */
 export function renderEmail(kind: EmailKind, data: BookingEmailData, locale: Locale): RenderedEmail {
@@ -202,4 +202,19 @@ export function renderRefundAlertEmail(
 ${studio ? `<p style="margin:24px 0 0"><a href="${esc(d.dashboardUrl)}" style="display:inline-block;padding:12px 20px;background:#111111;color:#ffffff;border-radius:999px;text-decoration:none;font-size:14px">${esc(t.refundsCta)}</a></p>` : ""}
 </div></body></html>`;
   return { subject, html, text };
+}
+
+/** Pure: a short email around one link (sign-up, staff invitation, setup reminder). */
+export function renderLinkEmail(
+  d: { heading: string; subject: string; intro: string; cta: string; url: string; outro: string },
+): RenderedEmail {
+  const text = [d.heading, "", d.intro, "", d.url, "", d.outro].join("\n");
+  const html = `<!doctype html><html><body style="margin:0;background:#f4f2ee;font-family:Helvetica,Arial,sans-serif;color:#171717">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px">
+<p style="margin:0 0 24px;font-size:14px;color:#6b6b6b">${esc(d.heading)}</p>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5">${esc(d.intro)}</p>
+<p style="margin:24px 0 0"><a href="${esc(d.url)}" style="display:inline-block;padding:12px 20px;background:#111111;color:#ffffff;border-radius:999px;text-decoration:none;font-size:14px">${esc(d.cta)}</a></p>
+<p style="margin:24px 0 0;font-size:14px;color:#6b6b6b;line-height:1.5">${esc(d.outro)}</p>
+</div></body></html>`;
+  return { subject: d.subject, html, text };
 }

@@ -171,6 +171,7 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["invitations"]["Insert"]>
         Relationships: [
           { foreignKeyName: "invitations_studio_id_fkey"; columns: ["studio_id"]; isOneToOne: false; referencedRelation: "studios"; referencedColumns: ["id"] },
+          { foreignKeyName: "invitations_signup_code_id_fkey"; columns: ["signup_code_id"]; isOneToOne: false; referencedRelation: "signup_codes"; referencedColumns: ["id"] },
         ]
       }
       studio_domains: {

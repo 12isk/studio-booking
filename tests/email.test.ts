@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderEmail, renderLookupCodeEmail, renderStudioDigestEmail, type BookingEmailData } from "@/lib/email/templates";
+import { renderEmail, renderLinkEmail, renderLookupCodeEmail, renderStudioDigestEmail, type BookingEmailData } from "@/lib/email/templates";
 import { formatMoney } from "@/lib/money";
 
 const data: BookingEmailData = {
@@ -169,5 +169,16 @@ describe("card refunds", () => {
   });
   it("promises nothing when nothing is refunded", () => {
     expect(renderEmail("client_cancel_confirmed", { ...card, refundMinor: 0 }, "fr").text).not.toContain("carte");
+  });
+});
+
+describe("renderLinkEmail", () => {
+  it("carries the link and escapes what people typed", () => {
+    const e = renderLinkEmail({ heading: "Studio <b>X</b>", subject: "Invitation", intro: "Rejoignez Studio <b>X</b>", cta: "Accepter", url: "https://app.test/invitation/a?b=1&c=2", outro: "Fin" });
+    expect(e.subject).toBe("Invitation");
+    expect(e.html).not.toContain("<b>X</b>");
+    expect(e.html).toContain("Studio &lt;b&gt;X&lt;/b&gt;");
+    expect(e.html).toContain('href="https://app.test/invitation/a?b=1&amp;c=2"');
+    expect(e.text).toContain("https://app.test/invitation/a?b=1&c=2");
   });
 });
