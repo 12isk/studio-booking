@@ -21,6 +21,13 @@ New studio: Cloudflare CNAME `<slug>.studio` with the same target as `studio` (D
 - [x] Domain `studio.12isk.xyz`, `RESEND_API_KEY`, `EMAIL_FROM` = the bare address `reservations@studio.12isk.xyz` (no name, no `< >`: the code adds the studio's name itself)
 - [x] Lookup-code emails sent from the live site
 
+### Supabase's own emails (after the new email design is live)
+
+- [ ] Supabase → Authentication → Emails. First copy the current « Reset password » and « Magic link » templates somewhere, so you can go back. Check that their link uses `{{ .ConfirmationURL }}`, as the new ones do.
+- [ ] « Reset password »: subject « Choisissez un nouveau mot de passe », body = all of `docs/supabase-emails/mot-de-passe.html`
+- [ ] « Magic link »: subject « Votre lien de connexion », body = all of `docs/supabase-emails/connexion.html`
+- [ ] Ask for a password reset on `/connexion/mot-de-passe-oublie` and open the link in the same browser
+
 ## 4. Turn on app-tick (reminders, digest): done 2026-12-18, answers 200
 
 The job `app-tick` runs every 5 min and does nothing until both Vault secrets hold real values. Both rows exist already (created 2026-12-18), so **update** them; don't create them again (create_secret fails with `duplicate key ... secrets_name_idx`).

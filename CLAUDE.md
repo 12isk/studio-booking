@@ -69,7 +69,7 @@ lib/
   dashboard.ts calendar.ts manual.ts format.ts              dashboard
   tick.ts reminders.ts ics.ts                               cron tick rules + jobs, calendar feed
   payments/            provider interface, manual, stripe (checkout), settle (paid checkout -> booking + emails), stripe-account (Connect), stripe-jobs (tick); CinetPay when a partner has a company
-  email/               templates (pure) + Resend sender
+  email/               parts.ts (ticket, card, button: the look) + templates.ts (what each email says, pure) + Resend sender
   deposits.ts pending-deposits.ts                           manual deposits queue
   contact.ts wave/     landing page: contact links; palettes, movement rules (pure), WebGL engine
   supabase/            anon, server (session), browser, admin (service role)
@@ -104,6 +104,7 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - `RecDot` marks only what is live now. lucide 16px stroke 1.5. Radius 8/12/16. Easing `ease-studio` 150ms.
 - Studio pages: stone canvas, studio `--brand` only as a small accent. Prices read `price / duration`. Booking buttons are pills.
 - Landing page (`/`): its own look, dark first (`.landing` in `globals.css`, colours only in `lib/wave/palettes.ts`). One WebGL particle wave sits behind the text and turns into each section's shape inside the `data-shape` boxes; always wave, shape, wave. Text never waits for it. Sign-in, sign-up and the app keep stone and graphite.
+- Emails: build from `lib/email/parts.ts`; inboxes remove SVG, `data:` images and masks, and may block images (no fixed image width, meaning never in an image). Guests see the studio, staff see Studio Booking. Look at all of them with `node scripts/email-samples.mjs <folder>`, which also rewrites `docs/supabase-emails/`.
 - Motion: CSS only (`.rise`, `.rise-in`, `.ticket-in`, `.page-in`) except the studio page and `/reserver` (gsap + lenis) and the dashboard's mobile menu (`components/shell-frame.tsx`, gsap), and the landing page (WebGL wave + lenis). Always dynamic import, off under `prefers-reduced-motion`.
 
 ## Build log (moved out 2026-12-18)
