@@ -26,6 +26,8 @@ describe("email parts", () => {
     expect(off).not.toContain("onde.gif");
     expect(off).toContain("line-through");
   });
+  it("the wave has no fixed width: blocked, it would push the email wider than a phone", () =>
+    expect(ticket(live).match(/<img[^>]*>/)![0]).toContain('width="100%"'));
   it("uses nothing that Gmail removes", () => {
     const html = whole([ticket(live), title("T"), card([["a", "b"]]), code("482913"), button("Voir", "https://a.test")], "platform");
     expect(html).not.toMatch(/<svg|data:|mask|<script/i);

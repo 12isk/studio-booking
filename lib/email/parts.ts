@@ -62,7 +62,7 @@ export function ticket(t: Ticket): string {
   };
   const middle = t.void
     ? '<td style="padding:0 8px"><div style="border-top:1px dashed #c9c9c3;height:0"></div></td>'
-    : `<td style="padding:0 9px"><img src="${esc(appUrl())}/email/onde.gif" alt="" width="460" height="36" style="display:block;width:100%;height:36px"></td>`;
+    : `<td style="padding:0 9px"><img src="${esc(appUrl())}/email/onde.gif" alt="" width="100%" height="36" style="display:block;width:100%;height:36px"></td>`;
   const amount = ([label, value]: [string, string], align: "left" | "right") =>
     `<td align="${align}" valign="top" style="${align === "right" ? "padding-left:16px;" : ""}${SANS}font-size:13px;color:${c.soft}">${esc(label)}<div style="${MONO}font-size:19px;line-height:24px;letter-spacing:-1.2px;word-spacing:-3px;color:${c.ink};margin-top:4px">${esc(value)}</div></td>`;
   const time = t.void ? `<span style="text-decoration:line-through">${esc(t.time)}</span>` : esc(t.time);
