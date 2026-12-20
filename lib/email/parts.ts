@@ -17,6 +17,13 @@ const LINE = "#dcdcd7";
 const WRAP = "word-break:break-word;overflow-wrap:anywhere;";
 const TABLE = 'role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"';
 
+// Gmail's dark mode darkens colours but keeps their tint (the warm stone turned olive) and leaves background images
+// alone. So the page is white underneath, which Gmail turns into its own neutral dark, and a see-through warm layer
+// makes it stone again everywhere else: white under rgba(45,45,15,.1) is exactly #eaeae7. Cards get a faint white
+// layer: no change on white, a little lighter than the page in the dark.
+const PAGE = "background-color:#ffffff;background-image:linear-gradient(rgba(45,45,15,.1),rgba(45,45,15,.1));";
+const CARD = "background-color:#ffffff;background-image:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06));";
+
 const MOTION = `@media (prefers-reduced-motion:no-preference){.tk{animation:tk .9s cubic-bezier(.16,1,.3,1) both}.up{animation:up .7s cubic-bezier(.16,1,.3,1) .25s both}}
 @keyframes tk{from{opacity:0;transform:translateY(28px) rotate(-1.2deg)}}@keyframes up{from{opacity:0;transform:translateY(14px)}}`;
 
@@ -39,8 +46,8 @@ function header(from: Sender) {
 export function page(o: { locale: "fr" | "en"; from: Sender; preview: string; blocks: string[]; footer: string[] }): string {
   const foot = `<tr><td style="padding:28px 4px 0"><div style="border-top:1px solid ${LINE};padding-top:16px;${SANS}${WRAP}font-size:13px;line-height:20px;color:${INK_3}">${o.footer.map(esc).join("<br>")}</div></td></tr>`;
   return `<!doctype html><html lang="${o.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><style>:root{color-scheme:light}${MOTION}</style></head>
-<body style="margin:0;padding:0;background:${STONE}"><div style="display:none;max-height:0;overflow:hidden">${esc(o.preview)}</div>
-<table ${TABLE} bgcolor="${STONE}" style="background:${STONE}"><tr><td align="center" style="padding:28px 20px 32px"><table ${TABLE} align="center" style="max-width:520px;margin:0 auto;text-align:left">
+<body style="margin:0;padding:0;${PAGE}"><div style="display:none;max-height:0;overflow:hidden">${esc(o.preview)}</div>
+<table ${TABLE} bgcolor="${STONE}" style="${PAGE}"><tr><td align="center" style="padding:28px 20px 32px"><table ${TABLE} align="center" style="max-width:520px;margin:0 auto;text-align:left">
 ${[header(o.from), ...o.blocks, foot].join("\n")}
 </table></td></tr></table></body></html>`;
 }
@@ -65,7 +72,7 @@ export function ticket(t: Ticket): string {
     : { bg: "#141414", ink: "#ededed", soft: "#a1a1a6", extra: "" };
   const notch = (side: "left" | "right") => {
     const line = t.void ? `border:1px solid ${LINE};border-${side}:0;margin-${side}:-1px;box-sizing:border-box;` : "";
-    return `<td width="11" style="padding:0;width:11px"><div style="width:11px;height:22px;background:${STONE};border-radius:${side === "left" ? "0 11px 11px 0" : "11px 0 0 11px"};${line}"></div></td>`;
+    return `<td width="11" style="padding:0;width:11px"><div style="width:11px;height:22px;${PAGE}border-radius:${side === "left" ? "0 11px 11px 0" : "11px 0 0 11px"};${line}"></div></td>`;
   };
   const middle = t.void
     ? '<td style="padding:0 8px"><div style="border-top:1px dashed #c9c9c3;height:0"></div></td>'
@@ -90,7 +97,7 @@ export const text = (s: string, gap = false) =>
   `<tr><td class="up" style="padding:${gap ? 16 : 8}px 4px 0;${SANS}${WRAP}font-size:15px;line-height:21px;color:${INK_2}">${esc(s)}</td></tr>`;
 
 const box = (rows: string) =>
-  `<tr><td style="padding-top:16px"><table ${TABLE} bgcolor="#ffffff" style="background:#ffffff;border-radius:16px;border-collapse:separate;padding:4px 20px">${rows}</table></td></tr>`;
+  `<tr><td style="padding-top:16px"><table ${TABLE} bgcolor="#ffffff" style="${CARD}border-radius:16px;border-collapse:separate;padding:4px 20px">${rows}</table></td></tr>`;
 const rule = (i: number, all: unknown[]) => (i < all.length - 1 ? "border-bottom:1px solid #eeeeeb;" : "");
 
 /** Label and value, one per line. `mono` for numbers people copy or compare. */
