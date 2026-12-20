@@ -19,7 +19,7 @@ const links = contactLinks(
 const wrap = "mx-auto w-full max-w-[1240px] px-[max(5vw,16px)]";
 const section = "py-[clamp(120px,21vh,230px)]";
 const duo = "landing-duo grid items-center gap-[clamp(40px,7vw,100px)] min-[820px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]";
-const h2 = "text-[clamp(32px,4.2vw,52px)] font-medium leading-[1.06] tracking-[-0.03em] text-balance";
+const h2 = "wave-blend text-[clamp(32px,4.2vw,52px)] font-medium leading-[1.06] tracking-[-0.03em] text-balance";
 
 const colours = {
   "--dark-ground": palettes.dark.bg, "--dark-cta": palettes.dark.stops[0], "--dark-cta-hover": palettes.dark.stops[1],
@@ -50,8 +50,8 @@ export default function Home() {
       <main className="text-[17px] leading-[1.6]">
         <section className="flex min-h-[calc(100svh-72px)] flex-col pt-[clamp(24px,6vh,72px)]">
           <div className={wrap}>
-            <h1 className="rise max-w-[17ch] text-[clamp(38px,6.2vw,76px)] font-medium leading-[1.03] tracking-[-0.035em] text-balance">{t.headline}</h1>
-            <p style={{ "--i": 1 } as CSSProperties} className="rise mt-[22px] max-w-[34em] text-[18px] text-ink-2">{t.sub}</p>
+            <h1 className="wave-blend rise max-w-[17ch] text-[clamp(38px,6.2vw,76px)] font-medium leading-[1.03] tracking-[-0.035em] text-balance">{t.headline}</h1>
+            <p style={{ "--i": 1 } as CSSProperties} className="wave-blend rise mt-[22px] max-w-[34em] text-[18px] text-ink-2">{t.sub}</p>
             <div style={{ "--i": 2 } as CSSProperties} className="rise mt-7"><Contact t={t.contact} links={links} /></div>
           </div>
           <div aria-hidden="true" className="wave-only mt-2 min-h-[290px] flex-1 min-[820px]:min-h-[340px]" />
@@ -61,14 +61,14 @@ export default function Home() {
           <div className={wrap}>
             <h2 className={`${h2} wave-text`}>{t.stepsTitle}</h2>
             <div data-shape="1" className="wave-only mt-6 mb-3 h-[150px]" />
-            <ol className="wave-text mt-6 grid gap-7 min-[820px]:grid-cols-3 min-[820px]:gap-10">
+            <div className="wave-text wave-dim mt-6"><ol className="wave-blend grid gap-7 min-[820px]:grid-cols-3 min-[820px]:gap-10">
               {t.steps.map((s) => (
                 <li key={s.title}>
                   <h3 className="text-[20px] font-medium leading-[1.3]">{s.title}</h3>
                   <p className="mt-2 max-w-[34em] text-ink-2">{s.text}</p>
                 </li>
               ))}
-            </ol>
+            </ol></div>
           </div>
         </section>
 
@@ -76,11 +76,11 @@ export default function Home() {
           <div className={`${wrap} ${duo}`}>
             <div className="wave-text min-w-0">
               <h2 className={h2}>{t.guestTitle}</h2>
-              <p className="mt-[18px] max-w-[34em]">{t.guestText}</p>
+              <div className="wave-dim mt-[18px]"><p className="wave-blend max-w-[34em]">{t.guestText}</p></div>
               <div className="mt-[34px] max-w-[400px]"><SessionPass t={t} /></div>
             </div>
             <div aria-hidden="true" className="wave-only min-w-0">
-              <div className="mb-2.5 grid grid-cols-7 text-center text-[13px] text-ink-2">{t.days.map((d) => <span key={d}>{d}</span>)}</div>
+              <div className="wave-blend mb-2.5 grid grid-cols-7 text-center text-[13px] text-ink-2">{t.days.map((d) => <span key={d}>{d}</span>)}</div>
               <div data-shape="2" className="aspect-[7/4.4]" />
             </div>
           </div>
@@ -90,8 +90,8 @@ export default function Home() {
           <div className={`${wrap} ${duo}`}>
             <div className="wave-text min-w-0">
               <h2 className={h2}>{t.dayTitle}</h2>
-              <p className="mt-[18px] max-w-[34em]">{t.dayText}</p>
-              <ul className="mt-[30px] border-t border-line">
+              <div className="wave-dim mt-[18px]"><p className="wave-blend max-w-[34em]">{t.dayText}</p></div>
+              <ul className="wave-blend mt-[30px] border-t border-line">
                 {t.agenda.map((a) => (
                   <li key={a.time} className="grid grid-cols-[7.8em_minmax(0,1fr)] items-baseline gap-x-3 border-b border-line py-[15px] text-[15px] min-[820px]:grid-cols-[8.2em_minmax(0,1fr)_auto]">
                     <span className="timecode text-[14px]">{a.time}</span>
@@ -103,7 +103,7 @@ export default function Home() {
             </div>
             <div aria-hidden="true" className="wave-only min-w-0">
               <div data-shape="3" className="h-[clamp(240px,34vw,400px)]" />
-              <div className="timecode mt-2.5 grid grid-cols-[repeat(13,minmax(0,1fr))] text-center text-[13px] text-ink-2">
+              <div className="wave-blend timecode mt-2.5 grid grid-cols-[repeat(13,minmax(0,1fr))] text-center text-[13px] text-ink-2">
                 {Array.from({ length: 13 }, (_, i) => <span key={i} className={i % 2 ? "max-[819px]:invisible" : ""}>{i + 10}</span>)}
               </div>
             </div>
@@ -114,13 +114,13 @@ export default function Home() {
           <div data-shape="4" className="wave-only mb-2 h-[220px] w-full" />
           <div className={`${wrap} wave-text flex flex-col items-center`}>
             <h2 className={h2}>{t.endTitle}</h2>
-            <p className="mt-[18px] max-w-[34em] text-ink-2">{t.endText}</p>
+            <div className="wave-dim mt-[18px]"><p className="wave-blend max-w-[34em] text-ink-2">{t.endText}</p></div>
             <div className="mt-7"><Contact t={t.contact} links={links} /></div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line text-[14px] text-ink-2">
+      <footer className="wave-blend border-t border-line text-[14px] text-ink-2">
         <div className={`${wrap} flex flex-col gap-1 pt-[22px] pb-10 sm:flex-row sm:justify-between sm:gap-6`}>
           <span>{t.footer}. {t.sample}</span>
           <span className="timecode">© 2026</span>

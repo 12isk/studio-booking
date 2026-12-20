@@ -119,10 +119,16 @@ html.lenis, html.lenis body { height: auto; }
   --line: rgb(23 21 21 / 0.16);
   --track: rgb(23 21 21 / 0.1);
 }
-/* One column: the wave passes behind the text between shapes, so the text gets a soft backing. */
+/* Dark mode: text inverts against the grains behind it. Over the near-black ground nothing changes. Only on
+   elements that hold text alone: a container would invert the pass and the buttons too. */
+.landing[data-mode="dark"]:not([data-wave="off"]) .wave-blend { mix-blend-mode: difference; }
+/* One column: the wave passes behind the text between shapes, so it is softened there. In dark mode only
+   behind small text: headings stay readable on the bare wave. */
 @media (max-width: 819px) {
-  .landing .wave-text {
-    --back: color-mix(in srgb, var(--ground) 82%, transparent);
+  .landing { --veil: 65%; }
+  .landing[data-mode="light"] { --veil: 82%; }
+  .landing[data-mode="dark"] .wave-dim, .landing[data-mode="light"] .wave-text {
+    --back: color-mix(in srgb, var(--ground) var(--veil), transparent);
     background: var(--back);
     box-shadow: 0 0 16px 16px var(--back);
   }
