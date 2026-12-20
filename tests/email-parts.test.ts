@@ -45,3 +45,25 @@ describe("email parts", () => {
   });
   it("starts with the hidden inbox preview", () => expect(whole([title("T")])).toMatch(/<body[^>]*><div style="display:none[^"]*">Aperçu/));
 });
+
+describe("Gmail dark mode", () => {
+  const dark = ticket(live);
+  const paper = ticket({ ...live, void: true });
+  const all = whole([dark, paper, title("Titre"), text("Texte"), card([["Wave", "+225"]]), code("482913"), button("Voir", "https://a.test")], "platform");
+  const layered = (html: string, s: string) => new RegExp(`class="gd"[^>]*>(?:(?!</span></span>)[\\s\\S])*${s}`).test(html);
+  it("the black ticket's text gets its own colour back (Gmail keeps the black, recolours the text)", () => {
+    expect(dark).toContain("background-image:linear-gradient(");
+    for (const s of ["Confirmée", "K7P2M9QX", "Samedi 9 janvier", "14:00–18:00", "Studio A", "Acompte payé", "15 000 F CFA", "Total"]) expect(layered(dark, s)).toBe(true);
+  });
+  it("text on light backgrounds is left to Gmail: the blend would wash it out", () => {
+    expect(paper).not.toContain('class="gs"');
+    for (const s of ["Titre", "Texte", "Wave", "482913", "Voir", "Studio Booking"]) expect(layered(all.replace(dark, ""), s)).toBe(false);
+    expect(all.replace(dark, "")).not.toContain("background-image");
+  });
+  it("the blend applies only in Gmail (u + .body), so other inboxes are untouched", () => {
+    expect(all).toContain('<body class="body"');
+    expect(all).toMatch(/u \+ \.body \.gs\{[^}]*mix-blend-mode:screen/);
+    expect(all).toMatch(/u \+ \.body \.gd\{[^}]*mix-blend-mode:difference/);
+    expect(all.match(/\.g[sd]\{/g)?.length).toBe(all.match(/u \+ \.body \.g[sd]\{/g)?.length);
+  });
+});
