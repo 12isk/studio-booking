@@ -372,6 +372,8 @@ export const en: Dictionary = {
     cancelledSubject: "{studio} · Your session was cancelled ({reference})", cancelledLabel: "Cancelled", cancelledTitle: "The studio has cancelled your session",
     refundLine: "The studio will refund your deposit of {refund}.",
     refundLineCard: "Your deposit of {refund} is being refunded to your card, usually within 5 to 10 days.",
+    refundPartLine: "The studio will refund {refund} of your {deposit} deposit.",
+    refundPartLineCard: "{refund} of your {deposit} deposit is being refunded to your card, usually within 5 to 10 days.",
     clientCancelSubject: "{studio} · Cancellation recorded ({reference})", clientCancelTitle: "Your cancellation is recorded",
     depositKept: "Under the studio's terms, the deposit is not refunded.",
     clientCancelledSubject: "Client cancelled {reference}", clientCancelledTitle: "{guest} has cancelled",

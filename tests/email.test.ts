@@ -272,3 +272,15 @@ describe("codes, digest, alerts and links", () => {
     expect(admin.text).not.toContain("https://a.test/d");
   });
 });
+
+describe("partial refunds", () => {
+  const half = { ...data, currency: "EUR" as const, depositMinor: 5000, refundMinor: 2500 };
+  it("say how much of the deposit comes back, never that the deposit was that much", () => {
+    const card = renderEmail("client_cancel_confirmed", { ...half, paidByCard: true }, "fr").text;
+    expect(card).toContain(`${formatMoney(2500, "EUR", "fr")} de votre acompte de ${formatMoney(5000, "EUR", "fr")} vous est remboursé sur votre carte`);
+    expect(card).not.toContain(`Votre acompte de ${formatMoney(2500, "EUR", "fr")}`);
+    expect(renderEmail("client_cancel_confirmed", half, "fr").text)
+      .toContain(`${formatMoney(2500, "EUR", "fr")} de votre acompte de ${formatMoney(5000, "EUR", "fr")} vous sera remboursé par le studio`);
+    expect(renderEmail("client_cancel_confirmed", half, "en").text).toContain("of your €50.00 deposit");
+  });
+});

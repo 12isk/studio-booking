@@ -112,7 +112,7 @@ export function renderEmail(kind: EmailKind, data: BookingEmailData, locale: Loc
   const money = (m: number) => formatMoney(m, data.currency, locale);
   const refund = data.refundMinor ?? 0;
   const f = (s: string) => fill(s, {
-    studio: data.studioName, reference: data.reference, deadline: data.deadlineLabel ?? "", guest: data.guestName, refund: money(refund),
+    studio: data.studioName, reference: data.reference, deadline: data.deadlineLabel ?? "", guest: data.guestName, refund: money(refund), deposit: money(data.depositMinor),
   });
 
   const deposit = data.depositMinor;
@@ -127,7 +127,9 @@ export function renderEmail(kind: EmailKind, data: BookingEmailData, locale: Loc
     refund > 0 ? [data.paidByCard ? t.refunded : t.toRefund, money(refund)] : deposit > 0 ? total : null,
   ];
   const balanceLine = deposit > 0 && balance > 0 && t.balance;
-  const refundLine = refund > 0 && f(data.paidByCard ? t.refundLineCard : t.refundLine);
+  // Part of the deposit only: say how much of it, never that the deposit was that much.
+  const part = refund < deposit;
+  const refundLine = refund > 0 && f(data.paidByCard ? (part ? t.refundPartLineCard : t.refundLineCard) : part ? t.refundPartLine : t.refundLine);
   const reasonLine = data.reason && fill(t.reasonLine, { reason: data.reason });
   const address: Row[] = data.address ? [[t.address, data.address]] : [];
   const phone: Row[] = data.guestPhone ? [[t.phone, data.guestPhone]] : [];

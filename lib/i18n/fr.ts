@@ -371,6 +371,8 @@ export const fr = {
     cancelledSubject: "{studio} · Votre séance annulée ({reference})", cancelledLabel: "Annulée", cancelledTitle: "Le studio a annulé votre session",
     refundLine: "Votre acompte de {refund} vous sera remboursé par le studio.",
     refundLineCard: "Votre acompte de {refund} vous est remboursé sur votre carte, en général sous 5 à 10 jours.",
+    refundPartLine: "{refund} de votre acompte de {deposit} vous sera remboursé par le studio.",
+    refundPartLineCard: "{refund} de votre acompte de {deposit} vous est remboursé sur votre carte, en général sous 5 à 10 jours.",
     clientCancelSubject: "{studio} · Annulation enregistrée ({reference})", clientCancelTitle: "Votre annulation est enregistrée",
     depositKept: "Selon les conditions du studio, l'acompte n'est pas remboursé.",
     clientCancelledSubject: "Annulation client {reference}", clientCancelledTitle: "{guest} a annulé",
