@@ -10,8 +10,9 @@ import { switchAccount } from "./actions";
 import { AcceptForm, CreateAccountForm } from "./form";
 
 const t = fr.invitation;
-// The address holds the token: keep it out of search engines and Referer headers.
-export const metadata: Metadata = { robots: { index: false }, referrer: "no-referrer" };
+// The address holds the token: keep it out of search engines and of other sites' Referer.
+// Not "no-referrer": a form sent before hydration would carry `Origin: null`, which Next refuses.
+export const metadata: Metadata = { robots: { index: false }, referrer: "same-origin" };
 
 export default function InvitationPage({ params }: PageProps<"/invitation/[token]">) {
   return (
