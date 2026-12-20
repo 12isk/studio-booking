@@ -28,6 +28,8 @@ describe("email parts", () => {
   });
   it("the wave has no fixed width: blocked, it would push the email wider than a phone", () =>
     expect(ticket(live).match(/<img[^>]*>/)![0]).toContain('width="100%"'));
+  it("Gmail's dark mode can turn the black ticket light: no background image would keep it black under dark text", () =>
+    expect(ticket(live)).not.toContain("background-image"));
   it("uses nothing that Gmail removes", () => {
     const html = whole([ticket(live), title("T"), card([["a", "b"]]), code("482913"), button("Voir", "https://a.test")], "platform");
     expect(html).not.toMatch(/<svg|data:|mask|<script/i);

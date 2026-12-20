@@ -51,11 +51,12 @@ export type Ticket = {
   void?: boolean;
 };
 
-/** The session, like the ticket on the booking page. */
+/** The session, like the ticket on the booking page. Plain colours only: Gmail's dark mode turns the black ticket
+ *  light with dark text, and the see-through grey wave shows on both. */
 export function ticket(t: Ticket): string {
   const c = t.void
     ? { bg: "#f7f7f5", ink: "#63635f", soft: "#63635f", extra: `border:1px solid ${LINE};` }
-    : { bg: "#141414", ink: "#ededed", soft: "#a1a1a6", extra: "background-image:linear-gradient(160deg,#222222 0%,#141414 45%,#0d0d0d 100%);" };
+    : { bg: "#141414", ink: "#ededed", soft: "#a1a1a6", extra: "" };
   const notch = (side: "left" | "right") => {
     const line = t.void ? `border:1px solid ${LINE};border-${side}:0;margin-${side}:-1px;box-sizing:border-box;` : "";
     return `<td width="11" style="padding:0;width:11px"><div style="width:11px;height:22px;background:${STONE};border-radius:${side === "left" ? "0 11px 11px 0" : "11px 0 0 11px"};${line}"></div></td>`;
