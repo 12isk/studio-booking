@@ -52,8 +52,13 @@ export type Ticket = {
   void?: boolean;
 };
 
-/** The session, like the ticket on the booking page. Plain colours only: Gmail's dark mode turns the black ticket
- *  light with dark text, and the see-through grey wave shows on both. */
+// Light at the top left, shade at the bottom right. See-through only: Gmail's dark mode keeps background images
+// but changes the colour under them, so the black ticket turns light and keeps its shape (an opaque gradient kept it
+// black under dark text).
+const SHEEN = "linear-gradient(160deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,0) 45%,rgba(0,0,0,.18) 100%)";
+
+/** The session, like the ticket on the booking page. Gmail's dark mode turns the black ticket light with dark text,
+ *  and the see-through grey wave shows on both. */
 export function ticket(t: Ticket): string {
   const c = t.void
     ? { bg: "#f7f7f5", ink: "#63635f", soft: "#63635f", extra: `border:1px solid ${LINE};` }
@@ -68,11 +73,13 @@ export function ticket(t: Ticket): string {
   const amount = ([label, value]: [string, string], align: "left" | "right") =>
     `<td align="${align}" valign="top" style="${align === "right" ? "padding-left:16px;" : ""}${SANS}font-size:13px;color:${c.soft}">${esc(label)}<div style="${MONO}font-size:19px;line-height:24px;letter-spacing:-1.2px;word-spacing:-3px;color:${c.ink};margin-top:4px">${esc(value)}</div></td>`;
   const time = t.void ? `<span style="text-decoration:line-through">${esc(t.time)}</span>` : esc(t.time);
-  return `<tr><td><table class="tk" ${TABLE} bgcolor="${c.bg}" style="background-color:${c.bg};${c.extra}border-radius:20px;border-collapse:separate;color:${c.ink}">
+  const radius = t.void ? 19 : 20; // inside the 1px border
+  return `<tr><td><table class="tk" ${TABLE} bgcolor="${c.bg}" style="background-color:${c.bg};${c.extra}border-radius:20px;border-collapse:separate;color:${c.ink}"><tr><td style="padding:0">
+<div style="background-image:${SHEEN};border-radius:${radius}px"><table ${TABLE} style="color:${c.ink}">
 <tr><td colspan="3" style="padding:20px 20px 16px"><table ${TABLE}><tr><td style="${SANS}font-size:13px;color:${c.soft}">${esc(t.label)}</td><td align="right" style="${MONO}font-size:13px;color:${c.soft}">${esc(t.reference)}</td></tr></table>
 <div style="${SANS}font-size:19px;line-height:24px;letter-spacing:-.3px;margin-top:16px;color:${c.ink}">${esc(t.date)}</div><div style="${MONO}font-size:39px;line-height:42px;letter-spacing:-3px;white-space:nowrap;margin-top:4px;color:${c.ink}">${time}</div><div style="${SANS}${WRAP}font-size:15px;line-height:21px;color:${c.soft};margin-top:4px">${esc(t.room)}</div></td></tr>
 <tr>${notch("left")}${middle}${notch("right")}</tr>
-<tr><td colspan="3" style="padding:12px 20px 20px"><table ${TABLE}><tr>${amount(t.left, "left")}${t.right ? amount(t.right, "right") : ""}</tr></table></td></tr></table></td></tr>`;
+<tr><td colspan="3" style="padding:12px 20px 20px"><table ${TABLE}><tr>${amount(t.left, "left")}${t.right ? amount(t.right, "right") : ""}</tr></table></td></tr></table></div></td></tr></table></td></tr>`;
 }
 
 export const title = (s: string) =>
