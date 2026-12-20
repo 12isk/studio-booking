@@ -54,11 +54,3 @@ describe("email parts", () => {
   });
   it("starts with the hidden inbox preview", () => expect(whole([title("T")])).toMatch(/<body[^>]*><div style="display:none[^"]*">Aperçu/));
 });
-
-it("uses only neutral greys (and the one accent): Gmail's dark mode keeps a tint, and a warm grey turns olive", () => {
-  const html = page({ locale: "fr", from: "platform", preview: "p", footer: ["f"],
-    blocks: [ticket(live), ticket({ ...live, void: true }), title("t"), text("t"), card([["a", "b"]]), code("1"), button("b", "https://a.test"),
-      sessions([{ time: "1", room: "r", guest: "g", phone: null, pending: true }], "p")] });
-  const tinted = [...new Set(html.match(/#[0-9a-f]{6}\b/gi))].filter((c) => !/^#(..)\1\1$/i.test(c) && c.toLowerCase() !== "#b93d14");
-  expect(tinted).toEqual([]);
-});

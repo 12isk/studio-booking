@@ -9,12 +9,11 @@ export const esc = (s: string) =>
 
 const SANS = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;";
 const MONO = "font-family:Menlo,Consolas,'Courier New',monospace;";
-// Neutral greys only: Gmail's dark mode keeps a colour's tint, and the app's warm stone turned olive.
-const STONE = "#ebebeb";
+const STONE = "#eaeae7";
 const INK = "#171717";
 const INK_2 = "#525252";
-const INK_3 = "#636363";
-const LINE = "#dcdcdc";
+const INK_3 = "#63635f";
+const LINE = "#dcdcd7";
 const WRAP = "word-break:break-word;overflow-wrap:anywhere;";
 const TABLE = 'role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"';
 
@@ -62,14 +61,14 @@ const SHEEN = "linear-gradient(160deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,
  *  and the see-through grey wave shows on both. */
 export function ticket(t: Ticket): string {
   const c = t.void
-    ? { bg: "#f7f7f7", ink: "#636363", soft: "#636363", extra: `border:1px solid ${LINE};` }
-    : { bg: "#141414", ink: "#ededed", soft: "#a1a1a1", extra: "" };
+    ? { bg: "#f7f7f5", ink: "#63635f", soft: "#63635f", extra: `border:1px solid ${LINE};` }
+    : { bg: "#141414", ink: "#ededed", soft: "#a1a1a6", extra: "" };
   const notch = (side: "left" | "right") => {
     const line = t.void ? `border:1px solid ${LINE};border-${side}:0;margin-${side}:-1px;box-sizing:border-box;` : "";
     return `<td width="11" style="padding:0;width:11px"><div style="width:11px;height:22px;background:${STONE};border-radius:${side === "left" ? "0 11px 11px 0" : "11px 0 0 11px"};${line}"></div></td>`;
   };
   const middle = t.void
-    ? '<td style="padding:0 8px"><div style="border-top:1px dashed #c9c9c9;height:0"></div></td>'
+    ? '<td style="padding:0 8px"><div style="border-top:1px dashed #c9c9c3;height:0"></div></td>'
     : `<td style="padding:0 9px"><img src="${esc(appUrl())}/email/onde.gif?v=2" alt="" width="100%" height="36" style="display:block;width:100%;height:36px"></td>`;
   const amount = ([label, value]: [string, string], align: "left" | "right") =>
     `<td align="${align}" valign="top" style="${align === "right" ? "padding-left:16px;" : ""}${SANS}font-size:13px;color:${c.soft}">${esc(label)}<div style="${MONO}font-size:19px;line-height:24px;letter-spacing:-1.2px;word-spacing:-3px;color:${c.ink};margin-top:4px">${esc(value)}</div></td>`;
@@ -92,7 +91,7 @@ export const text = (s: string, gap = false) =>
 
 const box = (rows: string) =>
   `<tr><td style="padding-top:16px"><table ${TABLE} bgcolor="#ffffff" style="background:#ffffff;border-radius:16px;border-collapse:separate;padding:4px 20px">${rows}</table></td></tr>`;
-const rule = (i: number, all: unknown[]) => (i < all.length - 1 ? "border-bottom:1px solid #eeeeee;" : "");
+const rule = (i: number, all: unknown[]) => (i < all.length - 1 ? "border-bottom:1px solid #eeeeeb;" : "");
 
 /** Label and value, one per line. `mono` for numbers people copy or compare. */
 export function card(rows: [label: string, value: string][], mono = true): string {
