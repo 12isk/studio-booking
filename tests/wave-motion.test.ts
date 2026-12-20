@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { stepShape, tuneGrains, type Shape } from "@/lib/wave/motion";
+
+const run = (s: Shape, d: number[], seconds: number, fps = 60) => {
+  for (let i = 0; i < Math.round(seconds * fps); i++) s = stepShape(s, d, 1 / fps);
+  return s;
+};
+const wave: Shape = { zone: 1, w: 0, v: 0 };
+
+describe("stepShape", () => {
+  it("forms in about a second, not at once", () => {
+    expect(run(wave, [0, 2, 3, 4], 0.3).w).toBeLessThan(0.4);
+    expect(run(wave, [0, 2, 3, 4], 1.5).w).toBeGreaterThan(0.95);
+  });
+  it("takes the same time at 30 and 120 frames a second", () =>
+    expect(Math.abs(run(wave, [0, 2, 3, 4], 0.6, 30).w - run(wave, [0, 2, 3, 4], 0.6, 120).w)).toBeLessThan(0.06));
+  it("stays a wave between sections", () => expect(run(wave, [0.6, 0.6, 2, 3], 2).w).toBe(0));
+  it("goes back to the wave before another shape", () => {
+    let s: Shape = { zone: 1, w: 1, v: 0 };
+    for (let i = 0; i < 300; i++) {
+      const n = stepShape(s, [3, 2, 1, 0], 1 / 60);
+      if (n.zone !== s.zone) expect(n.w).toBeLessThan(0.02);
+      s = n;
+    }
+    expect(s.zone).toBe(4);
+    expect(s.w).toBeGreaterThan(0.95);
+  });
+  it("jumps straight there when motion is off", () => expect(stepShape(wave, [2, 0, 2, 3], 0, true)).toEqual({ zone: 2, w: 1, v: 0 }));
+  it("survives a long pause", () => {
+    const s = stepShape(wave, [0, 2, 3, 4], 30);
+    expect(s.w).toBeGreaterThanOrEqual(0);
+    expect(s.w).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("tuneGrains", () => {
+  it("thins grains while that helps", () => {
+    const a = tuneGrains({ count: 1000, cuts: 0, first: 0 }, 1000, 0.03);
+    expect(a).toEqual({ count: 800, cuts: 1, first: 0.03 });
+    expect(tuneGrains(a, 1000, 0.016)).toEqual(a);
+  });
+  it("gives them back when the screen is the limit, and stops", () => {
+    const back = tuneGrains({ count: 640, cuts: 2, first: 0.033 }, 1000, 0.033);
+    expect(back.count).toBe(1000);
+    expect(tuneGrains(back, 1000, 0.05)).toEqual(back);
+  });
+  it("never goes below 35 % of the grains", () => {
+    let g = { count: 1000, cuts: 0, first: 0 };
+    for (const avg of [0.1, 0.05, 0.045, 0.04, 0.035, 0.03, 0.03, 0.03]) g = tuneGrains(g, 1000, avg);
+    expect(g.count).toBeGreaterThanOrEqual(350);
+  });
+});
