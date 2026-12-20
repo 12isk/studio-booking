@@ -165,7 +165,7 @@ vec4 shape(int i){
     float env=.42+.58*pow(sin(3.1416*x),.8);
     float body=.5+.5*sin(x*8.+t*.8)*sin(x*21.-t*1.1);
     float spike=pow(abs(sin(x*63.+t*.9)*sin(x*39.-t*1.3)),1.3);
-    float amp=calm*env*(.15+.46*body*body+.6*spike*body)*(.84+energy*.4)+near*(.2+ptr.w*.45)*(.4+spike);
+    float amp=calm*env*(.15+.46*body*body+.6*spike*body)*(.84+energy*.4)+near*(.12+ptr.w*.26)*(.4+spike);
     amp=min(amp,1.08);
     if(s.w<.26){                       // loose strands around the waveform
       float k=floor(s.x*6.); float y=sin(a.x*(5.+k*.6)+t*(.45+k*.06)+k*.8)*env*calm*(.5+energy*.2);
@@ -217,9 +217,9 @@ void main(){
   p.xy+=vec2(sin(A.y*.011+t*.6+s.z*1.5),cos(A.x*.007+t*.5+s.z*1.5))*mid*mix(58.,30.,narrow);
   p.xy+=vec2(sin(t*.7+s.x*50.),cos(t*.6+s.y*50.))*.8;
   vec2 away=p.xy-ptr.xy; float L=length(away); float n=exp(-L*L/7000.)*ptr.z;
-  p.xy+=away/max(L,1.)*n*(10.+26.*ptr.w);
+  p.xy+=away/max(L,1.)*n*(3.+7.*ptr.w);
   float ring=exp(-pow((length(p.xy-tap.xy)-tap.z*620.)/46.,2.))*exp(-tap.z*2.4);
-  p.xy+=normalize(p.xy-tap.xy+.01)*ring*34.;
+  p.xy+=normalize(p.xy-tap.xy+.01)*ring*10.;
   gl_Position=vec4(p.x/view.x*2.-1.,1.-p.y/view.y*2.,0.,1.);
   gl_PointSize=dpr*(1.1+s.y*1.1+n*.9+ring*1.5);
   col=pal(p.z+n*.25+ring*.6);
@@ -284,8 +284,8 @@ if(gl){
   draw=dt=>{
     size();t+=dt;
     const r=anchors.map(e=>e.getBoundingClientRect()), mid=HH*.5;
-    const far=r.map(q=>Math.abs(q.top+q.height/2-mid)/HH), near=far.indexOf(Math.min(...far));
-    const want=near+1===zone?1-ss(.2,.56,far[near]):0;
+    const far=r.map(q=>Math.abs(q.top+q.height/2-mid)/HH);if(scrollY+HH>=root.scrollHeight-60)far[3]=0;const near=far.indexOf(Math.min(...far));
+    const want=near+1===zone?1-ss(.38,.46,far[near]):0;
     // A soft spring: however fast the page moves, the grains take their time.
     if(still){zone=near+1;w=far[near]<.5?1:0}
     else{wv+=((want-w)*13-wv*7.2)*dt;w=Math.min(1,Math.max(0,w+wv*dt));if(w<.015&&near+1!==zone){zone=near+1;wv=0}}

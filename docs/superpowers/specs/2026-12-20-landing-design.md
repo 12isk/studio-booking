@@ -1,6 +1,6 @@
 # Landing page design: the particle soundwave
 
-Draft 2026-12-20, waiting for approval. Nothing built in the app.
+Approved 2026-12-20, with a gentler touch effect (done in the prototype). Nothing built in the app.
 Look and movement: `2026-12-20-landing-prototype.html` (open it in a browser). It is a throwaway: copy its values, not its structure. Where it and this document differ, this document wins.
 
 ## Why
@@ -37,7 +37,7 @@ The header holds the logo, the light/dark switch and « Se connecter ». The foo
 - One canvas, fixed behind the whole page. The wave sits low on the first screen, about two thirds of its height on a computer and half on a phone, then moves to the middle and dims a little.
 - **The order is always wave, shape, wave.** The full wave is visible before a change. Then every grain goes into the shape, with nothing left behind. Past the section, they return to the wave.
 - **Scrolling picks the target; a spring does the moving.** A change takes about a second however fast the page scrolls. Neighbouring grains drift together.
-- **Mouse:** the wave swells near the cursor, more when it moves fast, and grains part around it. **Scrolling:** the wave swells with speed. **Click or tap** on an empty spot sends out a ring.
+- **Mouse:** the wave swells near the cursor, more when it moves fast, and grains part around it slightly: they brighten more than they move, so slots and bars keep their shape. **Scrolling:** the wave swells with speed. **Click or tap** on an empty spot sends out a soft ring of light that barely moves the grains.
 - Colour follows loudness, like a level meter: four colours per mode, quiet to loud.
 
 | Mode | Colours | Background |
