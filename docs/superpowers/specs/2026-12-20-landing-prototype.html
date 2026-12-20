@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soundwave landing prototype</title>
+<meta name="claude:search" content="Throwaway prototype of a French landing page for a recording studio booking service. A neon particle soundwave stays behind the whole page, reacts to the mouse or to scrolling, and flows into time slots, level bars and a flat line. Opens in dark mode, cyan to pink; a switch whose knob is made of particles turns on a light mode, pink to amber. A contact button opens a choice of WhatsApp, email or an existing code.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f3f3f0;--ink2:#bcbcba;--line:rgb(255 255 255/.16);--bar:rgb(26 26 28/.94);--on:rgb(255 255 255/.14);--c0:#12dcff;--c1:#3dffa2;--ease:cubic-bezier(.22,1,.36,1)}
+:root[data-mode=light]{color-scheme:light;--bg:#f5f3ef;--ink:#171515;--ink2:#4d4946;--line:rgb(23 21 21/.16);--bar:rgb(255 255 255/.95);--on:rgb(23 21 21/.1);--c0:#ff2e88;--c1:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .6s,color .6s}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.wrap{width:100%;max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(38px,6.2vw,76px);line-height:1.03;letter-spacing:-.035em;font-weight:500;max-width:17ch;text-wrap:balance}
+h2{font-size:clamp(32px,4.2vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:500;text-wrap:balance}
+h3{font-size:20px;font-weight:500;line-height:1.3}
+p{color:var(--ink2);max-width:34em}
+.tc{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:500}
+a{color:inherit}
+.quiet{text-decoration:none;color:var(--ink2);padding:10px 0;font-size:15px}.quiet:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;border:1px solid transparent;background:var(--c0);color:#08110c;font:500 16px/1 "DM Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .4s var(--ease),transform .15s var(--ease)}
+.btn:hover{background:var(--c1)}.btn:active{transform:scale(.98)}
+.btn.two{background:var(--bg);border-color:var(--line);color:var(--ink)}.btn.two:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--c1);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero{min-height:calc(100svh - 72px);display:flex;flex-direction:column;padding-top:clamp(24px,6vh,72px)}
+.hero p{margin-top:22px;font-size:18px}
+.hero .shape{flex:1;min-height:340px;margin-top:8px}
+section{padding-block:clamp(120px,21vh,230px)}
+.line{height:150px;margin-block:24px 12px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.steps p{margin-top:8px}
+.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,7vw,100px);align-items:center}
+.duo .txt>p{margin-top:18px;color:var(--ink)}
+.pass{margin-top:34px;max-width:400px;padding:22px 24px;border-radius:18px;--ink:#f3f3f0;--ink2:#b4b4b2;color:var(--ink);background:#19191a;box-shadow:inset 0 1px 0 rgb(255 255 255/.1),0 24px 48px -12px rgb(0 0 0/.5)}
+.pass div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--ink2)}
+.pass strong{display:block;font-size:30px;line-height:1;font-weight:500;letter-spacing:-.02em;margin:20px 0 10px}
+.pass hr{border:0;border-top:1px dashed rgb(255 255 255/.22);margin:18px 0}
+.pass b{font-weight:500;color:var(--ink);font-size:18px}
+.days,.hours{display:grid;font-size:13px;color:var(--ink2);text-align:center}
+.days{grid-template-columns:repeat(7,1fr);margin-bottom:10px}
+.hours{grid-template-columns:repeat(13,1fr);margin-top:10px}
+.slots{aspect-ratio:7/4.4}.bars{height:clamp(240px,34vw,400px)}
+.agenda{list-style:none;margin:30px 0 0;padding:0;border-top:1px solid var(--line)}
+.agenda li{display:grid;grid-template-columns:8.2em minmax(0,1fr) auto;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+.agenda .tc{font-size:14px}.agenda span:last-child{color:var(--ink2);font-size:14px}
+.end{min-height:92svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:150px}
+.end p{margin-top:18px}.end .row{justify-content:center}
+.flat{width:100vw;height:220px;margin-bottom:8px}
+#said{min-height:1.6em;font-size:15px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}footer .wrap{padding-block:22px 110px}
+.right{display:flex;align-items:center;gap:20px}
+#sw{display:grid;place-items:center;width:64px;height:44px;padding:0;border:0;background:none;cursor:pointer;position:relative;flex:none}
+#sw::before{content:"";position:absolute;inset:5px 1px;border-radius:99px;background:var(--on);box-shadow:inset 0 0 0 1px var(--line);transition:background .5s}
+#knob{position:relative;width:64px;height:36px}
+dialog{width:min(420px,calc(100vw - 24px));padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgb(0 0 0/.6)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog[open]{animation:up .45s var(--ease)}@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.opt{display:flex;align-items:center;gap:16px;width:100%;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink2);font:15px/1.4 "DM Sans",system-ui,sans-serif;text-align:left;cursor:pointer;transition:border-color .15s}
+h3+.opt{margin-top:18px}.opt:hover{border-color:var(--ink)}.opt b{display:block;font-weight:500;font-size:17px;color:var(--ink)}
+.opt svg{width:22px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#said{margin-top:14px}.shut{border:0;background:none;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+#fps{position:fixed;right:12px;bottom:10px;font-size:13px;color:var(--ink2);background:var(--bar);border-radius:8px;padding:4px 9px}
+@media(max-width:600px){dialog{margin-bottom:12px}}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr);gap:28px}.hours span:nth-child(even){visibility:hidden}.hero .shape{min-height:290px}.agenda li{grid-template-columns:7.8em minmax(0,1fr)}.agenda span:last-child{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header><div class="wrap">
+  <span class="logo"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5.5" cy="10" r="4"/><circle cx="14.5" cy="10" r="4"/><circle cx="5.5" cy="10" r=".7"/><circle cx="14.5" cy="10" r=".7"/></svg>Studio Booking</span>
+  <div class="right"><button id="sw" role="switch" aria-checked="false" aria-label="Mode clair"><canvas id="knob" width="128" height="72"></canvas></button><a class="quiet" href="#fin">Se connecter</a></div>
+</div></header>
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <h1>Les réservations de votre studio, acompte encaissé</h1>
+      <p>Vos clients choisissent une salle et un créneau, puis versent l'acompte directement sur votre compte.</p>
+      <div class="row"><button class="btn" data-contact>Nous contacter</button></div>
+    </div>
+    <div class="shape"></div>
+  </div>
+
+  <section><div class="wrap">
+    <h2>En ligne en trois étapes</h2>
+    <div class="line" data-shape></div>
+    <div class="steps">
+      <div><h3>Décrivez votre studio</h3><p>Vos salles, vos prestations, vos prix et vos horaires.</p></div>
+      <div><h3>Choisissez vos règles</h3><p>Le montant de l'acompte, les annulations, et si vous validez chaque demande.</p></div>
+      <div><h3>Partagez votre lien</h3><p>Votre page de réservation est en ligne, avec votre logo et vos couleurs.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap duo">
+    <div class="txt">
+      <h2>Vos clients réservent sans vous appeler</h2>
+      <p>Ils voient les créneaux vraiment libres et réservent avec leur nom, leur téléphone et leur e-mail. Aucun compte à créer.</p>
+      <div class="pass">
+        <div><span>Pass de session</span><span class="tc">R-4K7Q</span></div>
+        <strong>Studio A</strong>
+        <div><span>Sam. 19 déc.</span><span class="tc">19:00 – 23:00</span></div>
+        <hr><div><span>Dirtycrooner</span><span>Acompte</span></div><div><span>Payé par Wave</span><b class="tc">15 000 F CFA</b></div>
+      </div>
+    </div>
+    <div><div class="days" id="days"></div><div class="slots" data-shape></div></div>
+  </div></section>
+
+  <section><div class="wrap duo">
+    <div class="txt">
+      <h2>Votre journée, heure par heure</h2>
+      <p>Réservations, demandes à valider et acomptes au même endroit. Les acomptes arrivent chez vous, par carte ou mobile money.</p>
+      <ul class="agenda">
+        <li><span class="tc">10:00 – 13:00</span><span>Likmawrld</span><span>Voix</span></li>
+        <li><span class="tc">14:00 – 18:00</span><span>AyBee</span><span>Mixage</span></li>
+        <li><span class="tc">19:00 – 23:00</span><span>Dirtycrooner</span><span>Enregistrement</span></li>
+      </ul>
+    </div>
+    <div><div class="bars" data-shape></div><div class="hours tc" id="hours"></div></div>
+  </div></section>
+
+  <section class="end" id="fin">
+    <div class="flat" data-shape></div>
+    <div class="wrap" style="display:grid;justify-items:center">
+      <h2>Prêt à ouvrir vos réservations&nbsp;?</h2>
+      <p>Contactez-nous : nous vous envoyons un code pour créer votre studio.</p>
+      <div class="row"><button class="btn" data-contact>Nous contacter</button></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Prototype. Réservations d'exemple.</div></footer>
+<span id="fps" class="tc">– i/s</span>
+<dialog id="dlg" aria-labelledby="dt">
+  <h3 id="dt">Comment préférez-vous faire&nbsp;?</h3>
+  <button class="opt" data-say="Ici s'ouvrira une discussion WhatsApp, message déjà écrit."><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg><span><b>WhatsApp</b>Recevez votre code par message</span></button>
+  <button class="opt" data-say="Ici s'ouvrira un e-mail, message déjà écrit."><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><span><b>E-mail</b>Recevez votre code par e-mail</span></button>
+  <button class="opt" data-say="Ici s'ouvrira la page pour créer votre studio."><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3"/></svg><span><b>J'ai déjà un code</b>Créez votre studio maintenant</span></button>
+  <p id="said" role="status"></p>
+  <form method="dialog"><button class="quiet shut">Fermer</button></form>
+</dialog>
+
+<script id="vs" type="x-shader/x-vertex">
+precision highp float;
+attribute vec4 s; attribute vec2 a;
+uniform vec2 view; uniform vec4 R[5]; uniform float zone,w,glow,calm,t,energy,dpr,narrow,H[13];
+uniform vec4 ptr;      // x, y, presence, speed
+uniform vec3 tap;      // x, y, age
+uniform vec3 C[4];
+varying vec3 col; varying float al;
+
+vec3 pal(float k){ k=clamp(k,0.,1.)*3.; return k<1.?mix(C[0],C[1],k):k<2.?mix(C[1],C[2],k-1.):mix(C[2],C[3],k-2.); }
+
+// Every shape returns: xy in pixels, z = level (colour), w = light
+vec4 shape(int i){
+  if(i==0){
+    vec4 r=R[0]; float n=floor(r.z/mix(9.,6.,narrow)); float x=(floor(a.x*n)+.5)/n;
+    float px=r.x+x*r.z;
+    float near=exp(-pow((px-ptr.x)/150.,2.))*ptr.z;
+    float env=.42+.58*pow(sin(3.1416*x),.8);
+    float body=.5+.5*sin(x*8.+t*.8)*sin(x*21.-t*1.1);
+    float spike=pow(abs(sin(x*63.+t*.9)*sin(x*39.-t*1.3)),1.3);
+    float amp=calm*env*(.15+.46*body*body+.6*spike*body)*(.84+energy*.4)+near*(.2+ptr.w*.45)*(.4+spike);
+    amp=min(amp,1.08);
+    if(s.w<.26){                       // loose strands around the waveform
+      float k=floor(s.x*6.); float y=sin(a.x*(5.+k*.6)+t*(.45+k*.06)+k*.8)*env*calm*(.5+energy*.2);
+      return vec4(r.x+a.x*r.z, r.y+r.w*(.5+.5*y)+(s.y-.5)*5., abs(y)*1.1, .4);
+    }
+    return vec4(px+(s.x-.5)*3., r.y+r.w*(.5+.48*a.y*amp), abs(a.y)*amp*1.25, .45+.4*abs(a.y));
+  }
+  if(i==1){
+    vec4 r=R[1]; float x=a.x; float b=0.;
+    b+=.35*exp(-pow((x-.1)*15.,2.)); b+=.62*exp(-pow((x-.44)*13.,2.)); b+=.95*exp(-pow((x-.78)*11.,2.));
+    float w=sin(x*190.-t*3.)*b*(.75+energy*.5);
+    float y=w*mix(1.,a.y,step(.5,s.w))*.48+sin(x*7.+t)*.02;
+    return vec4(r.x+x*r.z, r.y+r.w*(.5+y)+(s.y-.5)*3., abs(y)*2.1, .42);
+  }
+  if(i==2){
+    vec4 r=R[2]; float id=floor(s.x*28.); float lit=step(s.w,.13); id=mix(id,19.,lit);
+    float own=step(abs(id-19.),.1);
+    vec2 c=vec2(mod(id,7.),floor(id/7.)); vec2 sz=vec2(r.z/7.,r.w/4.); vec2 h=sz*.5-mix(6.,3.,narrow);
+    float taken=step(fract(sin((id+3.)*12.9898)*43758.5453),.34)*(1.-own);
+    vec2 q; float e=s.y*4.; float m=fract(e)*2.-1.;
+    if(e<1.)q=vec2(m,-1.);else if(e<2.)q=vec2(1.,m);else if(e<3.)q=vec2(m,1.);else q=vec2(-1.,m);
+    float fill=max(own*step(.25,s.z),taken*step(.45,s.z));
+    q=mix(q,vec2(a.x*2.-1.,a.y),fill);
+    vec2 g=sign(q)*max(abs(q)*h-(h-9.),0.); // round the corners
+    vec2 o=q*h; if(min(abs(g.x),abs(g.y))>0.&&length(g)>9.) o=sign(q)*(h-9.)+g/length(g)*9.;
+    float beat=.5+.5*sin(t*2.2);
+    return vec4(r.xy+(c+.5)*sz+o+(a-.5)*1.4, own>.5?.8+.2*beat:mod(c.x+c.y,4.)*.09, own>.5?.5+.25*beat:mix(.4,.12,taken*fill));
+  }
+  if(i==3){
+    vec4 r=R[3]; float id=floor(s.x*13.); float hh=0.;
+    for(int j=0;j<13;j++) if(abs(float(j)-id)<.5) hh=H[j];
+    hh*=.86+.14*sin(t*(2.+mod(id,3.))+id*1.7)+energy*.12;
+    float sg=20.; float y=s.y*hh; y=(floor(y*sg)+.14+.66*fract(y*sg))/sg; y=min(y,1.05);
+    float bw=r.z/13.;
+    return vec4(r.x+(id+.5)*bw+(a.x-.5)*bw*.66, r.y+r.w*(1.-y), y*1.05, .42);
+  }
+  vec4 r=R[4]; float x=a.x; float p0=fract(t*.16)*1.5-.25; float d=x-p0;
+  float y=exp(-d*d*260.)*sin(d*95.)*(.8+energy*.4);
+  return vec4(r.x+x*r.z, r.y+r.w*(.5-.46*y*mix(1.,a.y*.5+.5,step(.6,s.w)))+(s.y-.5)*2.6, abs(y)*1.15, .42);
+}
+void main(){
+  // Every grain leaves the wave for the shape, then comes back to it.
+  float d=s.z*.42; float f=clamp((w-d)/.58,0.,1.); f=f*f*f*(f*(f*6.-15.)+10.);
+  vec4 A=shape(0); A.w*=glow; vec4 B=A;
+  if(f>0.){ if(zone<1.5)B=shape(1);else if(zone<2.5)B=shape(2);else if(zone<3.5)B=shape(3);else B=shape(4); }
+  vec4 p=mix(A,B,f);
+  float mid=sin(3.1416*f);
+  // Neighbours drift together, so the change reads as a current, not a burst.
+  p.xy+=vec2(sin(A.y*.011+t*.6+s.z*1.5),cos(A.x*.007+t*.5+s.z*1.5))*mid*mix(58.,30.,narrow);
+  p.xy+=vec2(sin(t*.7+s.x*50.),cos(t*.6+s.y*50.))*.8;
+  vec2 away=p.xy-ptr.xy; float L=length(away); float n=exp(-L*L/7000.)*ptr.z;
+  p.xy+=away/max(L,1.)*n*(10.+26.*ptr.w);
+  float ring=exp(-pow((length(p.xy-tap.xy)-tap.z*620.)/46.,2.))*exp(-tap.z*2.4);
+  p.xy+=normalize(p.xy-tap.xy+.01)*ring*34.;
+  gl_Position=vec4(p.x/view.x*2.-1.,1.-p.y/view.y*2.,0.,1.);
+  gl_PointSize=dpr*(1.1+s.y*1.1+n*.9+ring*1.5);
+  col=pal(p.z+n*.25+ring*.6);
+  al=p.w*(1.-.12*mid)*(1.+n*.8+ring*1.4)*(.8+.2*sin(t*2.+s.x*60.));
+}
+</script>
+<script id="fs" type="x-shader/x-fragment">
+precision mediump float; varying vec3 col; varying float al; uniform mediump float light;
+void main(){ float d=length(gl_PointCoord-.5); float k=min(1.,al*1.35)*smoothstep(.5,.2,d); gl_FragColor=vec4(col*k,k*mix(.82,1.,light)); }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.31/dist/lenis.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('days').innerHTML=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'].map(d=>`<span>${d}</span>`).join('');
+$('hours').innerHTML=Array.from({length:13},(_,i)=>`<span>${i+10}</span>`).join('');
+const dlg=$('dlg');
+for(const b of document.querySelectorAll('[data-contact]'))b.onclick=()=>{$('said').textContent='';dlg.showModal()};
+for(const b of document.querySelectorAll('.opt'))b.onclick=()=>{$('said').textContent=b.dataset.say};
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+
+const modes={dark:['Sombre',['#12dcff','#3dffa2','#ffe83d','#ff3d9a'],'#0b0b0c'],light:['Clair',['#ff2e88','#ff4b1f','#ff8200','#f7a600'],'#f5f3ef']};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255), root=document.documentElement;
+let mode='dark', goal, now;
+try{if(localStorage.getItem('sb-mode')==='light')mode='light'}catch{}
+// The switch: a knob made of grains. They stream across and settle as a moon (dark) or a sun (light).
+const kc=$('knob'), kx=kc.getContext('2d'), G=[];
+for(let i=0;i<620;i++){const q=Math.sqrt((i+.5)/620)*24,a=i*2.39996;let mx,my;do{const u=Math.sqrt(Math.random())*24,b=Math.random()*6.2832;mx=Math.cos(b)*u;my=Math.sin(b)*u}while(Math.hypot(mx-10,my+7)<19);
+  G.push({moon:[35+mx,36+my],sun:[93+Math.cos(a)*q,36+Math.sin(a)*q],wait:Math.random()*.34,bow:(Math.random()-.5)*34,hue:Math.random()})}
+let kt=0, kgo=0, kraf=0;
+const mixc=(a,b,f)=>a.map((x,i)=>Math.round((x+(b[i]-x)*f)*255)), kd=modes.dark[1].map(rgb), kl=modes.light[1].map(rgb);
+const kdraw=()=>{kx.clearRect(0,0,128,72);for(const g of G){let f=Math.min(1,Math.max(0,(kt-g.wait)/.66));f=f*f*(3-2*f);const m=Math.sin(Math.PI*f);
+  kx.fillStyle=`rgb(${mixc(g.hue<.6?kd[0]:kd[1],g.hue<.5?kl[0]:g.hue<.8?kl[1]:kl[2],f)})`;
+  const x=g.moon[0]+(g.sun[0]-g.moon[0])*f,y=g.moon[1]+(g.sun[1]-g.moon[1])*f+g.bow*m,z=2.5-m*.7;kx.fillRect(x-z/2,Math.min(70,Math.max(2,y))-z/2,z,z)}};
+const knob=on=>{kgo=on?1:0;if(still||!now){kt=kgo;return kdraw()}cancelAnimationFrame(kraf);let l=performance.now();const go=q=>{const d=Math.min(.05,(q-l)/1000)/.75;l=q;kt=kgo?Math.min(1,kt+d):Math.max(0,kt-d);kdraw();if(kt!==kgo)kraf=requestAnimationFrame(go)};kraf=requestAnimationFrame(go)};
+const setMode=k=>{mode=k;root.dataset.mode=k;goal=[...modes[k][1].flatMap(rgb),...rgb(modes[k][2]),k==='light'?1:0];$('sw').setAttribute('aria-checked',k==='light');knob(k==='light');if(still||!now)now=goal.slice();draw(0)};
+
+const cv=$('gl'), gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});
+const anchors=[...document.querySelectorAll('[data-shape]')];
+let draw=()=>{};
+$('sw').onclick=()=>{setMode(mode==='light'?'dark':'light');try{localStorage.setItem('sb-mode',mode)}catch{}};
+if(gl){
+  const mk=(type,id)=>{const o=gl.createShader(type);gl.shaderSource(o,$(id).textContent);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(id,gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,'vs'));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,'fs'));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  const N=innerWidth<700?34000:92000, S=new Float32Array(N*4), A=new Float32Array(N*2);
+  for(let i=0;i<N;i++){for(let j=0;j<4;j++)S[i*4+j]=Math.random();A[i*2]=(i*.6180339887)%1;A[i*2+1]=Math.random()*2-1}
+  const buf=(n,d,k)=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,0,0)};
+  buf('s',S,4);buf('a',A,2);
+  const U={};for(const n of['view','R','zone','w','glow','calm','light','t','energy','dpr','narrow','H','ptr','tap','C'])U[n]=gl.getUniformLocation(pr,n);
+  gl.uniform1fv(U.H,[.72,.9,.66,.1,.6,.84,.74,.56,.1,.8,1,.92,.7]);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+
+  const m={x:-999,y:-999,tx:-999,ty:-999,on:0,speed:0,seen:false}, tap={x:0,y:0,age:9};
+  let zone=1, w=0, wv=0, hero=1, calm=1, count=N, slow=0, cuts=0, first=0, energy=0, t=4, lastY=scrollY, W=0, HH=0, dpr=1;
+  addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(!m.seen||m.on<.02){m.x=e.clientX;m.y=e.clientY}m.speed=Math.min(1,m.speed+Math.hypot(e.clientX-m.tx,e.clientY-m.ty)/(m.seen?260:1e9));m.tx=e.clientX;m.ty=e.clientY;m.seen=true},{passive:true});
+  document.documentElement.addEventListener('pointerleave',()=>m.seen=false);
+  addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;tap.x=e.clientX;tap.y=e.clientY;tap.age=0},{passive:true});
+  const size=()=>{W=cv.clientWidth;HH=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,2);const w=Math.round(W*dpr),h=Math.round(HH*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}};
+  const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  draw=dt=>{
+    size();t+=dt;
+    const r=anchors.map(e=>e.getBoundingClientRect()), mid=HH*.5;
+    const far=r.map(q=>Math.abs(q.top+q.height/2-mid)/HH), near=far.indexOf(Math.min(...far));
+    const want=near+1===zone?1-ss(.2,.56,far[near]):0;
+    // A soft spring: however fast the page moves, the grains take their time.
+    if(still){zone=near+1;w=far[near]<.5?1:0}
+    else{wv+=((want-w)*13-wv*7.2)*dt;w=Math.min(1,Math.max(0,w+wv*dt));if(w<.015&&near+1!==zone){zone=near+1;wv=0}}
+    const follow=still?1:Math.min(1,dt*3.2), h=1-ss(.05,.8,scrollY/HH);
+    hero+=(h-hero)*follow;calm+=((zone===4?1-.88*w:1-.4*w)-calm)*follow;
+    const tall=HH*(W<700?.44+.1*hero:.52+.16*hero), cy=HH*(.5+(W<700?.27:.24)*hero);
+    const v=Math.abs(scrollY-lastY)/Math.max(dt,.008);lastY=scrollY;
+    if(!still){const target=Math.min(1,v/2200);energy+=(target-energy)*Math.min(1,dt*(target>energy?3.5:1.3))}
+    m.x+=(m.tx-m.x)*Math.min(1,dt*14);m.y+=(m.ty-m.y)*Math.min(1,dt*14);m.on+=((m.seen?1:0)-m.on)*Math.min(1,dt*5);m.speed*=Math.exp(-dt*2.2);tap.age+=dt;
+    now=now.map((x,i)=>x+(goal[i]-x)*(still?1:Math.min(1,dt*5)));
+    gl.uniform2f(U.view,W,HH);gl.uniform4fv(U.R,[0,cy-tall/2,W,tall,...r.flatMap(q=>[q.left,q.top,q.width,q.height])]);
+    gl.uniform1f(U.zone,zone);gl.uniform1f(U.w,w);gl.uniform1f(U.calm,calm);gl.uniform1f(U.glow,.62+.38*hero);gl.uniform1f(U.light,now[15]);gl.clearColor(now[12],now[13],now[14],1);gl.uniform1f(U.t,t);gl.uniform1f(U.energy,energy);gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.narrow,W<700?1:0);
+    gl.uniform4f(U.ptr,m.x,m.y,still?0:m.on,m.speed);gl.uniform3f(U.tap,tap.x,tap.y,still?9:tap.age);gl.uniform3fv(U.C,now.slice(0,12));
+    gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,count);
+  };
+  setMode(mode);
+  if(still){$('fps').textContent='fixe';draw(0);addEventListener('scroll',()=>draw(0),{passive:true});addEventListener('resize',()=>draw(0))}
+  else{let last=performance.now(),n=0,since=last;const lenis=window.Lenis?new Lenis({lerp:.085,anchors:true}):null;const loop=q=>{lenis?.raf(q);const dt=Math.min(.05,(q-last)/1000);last=q;draw(dt);n++;if(dt<.05){slow+=(dt-slow)*.04;if(n%30===0&&cuts<9&&slow>.023){if(!cuts)first=slow;if(cuts===2&&slow>first*.88){count=N;cuts=9}else if(count>N*.35){count=Math.round(count*.8);cuts++}}}if(q-since>1000){$('fps').textContent=Math.round(n*1000/(q-since))+' i/s';$('fps').title=count+' grains';n=0;since=q}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}else{setMode(mode);$('fps').textContent='sans WebGL'}
+}
+</script>
+</body>
+</html>
