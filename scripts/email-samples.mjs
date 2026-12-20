@@ -1,5 +1,6 @@
 // Writes one page with every email the app sends, to look at them side by side, and the two Supabase templates.
 //   node scripts/email-samples.mjs <folder>     then serve the folder on http://localhost:8765
+//   SAMPLE_TO=you@x (or platform) node scripts/email-samples.mjs - --send
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -56,6 +57,35 @@ const mails = [
   ["member link", T.renderLinkEmail({ heading: "Akan Music vous invite", subject: "Akan Music vous invite sur Studio Booking", intro: "Vous pourrez gérer ses réservations.", cta: "Rejoindre le studio", url: "https://example.com", outro: "Ce lien est valable 7 jours." })],
   ...Object.entries(supabase).map(([k, render]) => [`supabase ${k}`, render()]),
 ];
+
+// --send: mails a few of them to SAMPLE_TO through Resend (key from .env.local), images from the live site.
+if (process.argv.includes("--send")) {
+  const { readFileSync } = await import("node:fs");
+  const env = Object.fromEntries([...readFileSync(`${root}/.env.local`, "utf8").matchAll(/^[ \t]*([A-Z_]+)[ \t]*=[ \t]*["']?([^"'\r\n]*)/gm)].map((m) => [m[1], m[2].trim()]));
+  // SAMPLE_TO=platform sends to PLATFORM_EMAIL_ALERT, so the address never has to be typed.
+  const wanted = (process.env.SAMPLE_TO ?? "").trim();
+  const target = wanted === "platform" ? env.PLATFORM_EMAIL_ALERT : wanted;
+  if (!target?.includes("@")) throw new Error("Set SAMPLE_TO to an address, or to platform.");
+  process.env.NEXT_PUBLIC_APP_URL = "https://studio.12isk.xyz";
+  const picks = [
+    ["booking_confirmed", T.renderEmail("booking_confirmed", booking, "fr")],
+    ["deposit_instructions", T.renderEmail("deposit_instructions", booking, "fr")],
+    ["booking_cancelled", T.renderEmail("booking_cancelled", { ...booking, reason: "Panne de climatisation en cabine." }, "fr")],
+    ["request_paid", T.renderEmail("request_paid", booking, "fr")],
+    ["lookup_code", T.renderLookupCodeEmail({ ...booking, code: "482913" }, "fr")],
+    ["studio_digest", T.renderStudioDigestEmail({ studioName: "Akan Music", dayLabel: "samedi 9 janvier", rows, dashboardUrl: "https://studio.12isk.xyz/d" }, "fr")],
+  ];
+  for (const [kind, m] of picks) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: `Studio Booking <${env.EMAIL_FROM}>`, to: [target],
+        subject: `[Test] ${m.subject}`, html: m.html, text: `Exemple avec des données inventées.\n\n${m.text}` }),
+    });
+    console.log(kind, res.ok ? "sent" : `not sent ${res.status} ${(await res.text()).slice(0, 200)}`);
+  }
+  await vite.close();
+  process.exit(0);
+}
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 mkdirSync(`${out}/email`, { recursive: true });
