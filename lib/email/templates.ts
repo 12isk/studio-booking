@@ -55,10 +55,10 @@ type Block =
 const isText = (s: string | null | undefined | false): s is string => Boolean(s);
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function blockHtml(b: Block): string {
+function blockHtml(b: Block, i: number, all: Block[]): string {
   if ("ticket" in b) return ticket(b.ticket);
   if ("title" in b) return title(b.title);
-  if ("text" in b) return text(b.text);
+  if ("text" in b) return text(b.text, i > 0 && ("card" in all[i - 1] || "button" in all[i - 1] || "code" in all[i - 1]));
   if ("card" in b) return card(b.card, b.mono);
   if ("sessions" in b) return sessions(b.sessions, b.pendingLabel);
   if ("code" in b) return code(b.code);

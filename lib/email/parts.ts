@@ -64,7 +64,7 @@ export function ticket(t: Ticket): string {
     ? '<td style="padding:0 8px"><div style="border-top:1px dashed #c9c9c3;height:0"></div></td>'
     : `<td style="padding:0 9px"><img src="${esc(appUrl())}/email/onde.gif" alt="" width="460" height="36" style="display:block;width:100%;height:36px"></td>`;
   const amount = ([label, value]: [string, string], align: "left" | "right") =>
-    `<td align="${align}" valign="top" style="${SANS}font-size:13px;color:${c.soft}">${esc(label)}<div style="${MONO}font-size:19px;line-height:24px;letter-spacing:-1.2px;word-spacing:-3px;color:${c.ink};margin-top:4px">${esc(value)}</div></td>`;
+    `<td align="${align}" valign="top" style="${align === "right" ? "padding-left:16px;" : ""}${SANS}font-size:13px;color:${c.soft}">${esc(label)}<div style="${MONO}font-size:19px;line-height:24px;letter-spacing:-1.2px;word-spacing:-3px;color:${c.ink};margin-top:4px">${esc(value)}</div></td>`;
   const time = t.void ? `<span style="text-decoration:line-through">${esc(t.time)}</span>` : esc(t.time);
   return `<tr><td><table class="tk" ${TABLE} bgcolor="${c.bg}" style="background-color:${c.bg};${c.extra}border-radius:20px;border-collapse:separate;color:${c.ink}">
 <tr><td colspan="3" style="padding:20px 20px 16px"><table ${TABLE}><tr><td style="${SANS}font-size:13px;color:${c.soft}">${esc(t.label)}</td><td align="right" style="${MONO}font-size:13px;color:${c.soft}">${esc(t.reference)}</td></tr></table>
@@ -76,8 +76,9 @@ export function ticket(t: Ticket): string {
 export const title = (s: string) =>
   `<tr><td class="up" style="padding:24px 4px 0"><h1 style="margin:0;${SANS}${WRAP}font-size:24px;line-height:28px;letter-spacing:-.6px;font-weight:400;color:${INK}">${esc(s)}</h1></td></tr>`;
 
-export const text = (s: string) =>
-  `<tr><td class="up" style="padding:8px 4px 0;${SANS}${WRAP}font-size:15px;line-height:21px;color:${INK_2}">${esc(s)}</td></tr>`;
+/** `gap`: more room above, under a card or a button. */
+export const text = (s: string, gap = false) =>
+  `<tr><td class="up" style="padding:${gap ? 16 : 8}px 4px 0;${SANS}${WRAP}font-size:15px;line-height:21px;color:${INK_2}">${esc(s)}</td></tr>`;
 
 const box = (rows: string) =>
   `<tr><td style="padding-top:16px"><table ${TABLE} bgcolor="#ffffff" style="background:#ffffff;border-radius:16px;border-collapse:separate;padding:4px 20px">${rows}</table></td></tr>`;
