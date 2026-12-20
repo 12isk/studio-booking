@@ -42,6 +42,7 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
     loadCalendar(ctx.studio.id, from, to),
     loadPendingRequests(ctx.studio.id).catch(() => []),
   ]);
+  const label = (r: (typeof cal.rooms)[number]) => (r.is_active ? r.name : `${r.name} (${fr.rooms.hidden.toLowerCase()})`);
   const room = cal.rooms.find((r) => r.id === sp.room) ?? cal.rooms[0];
 
   const minuteOf = (d: string, instant: Date) => wallMinutes(d, instant, tz);
@@ -62,7 +63,7 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
   const rows: TimelineRow[] =
     view === "day"
       ? cal.rooms.map((r) => ({
-          key: r.id, label: r.name, date, today: date === today,
+          key: r.id, label: label(r), date, today: date === today,
           items: [
             ...cal.blocks.filter((b) => (b.roomId === null || b.roomId === r.id) && overlapsDay(date, b.start, b.end)).map(toItem(date).block),
             ...cal.bookings.filter((b) => b.roomId === r.id && startsOn(date, b.start)).map(toItem(date).booking),
@@ -133,7 +134,7 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
           <div className="mb-4 flex flex-wrap gap-2">
             {cal.rooms.map((r) => (
               <Link key={r.id} href={q({ room: r.id })} className={`inline-flex h-8 items-center rounded-lg border px-3 text-[13px] transition-colors duration-150 ease-studio ${r.id === room?.id ? "border-ink bg-ink text-white" : "border-line-strong text-ink-2 hover:bg-raised"}`}>
-                {r.name}
+                {label(r)}
               </Link>
             ))}
           </div>

@@ -89,7 +89,7 @@ tests/                 vitest unit tests
 
 Triggers that run only when `current_user = 'authenticated'` (dashboard users). Server code (service role) and security-definer functions are not affected.
 - Staff can't move a booking into or out of `hold`/`expired`, can't insert a `hold`, can't change `studio_id`. Payment status changes go through `apply_payment_success()`.
-- `occupied` is recomputed on every booking insert/update.
+- `occupied` is set when a booking is made or moved (`during`, `room_id`), with the buffer of that moment; other updates keep it, whatever the caller sends (`v10_buffer_snapshot`).
 - Owners can't enter or leave `suspended`, or change `country`, `currency`, `went_live_at` (platform admins can).
 - Owners can't set `studio_domains.verified_at`; the server sets it after the DNS check.
 - A studio always keeps one owner.

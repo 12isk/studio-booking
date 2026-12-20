@@ -58,6 +58,11 @@ export const addonRow = (a: AddonInput, currency: Currency) => ({
 /** Minor units back to the number shown in the form (XOF: as is; EUR: euros). */
 export const toUnits = (minor: number, currency: Currency) => minor / MINOR_PER_UNIT[currency];
 
+/** Rooms a service can be tied to: the active ones, plus the hidden one it already has. Without that one the form
+ *  would fall back to "any room" and a simple price change would open the service to every room. */
+export const roomChoices = <T extends { id: string; is_active: boolean }>(rooms: T[], current: string): T[] =>
+  rooms.filter((r) => r.is_active || r.id === current);
+
 /** What guests can book: a service tied to a hidden room has no room to pick, so it is left out. */
 export const bookable = <T extends { roomId: string | null }>(offerings: T[], rooms: { id: string }[]): T[] =>
   offerings.filter((o) => !o.roomId || rooms.some((r) => r.id === o.roomId));

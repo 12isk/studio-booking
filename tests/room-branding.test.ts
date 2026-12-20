@@ -7,14 +7,14 @@ let db: ReturnType<typeof fakeDb>;
 let role = "owner";
 const removed: string[][] = [];
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/studio-cache", () => ({ revalidateStudioHosts: vi.fn() }));
+vi.mock("@/lib/studio-cache", () => ({ revalidateStudioHosts: vi.fn(), expireStudioHosts: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
   createSessionClient: async () => ({ ...db.client, storage: { from: () => ({ remove: async (p: string[]) => { removed.push(p); return {}; } }) } }),
 }));
 vi.mock("@/lib/dashboard", () => ({ getStudioContext: async () => ({ role, studio: { id: STUDIO, slug: "studio-x" } }) }));
 vi.mock("@/app/onboarding/actions", () => ({ completeStep: vi.fn() }));
 const { completeStep } = await import("@/app/onboarding/actions");
-const { revalidateStudioHosts } = await import("@/lib/studio-cache");
+const { expireStudioHosts, revalidateStudioHosts } = await import("@/lib/studio-cache");
 const { saveRoom, toggleRoom } = await import("@/app/d/[slug]/salles/actions");
 const { saveBranding } = await import("@/app/d/[slug]/studio/branding-actions");
 
@@ -66,7 +66,11 @@ describe("rooms", () => {
     await toggleRoom("studio-x", idle, form({ id: ROOM, active: "false" }));
     await saveRoom("studio-x", idle, form({ id: ROOM, name: "Studio B", description: "" }));
     for (const c of db.calls) expect(c.ops.filter(([n]) => n === "eq").map(([, a]) => a)).toEqual([["id", ROOM], ["studio_id", STUDIO]]);
-    expect(revalidateStudioHosts).toHaveBeenCalledTimes(2);
+    expect(revalidateStudioHosts).toHaveBeenCalledTimes(1);
+  });
+  it("hiding a room takes it off the booking page at once, not after one more visit", async () => {
+    await toggleRoom("studio-x", idle, form({ id: ROOM, active: "false" }));
+    expect(expireStudioHosts).toHaveBeenCalledWith(STUDIO, "studio-x");
   });
   it("is for owners", async () => {
     role = "staff";

@@ -1,7 +1,7 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { offeringPrice } from "@/lib/format";
 import { currencyLabel, formatMoney, type Currency } from "@/lib/money";
-import { toUnits } from "@/lib/offerings";
+import { roomChoices, toUnits } from "@/lib/offerings";
 import { fr } from "@/lib/i18n/fr";
 import { AddonForm, NewOffering, OfferingForm } from "./forms";
 import { toggleAddon, toggleOffering } from "./actions";
@@ -19,14 +19,15 @@ export async function PricesEditor({ studio, owner, presets = false }: { studio:
   const cur = currencyLabel(currency);
   const supabase = await createSessionClient();
   const [{ data: rooms }, { data: offerings }, { data: addons }] = await Promise.all([
-    supabase.from("rooms").select("id, name").eq("studio_id", studio.id).eq("is_active", true).order("sort"),
+    supabase.from("rooms").select("id, name, is_active").eq("studio_id", studio.id).order("sort"),
     supabase.from("offerings").select("id, name, kind, price_minor, duration_minutes, min_minutes, max_minutes, room_id, description, is_active, sort")
       .eq("studio_id", studio.id).order("sort").order("name"),
     supabase.from("addons").select("id, name, per_hour, price_minor, is_active").eq("studio_id", studio.id).order("name"),
   ]);
   const list = offerings ?? [];
   const activeCount = list.filter((o) => o.is_active).length;
-  const roomName = (id: string | null) => (id ? rooms?.find((r) => r.id === id)?.name ?? "" : t.anyRoom);
+  const all = (rooms ?? []).map((r) => ({ ...r, name: r.is_active ? r.name : `${r.name} (${fr.rooms.hidden.toLowerCase()})` }));
+  const roomName = (id: string | null) => (id ? all.find((r) => r.id === id)?.name ?? "" : t.anyRoom);
   const hours = (m: number | null) => (m ? m / 60 : "");
 
   return (
@@ -59,7 +60,7 @@ export async function PricesEditor({ studio, owner, presets = false }: { studio:
                       {owner && (
                         <div className="border-t border-line px-4 py-5">
                           <OfferingForm
-                            slug={slug} rooms={rooms ?? []} currencyLabel={cur}
+                            slug={slug} rooms={roomChoices(all, o.room_id ?? "")} currencyLabel={cur}
                             initial={{
                               id: o.id, name: o.name, kind: o.kind, price: toUnits(o.price_minor, currency),
                               hours: hours(o.duration_minutes), minHours: hours(o.min_minutes), maxHours: hours(o.max_minutes),
@@ -117,7 +118,7 @@ export async function PricesEditor({ studio, owner, presets = false }: { studio:
         <aside className="space-y-12">
           <section>
             <h2 className={sectionTitle}>{t.add}</h2>
-            <NewOffering slug={slug} rooms={rooms ?? []} currencyLabel={cur} sort={list.length} presets={presets} />
+            <NewOffering slug={slug} rooms={roomChoices(all, "")} currencyLabel={cur} sort={list.length} presets={presets} />
           </section>
           <section>
             <h2 className={sectionTitle}>{t.addAddon}</h2>

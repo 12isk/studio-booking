@@ -13,6 +13,10 @@ describe("safeRedirectPath", () => {
     ["/\\evil.com", "/d"],
     ["https://evil.com", "/d"],
     ["d", "/d"],
+    ["/.//evil.com", "/d"], // normalises to //evil.com, which a browser reads as another site
+    ["/x/..//evil.com", "/d"],
+    ["/%2e//evil.com", "/d"],
+    ["/onboarding?a=//x", "/onboarding?a=//x"],
   ])("%s -> %s", (next, expected) => expect(safeRedirectPath(next, origin)).toBe(expected));
 });
 
