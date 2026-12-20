@@ -1,69 +1,128 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { contactLinks } from "@/lib/contact";
 import { fr } from "@/lib/i18n/fr";
+import { MODE_KEY, palettes } from "@/lib/wave/palettes";
 import { Logo } from "@/components/logo";
 import { SessionPass } from "@/components/session-pass";
+import { Contact } from "@/components/landing/contact";
+import { InlineScript } from "@/components/landing/inline-script";
+import { ModeSwitch } from "@/components/landing/mode-switch";
+import { Wave } from "@/components/landing/wave";
 
 const t = fr.landing;
+const links = contactLinks(
+  { whatsapp: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP, email: process.env.NEXT_PUBLIC_CONTACT_EMAIL },
+  t.contact,
+);
 
+const wrap = "mx-auto w-full max-w-[1240px] px-[max(5vw,16px)]";
+const section = "py-[clamp(120px,21vh,230px)]";
+const duo = "landing-duo grid items-center gap-[clamp(40px,7vw,100px)] min-[820px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]";
+const h2 = "text-[clamp(32px,4.2vw,52px)] font-medium leading-[1.06] tracking-[-0.03em] text-balance";
+
+const colours = {
+  "--dark-ground": palettes.dark.bg, "--dark-cta": palettes.dark.stops[0], "--dark-cta-hover": palettes.dark.stops[1],
+  "--light-ground": palettes.light.bg, "--light-cta": palettes.light.stops[0], "--light-cta-hover": palettes.light.stops[1],
+} as CSSProperties;
+
+// Dark unless the visitor chose light here before. Runs before the first paint.
+const rememberMode = `try{if(localStorage.getItem("${MODE_KEY}")==="light")document.currentScript.parentElement.dataset.mode="light"}catch(e){}`;
+
+// The empty data-shape boxes are where the particle wave forms each section's picture (lib/wave/engine.ts).
 export default function Home() {
   return (
-    <div className="flex min-h-dvh flex-col bg-stone">
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between px-6 md:px-10">
+    <div id="landing" className="landing relative isolate flex min-h-dvh flex-col overflow-x-clip" data-mode="dark" style={colours} suppressHydrationWarning>
+      <InlineScript code={rememberMode} />
+      <Wave />
+      <header>
+        <div className={`${wrap} flex h-[72px] items-center justify-between gap-3`}>
           <Logo name={fr.app.name} />
-          <Link
-            href="/connexion"
-            className="inline-flex h-9 items-center rounded-lg px-3 text-[14px] text-ink-2 transition-colors duration-150 ease-studio hover:bg-stone-deep hover:text-ink"
-          >
-            {fr.auth.signIn}
-          </Link>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <ModeSwitch label={t.lightMode} />
+            <Link href="/connexion" className="inline-flex min-h-11 items-center text-[15px] text-ink-2 transition-colors duration-150 ease-studio hover:text-ink">
+              {fr.auth.signIn}
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col">
-        <section className="mx-auto flex w-full max-w-[1280px] flex-col items-center px-6 pt-16 text-center md:px-10 md:pt-24">
-          <h1 className="rise max-w-[20ch] text-[40px] font-medium leading-[1.04] tracking-[-0.03em] text-balance md:text-[68px]">
-            {t.headline}
-          </h1>
-          <p style={{ "--i": 1 } as CSSProperties} className="rise mt-6 max-w-[36rem] text-[17px] leading-[28px] text-ink-2 md:text-[18px]">{t.sub}</p>
-          <div style={{ "--i": 2 } as CSSProperties} className="rise mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/connexion"
-              className="inline-flex h-11 items-center rounded-lg bg-ink px-5 text-[15px] font-medium text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b]"
-            >
-              {fr.auth.signIn}
-            </Link>
-            <Link
-              href="/inscription"
-              className="inline-flex h-11 items-center rounded-lg border border-line-strong bg-surface px-5 text-[15px] font-medium text-ink transition-colors duration-150 ease-studio hover:bg-raised"
-            >
-              {t.createStudio}
-            </Link>
+      <main className="text-[17px] leading-[1.6]">
+        <section className="flex min-h-[calc(100svh-72px)] flex-col pt-[clamp(24px,6vh,72px)]">
+          <div className={wrap}>
+            <h1 className="rise max-w-[17ch] text-[clamp(38px,6.2vw,76px)] font-medium leading-[1.03] tracking-[-0.035em] text-balance">{t.headline}</h1>
+            <p style={{ "--i": 1 } as CSSProperties} className="rise mt-[22px] max-w-[34em] text-[18px] text-ink-2">{t.sub}</p>
+            <div style={{ "--i": 2 } as CSSProperties} className="rise mt-7"><Contact t={t.contact} links={links} /></div>
           </div>
-          <ul style={{ "--i": 3 } as CSSProperties} className="rise mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] text-ink-2">
-            {[t.factPay, t.factMarkets, t.factPayout].map((f, i) => (
-              <li key={f} className="flex items-center gap-6">
-                {i > 0 && <span aria-hidden="true" className="hidden h-4 w-px bg-line-strong sm:block" />}
-                {f}
-              </li>
-            ))}
-          </ul>
+          <div aria-hidden="true" className="wave-only mt-2 min-h-[290px] flex-1 min-[820px]:min-h-[340px]" />
         </section>
 
-        {/* The pass stands on a floor that darkens from stone to graphite, like a lit desk at night. */}
-        <section className="relative mt-12 flex flex-1 justify-center px-6 pb-20 md:mt-16">
-          <div aria-hidden="true" className="absolute inset-x-0 top-[45%] bottom-0 bg-[linear-gradient(180deg,#eaeae7_0%,#8d8d89_22%,#3a3a38_60%,#1c1c1b_100%)]" />
-          <div aria-hidden="true" className="absolute bottom-10 left-1/2 h-10 w-[420px] max-w-[80%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-2xl" />
-          <div className="relative w-full max-w-[460px] -rotate-[1.5deg]">
-            <div className="ticket-in [animation-delay:400ms]"><SessionPass t={t} /></div>
+        <section className={section}>
+          <div className={wrap}>
+            <h2 className={h2}>{t.stepsTitle}</h2>
+            <div data-shape="1" className="wave-only mt-6 mb-3 h-[150px]" />
+            <ol className="mt-6 grid gap-7 min-[820px]:grid-cols-3 min-[820px]:gap-10">
+              {t.steps.map((s) => (
+                <li key={s.title}>
+                  <h3 className="text-[20px] font-medium leading-[1.3]">{s.title}</h3>
+                  <p className="mt-2 max-w-[34em] text-ink-2">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className={section}>
+          <div className={`${wrap} ${duo}`}>
+            <div className="min-w-0">
+              <h2 className={h2}>{t.guestTitle}</h2>
+              <p className="mt-[18px] max-w-[34em]">{t.guestText}</p>
+              <div className="mt-[34px] max-w-[400px]"><SessionPass t={t} /></div>
+            </div>
+            <div aria-hidden="true" className="wave-only min-w-0">
+              <div className="mb-2.5 grid grid-cols-7 text-center text-[13px] text-ink-2">{t.days.map((d) => <span key={d}>{d}</span>)}</div>
+              <div data-shape="2" className="aspect-[7/4.4]" />
+            </div>
+          </div>
+        </section>
+
+        <section className={section}>
+          <div className={`${wrap} ${duo}`}>
+            <div className="min-w-0">
+              <h2 className={h2}>{t.dayTitle}</h2>
+              <p className="mt-[18px] max-w-[34em]">{t.dayText}</p>
+              <ul className="mt-[30px] border-t border-line">
+                {t.agenda.map((a) => (
+                  <li key={a.time} className="grid grid-cols-[7.8em_minmax(0,1fr)] items-baseline gap-x-3 border-b border-line py-[15px] text-[15px] min-[820px]:grid-cols-[8.2em_minmax(0,1fr)_auto]">
+                    <span className="timecode text-[14px]">{a.time}</span>
+                    <span>{a.name}</span>
+                    <span className="col-start-2 text-[14px] text-ink-2 min-[820px]:col-start-auto">{a.service}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div aria-hidden="true" className="wave-only min-w-0">
+              <div data-shape="3" className="h-[clamp(240px,34vw,400px)]" />
+              <div className="timecode mt-2.5 grid grid-cols-[repeat(13,minmax(0,1fr))] text-center text-[13px] text-ink-2">
+                {Array.from({ length: 13 }, (_, i) => <span key={i} className={i % 2 ? "max-[819px]:invisible" : ""}>{i + 10}</span>)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="flex min-h-[92svh] flex-col items-center justify-center pt-[clamp(120px,21vh,230px)] pb-[150px] text-center">
+          <div data-shape="4" className="wave-only mb-2 h-[220px] w-full" />
+          <div className={`${wrap} flex flex-col items-center`}>
+            <h2 className={h2}>{t.endTitle}</h2>
+            <p className="mt-[18px] max-w-[34em] text-ink-2">{t.endText}</p>
+            <div className="mt-7"><Contact t={t.contact} links={links} /></div>
           </div>
         </section>
       </main>
 
-      <footer className="bg-[#1c1c1b] text-[13px] text-[#a1a1a6]">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-1 px-6 py-4 sm:h-14 sm:flex-row sm:items-center sm:justify-between sm:py-0 md:px-10">
-          <span>{t.footer}</span>
+      <footer className="border-t border-line text-[14px] text-ink-2">
+        <div className={`${wrap} flex flex-col gap-1 pt-[22px] pb-10 sm:flex-row sm:justify-between sm:gap-6`}>
+          <span>{t.footer}. {t.sample}</span>
           <span className="timecode">© 2026</span>
         </div>
       </footer>

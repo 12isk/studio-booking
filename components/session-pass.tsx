@@ -20,7 +20,6 @@ export function SessionPass({ t }: { t: Dictionary["landing"] }) {
           <span className="timecode">{t.passRef}</span>
         </div>
         <p className="mt-6 text-[32px] font-medium leading-none tracking-[-0.02em]">{t.passRoom}</p>
-        <p className="mt-2 text-[14px] text-[#a1a1a6]">{t.passStudio}</p>
         <p className="mt-5 flex items-baseline gap-3 text-[15px]">
           <span>{t.passDate}</span>
           <span className="timecode text-[#ededed]">{t.passTime}</span>
