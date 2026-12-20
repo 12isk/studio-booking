@@ -71,6 +71,7 @@ lib/
   payments/            provider interface, manual, stripe (checkout), settle (paid checkout -> booking + emails), stripe-account (Connect), stripe-jobs (tick); CinetPay when a partner has a company
   email/               templates (pure) + Resend sender
   deposits.ts pending-deposits.ts                           manual deposits queue
+  contact.ts wave/     landing page: contact links; palettes, movement rules (pure), WebGL engine
   supabase/            anon, server (session), browser, admin (service role)
   i18n/                fr.ts (default), en.ts
 supabase/migrations/   applied to project mvkwmutuwdlaefspuguq (eu-west-3)
@@ -102,7 +103,8 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - "Control room": tokens in `app/globals.css` (graphite ramp, `stone`, one accent `rec` #d9481c / `rec-ink` #b93d14). DM Sans 400/500; Geist Mono `.timecode` for times, amounts, refs, hosts.
 - `RecDot` marks only what is live now. lucide 16px stroke 1.5. Radius 8/12/16. Easing `ease-studio` 150ms.
 - Studio pages: stone canvas, studio `--brand` only as a small accent. Prices read `price / duration`. Booking buttons are pills.
-- Motion: CSS only (`.rise`, `.rise-in`, `.ticket-in`, `.page-in`) except the studio page and `/reserver` (gsap + lenis) and the dashboard's mobile menu (`components/shell-frame.tsx`, gsap). Always dynamic import, off under `prefers-reduced-motion`.
+- Landing page (`/`): its own look, dark first (`.landing` in `globals.css`, colours only in `lib/wave/palettes.ts`). One WebGL particle wave sits behind the text and turns into each section's shape inside the `data-shape` boxes; always wave, shape, wave. Text never waits for it. Sign-in, sign-up and the app keep stone and graphite.
+- Motion: CSS only (`.rise`, `.rise-in`, `.ticket-in`, `.page-in`) except the studio page and `/reserver` (gsap + lenis) and the dashboard's mobile menu (`components/shell-frame.tsx`, gsap), and the landing page (WebGL wave + lenis). Always dynamic import, off under `prefers-reduced-motion`.
 
 ## Build log (moved out 2026-12-18)
 

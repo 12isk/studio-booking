@@ -59,9 +59,9 @@ export default function Home() {
 
         <section className={section}>
           <div className={wrap}>
-            <h2 className={h2}>{t.stepsTitle}</h2>
+            <h2 className={`${h2} wave-text`}>{t.stepsTitle}</h2>
             <div data-shape="1" className="wave-only mt-6 mb-3 h-[150px]" />
-            <ol className="mt-6 grid gap-7 min-[820px]:grid-cols-3 min-[820px]:gap-10">
+            <ol className="wave-text mt-6 grid gap-7 min-[820px]:grid-cols-3 min-[820px]:gap-10">
               {t.steps.map((s) => (
                 <li key={s.title}>
                   <h3 className="text-[20px] font-medium leading-[1.3]">{s.title}</h3>
@@ -74,7 +74,7 @@ export default function Home() {
 
         <section className={section}>
           <div className={`${wrap} ${duo}`}>
-            <div className="min-w-0">
+            <div className="wave-text min-w-0">
               <h2 className={h2}>{t.guestTitle}</h2>
               <p className="mt-[18px] max-w-[34em]">{t.guestText}</p>
               <div className="mt-[34px] max-w-[400px]"><SessionPass t={t} /></div>
@@ -88,7 +88,7 @@ export default function Home() {
 
         <section className={section}>
           <div className={`${wrap} ${duo}`}>
-            <div className="min-w-0">
+            <div className="wave-text min-w-0">
               <h2 className={h2}>{t.dayTitle}</h2>
               <p className="mt-[18px] max-w-[34em]">{t.dayText}</p>
               <ul className="mt-[30px] border-t border-line">
@@ -112,7 +112,7 @@ export default function Home() {
 
         <section className="flex min-h-[92svh] flex-col items-center justify-center pt-[clamp(120px,21vh,230px)] pb-[150px] text-center">
           <div data-shape="4" className="wave-only mb-2 h-[220px] w-full" />
-          <div className={`${wrap} flex flex-col items-center`}>
+          <div className={`${wrap} wave-text flex flex-col items-center`}>
             <h2 className={h2}>{t.endTitle}</h2>
             <p className="mt-[18px] max-w-[34em] text-ink-2">{t.endText}</p>
             <div className="mt-7"><Contact t={t.contact} links={links} /></div>

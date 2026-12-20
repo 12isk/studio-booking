@@ -32,6 +32,20 @@ export function stepShape(s: Shape, distances: number[], dt: number, still = fal
   return w < 0.015 && zone !== s.zone ? { zone, w, v: 0 } : { zone: s.zone, w, v };
 }
 
+/** average: set on the last frame of each window, null otherwise. */
+export type Pace = { sum: number; frames: number; started: boolean; average: number | null };
+export const newPace = (): Pace => ({ sum: 0, frames: 0, started: false, average: null });
+const WINDOW = 30;
+
+/** Averages frame times 30 at a time. The first 30 are ignored: the page is still starting up. */
+export function timeFrame(p: Pace, seconds: number): Pace {
+  const sum = p.sum + seconds;
+  const frames = p.frames + 1;
+  return frames < WINDOW
+    ? { sum, frames, started: p.started, average: null }
+    : { sum: 0, frames: 0, started: true, average: p.started ? sum / frames : null };
+}
+
 export type Grains = { count: number; cuts: number; first: number };
 const SETTLED = 9;
 

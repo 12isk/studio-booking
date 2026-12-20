@@ -119,6 +119,14 @@ html.lenis, html.lenis body { height: auto; }
   --line: rgb(23 21 21 / 0.16);
   --track: rgb(23 21 21 / 0.1);
 }
+/* One column: the wave passes behind the text between shapes, so the text gets a soft backing. */
+@media (max-width: 819px) {
+  .landing .wave-text {
+    --back: color-mix(in srgb, var(--ground) 82%, transparent);
+    background: var(--back);
+    box-shadow: 0 0 16px 16px var(--back);
+  }
+}
 /* Places kept for the wave's pictures mean nothing without it. */
 .landing[data-wave="off"] .wave-only { display: none; }
 .landing[data-wave="off"] .landing-duo { grid-template-columns: minmax(0, 1fr); }

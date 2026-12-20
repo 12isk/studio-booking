@@ -71,10 +71,17 @@ export function ModeSwitch({ label }: { label: string }) {
     } catch { /* storage blocked: stay on the current mode */ }
   }, []);
 
+  // The browser shows the document's own background past the page's ends. Undone on leaving: the hidden page stays mounted.
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = palettes[mode].bg;
+    return () => { document.documentElement.style.backgroundColor = ""; };
+  }, [mode]);
+
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
-    const goal = mode === "light" ? 1 : 0;
+    // From the page, not from `mode`: on the first run that is still the server's "dark".
+    const goal = current() === "light" ? 1 : 0;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!knob.current) knob.current = { grains: makeGrains(), k: goal };
     const state = knob.current;

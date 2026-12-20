@@ -1,6 +1,6 @@
 // The landing page's particle wave: plain WebGL 1. The vertex shader works out where every grain goes; this
 // file only sends it a few numbers per frame. The rules (which shape, how fast, how many grains) are in motion.ts.
-import { smoothstep, stepShape, tuneGrains, type Grains, type Shape } from "./motion";
+import { newPace, smoothstep, stepShape, timeFrame, tuneGrains, type Grains, type Shape } from "./motion";
 import { palettes, type Mode } from "./palettes";
 
 export type WaveEngine = { setMode(mode: Mode): void; destroy(): void };
@@ -15,6 +15,8 @@ uniform vec3 tap;      // x, y, age
 uniform vec3 C[4];
 varying vec3 col; varying float al;
 
+// pow() of a negative number is undefined in GLSL: some phones return nothing at all.
+float sq(float x){ return x*x; }
 vec3 pal(float k){ k=clamp(k,0.,1.)*3.; return k<1.?mix(C[0],C[1],k):k<2.?mix(C[1],C[2],k-1.):mix(C[2],C[3],k-2.); }
 
 // Every shape returns: xy in pixels, z = level (colour), w = light
@@ -22,8 +24,8 @@ vec4 shape(int i){
   if(i==0){
     vec4 r=R[0]; float n=floor(r.z/mix(9.,6.,narrow)); float x=(floor(a.x*n)+.5)/n;
     float px=r.x+x*r.z;
-    float near=exp(-pow((px-ptr.x)/150.,2.))*ptr.z;
-    float env=.42+.58*pow(sin(3.1416*x),.8);
+    float near=exp(-sq((px-ptr.x)/150.))*ptr.z;
+    float env=.42+.58*pow(max(sin(3.1416*x),0.),.8);
     float body=.5+.5*sin(x*8.+t*.8)*sin(x*21.-t*1.1);
     float spike=pow(abs(sin(x*63.+t*.9)*sin(x*39.-t*1.3)),1.3);
     float amp=calm*env*(.15+.46*body*body+.6*spike*body)*(.84+energy*.4)+near*(.12+ptr.w*.26)*(.4+spike);
@@ -36,7 +38,7 @@ vec4 shape(int i){
   }
   if(i==1){
     vec4 r=R[1]; float x=a.x; float b=0.;
-    b+=.35*exp(-pow((x-.1)*15.,2.)); b+=.62*exp(-pow((x-.44)*13.,2.)); b+=.95*exp(-pow((x-.78)*11.,2.));
+    b+=.35*exp(-sq((x-.1)*15.)); b+=.62*exp(-sq((x-.44)*13.)); b+=.95*exp(-sq((x-.78)*11.));
     float w=sin(x*190.-t*3.)*b*(.75+energy*.5);
     float y=w*mix(1.,a.y,step(.5,s.w))*.48+sin(x*7.+t)*.02;
     return vec4(r.x+x*r.z, r.y+r.w*(.5+y)+(s.y-.5)*3., abs(y)*2.1, .42);
@@ -79,7 +81,7 @@ void main(){
   p.xy+=vec2(sin(t*.7+s.x*50.),cos(t*.6+s.y*50.))*.8;
   vec2 away=p.xy-ptr.xy; float L=length(away); float n=exp(-L*L/7000.)*ptr.z;
   p.xy+=away/max(L,1.)*n*(3.+7.*ptr.w);
-  float ring=exp(-pow((length(p.xy-tap.xy)-tap.z*620.)/46.,2.))*exp(-tap.z*2.4);
+  float ring=exp(-sq((length(p.xy-tap.xy)-tap.z*620.)/46.))*exp(-tap.z*2.4);
   p.xy+=normalize(p.xy-tap.xy+.01)*ring*10.;
   gl_Position=vec4(p.x/view.x*2.-1.,1.-p.y/view.y*2.,0.,1.);
   gl_PointSize=dpr*(1.1+s.y*1.1+n*.9+ring*1.5);
@@ -90,7 +92,7 @@ void main(){
 
 const FRAGMENT = /* glsl */ `
 precision mediump float; varying vec3 col; varying float al; uniform mediump float light;
-void main(){ float d=length(gl_PointCoord-.5); float k=min(1.,al*1.35)*smoothstep(.5,.2,d); gl_FragColor=vec4(col*k,k*mix(.82,1.,light)); }
+void main(){ float d=length(gl_PointCoord-.5); float k=min(1.,al*1.35)*(1.-smoothstep(.2,.5,d)); gl_FragColor=vec4(col*k,k*mix(.82,1.,light)); }
 `;
 
 const UNIFORMS = ["view", "R", "zone", "w", "glow", "calm", "light", "t", "energy", "dpr", "narrow", "H", "ptr", "tap", "C"] as const;
@@ -230,15 +232,15 @@ export function createWave(canvas: HTMLCanvasElement, boxes: HTMLElement[], o: {
     window.addEventListener("scroll", redraw, listen);
     window.addEventListener("resize", redraw, listen);
   } else {
-    let last = 0, average = 0, frames = 0;
+    let last = 0, pace = newPace();
     const loop = (time: number) => {
       const real = last ? Math.max(0, time - last) / 1000 : 0;
       last = time;
       draw(Math.min(0.05, real));
       // A long gap is a pause, not a slow device.
       if (real > 0 && real < 0.25) {
-        average += (real - average) * 0.04;
-        if (++frames % 30 === 0) grains = tuneGrains(grains, full, average);
+        pace = timeFrame(pace, real);
+        if (pace.average !== null) grains = tuneGrains(grains, full, pace.average);
       }
       frame = requestAnimationFrame(loop);
     };
@@ -261,7 +263,8 @@ export function createWave(canvas: HTMLCanvasElement, boxes: HTMLElement[], o: {
       mouse.inside = true;
     }, listen);
     document.documentElement.addEventListener("pointerleave", () => { mouse.inside = false; }, listen);
-    window.addEventListener("pointerdown", (e) => {
+    // A click, not a press: on a phone every swipe starts with a press.
+    window.addEventListener("click", (e) => {
       if (e.target instanceof Element && e.target.closest("a, button, dialog")) return;
       tap.x = e.clientX;
       tap.y = e.clientY;

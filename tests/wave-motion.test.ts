@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stepShape, tuneGrains, type Shape } from "@/lib/wave/motion";
+import { newPace, stepShape, timeFrame, tuneGrains, type Shape } from "@/lib/wave/motion";
 
 const run = (s: Shape, d: number[], seconds: number, fps = 60) => {
   for (let i = 0; i < Math.round(seconds * fps); i++) s = stepShape(s, d, 1 / fps);
@@ -43,6 +43,23 @@ describe("tuneGrains", () => {
     const back = tuneGrains({ count: 640, cuts: 2, first: 0.033 }, 1000, 0.033);
     expect(back.count).toBe(1000);
     expect(tuneGrains(back, 1000, 0.05)).toEqual(back);
+  });
+  // A device whose frames take as long as the grains they draw, measured the way the engine does it.
+  const settle = (fullFrame: number) => {
+    let g = { count: 34_000, cuts: 0, first: 0 };
+    let pace = newPace();
+    for (let i = 0; i < 600; i++) {
+      pace = timeFrame(pace, Math.max(1 / 60, (fullFrame * g.count) / 34_000));
+      if (pace.average !== null) g = tuneGrains(g, 34_000, pace.average);
+    }
+    return g.count;
+  };
+  it.each([0.028, 0.04, 0.05, 0.07, 0.1])("keeps fewer grains on a phone that needs %s s a frame", (s) => expect(settle(s)).toBeLessThan(28_000));
+  it("leaves a fast device alone, even after a slow start", () => {
+    expect(settle(0.016)).toBe(34_000);
+    let pace = newPace();
+    for (let i = 0; i < 30; i++) pace = timeFrame(pace, 0.1);
+    expect(pace.average).toBeNull();
   });
   it("never goes below 35 % of the grains", () => {
     let g = { count: 1000, cuts: 0, first: 0 };
