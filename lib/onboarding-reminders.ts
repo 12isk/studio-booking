@@ -65,7 +65,7 @@ async function mailOwners(
   const help = last ? process.env.PLATFORM_EMAIL_ALERT || null : null;
   const t = fr.linkEmail;
   const content = renderLinkEmail({
-    heading: s.name, subject: t.setupSubject, intro: fill(t.setupIntro, { studio: s.name, step: fr.onboarding.steps[step].title }),
+    heading: t.setupTitle, subject: t.setupSubject, intro: fill(t.setupIntro, { studio: s.name, step: fr.onboarding.steps[step].title }),
     cta: t.setupCta, url: `${appUrl()}/onboarding/${s.slug}/${step}`, outro: help ? t.setupHelp : t.setupOutro,
   });
   let reached = false;

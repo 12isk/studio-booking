@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { renderEmail, renderLinkEmail, renderLookupCodeEmail, renderStudioDigestEmail, type BookingEmailData } from "@/lib/email/templates";
+import { renderEmail, renderLinkEmail, renderLookupCodeEmail, renderRefundAlertEmail, renderStudioDigestEmail, type BookingEmailData, type EmailKind } from "@/lib/email/templates";
 import { formatMoney } from "@/lib/money";
 
 const data: BookingEmailData = {
-  studioName: "AKANMUSIK", reference: "AB12CD34", room: "Cabine A", whenLabel: "samedi 16 janvier, 10:00–13:00",
+  studioName: "AKANMUSIK", reference: "AB12CD34", room: "Cabine A", dateLabel: "samedi 16 janvier", timeLabel: "10:00–13:00",
   depositMinor: 13_500, totalMinor: 45_000, currency: "XOF", guestName: "Kader Touré", guestPhone: "+2250707070707",
   instructions: [{ method: "wave", number: "+2250700000000" }, { method: "orange_money", number: "+2250500000000", holder: "A. Koné" }],
   deadlineLabel: "21:00", dashboardUrl: "https://app.example.com/d/demo-abidjan/acomptes",
@@ -104,7 +104,7 @@ describe("reminders and expiry (week 4C)", () => {
   it("24 h reminder, fr and en", () => {
     const fr = renderEmail("booking_reminder", data, "fr");
     expect(fr.subject).toBe("Rappel : votre session demain chez AKANMUSIK");
-    expect(fr.text).toContain("Votre session commence dans 24 h.");
+    expect(fr.text).toContain("Votre session commence dans 24 h");
     expect(fr.text).toContain("AB12CD34");
     expect(renderEmail("booking_reminder", data, "en").subject).toBe("Reminder: your session tomorrow at AKANMUSIK");
   });
@@ -120,7 +120,7 @@ describe("reminders and expiry (week 4C)", () => {
   it("expired request, with the refund line when something was paid", () => {
     const e = renderEmail("request_expired", { ...data, refundMinor: 13_500 }, "fr");
     expect(e.subject).toBe("Votre demande n'a pas pu être confirmée");
-    expect(e.text).toContain("Le studio n'a pas répondu à temps, votre demande est annulée.");
+    expect(e.text).toMatch(/Le studio n'a pas répondu à temps[\s\S]*Votre demande est annulée\./);
     expect(e.text).toContain(formatMoney(13_500, "XOF", "fr"));
     expect(renderEmail("request_expired", data, "fr").text).not.toContain("remboursé");
   });
@@ -180,5 +180,95 @@ describe("renderLinkEmail", () => {
     expect(e.html).toContain("Studio &lt;b&gt;X&lt;/b&gt;");
     expect(e.html).toContain('href="https://app.test/invitation/a?b=1&amp;c=2"');
     expect(e.text).toContain("https://app.test/invitation/a?b=1&c=2");
+  });
+});
+
+describe("ticket design", () => {
+  const url = "https://akan.example.app/mes-reservations";
+  const full: BookingEmailData = { ...data, bookingUrl: url, canReply: true, address: "Cocody, Abidjan" };
+  const VOID = ["request_declined", "booking_cancelled", "client_cancel_confirmed", "request_expired", "late_payment", "client_cancelled"];
+  const STUDIO = ["deposit_pending", "booking_paid", "request_paid", "client_cancelled"];
+  const G = "Kader Touré";
+  it.each<[EmailKind, string, string, string | null]>([
+    ["deposit_instructions", "Créneau bloqué", "Envoyez l'acompte pour confirmer", null],
+    ["booking_confirmed", "Confirmée", "Votre session est confirmée", "Voir ma réservation"],
+    ["request_received", "En attente du studio", "Acompte reçu, le studio doit encore valider", "Voir ma réservation"],
+    ["booking_reminder", "Demain", "Votre session commence dans 24 h", "Voir ma réservation"],
+    ["booking_reminder_2h", "Dans 2 h", "Votre session commence dans 2 h", "Voir ma réservation"],
+    ["request_declined", "Refusée", "Le studio ne peut pas accepter votre demande", null],
+    ["booking_cancelled", "Annulée", "Le studio a annulé votre session", null],
+    ["client_cancel_confirmed", "Annulée", "Votre annulation est enregistrée", null],
+    ["request_expired", "Expirée", "Le studio n'a pas répondu à temps", null],
+    ["late_payment", "Non réservée", "Votre paiement est arrivé trop tard", null],
+    ["deposit_pending", "Acompte attendu", `${G} a bloqué ce créneau`, "Voir les acomptes"],
+    ["booking_paid", "Confirmée", `${G} a réservé ce créneau`, "Voir la réservation"],
+    ["request_paid", "À valider", `${G} demande ce créneau`, "Répondre à la demande"],
+    ["client_cancelled", "Annulée", `${G} a annulé`, "Voir les remboursements"],
+  ])("%s", (kind, label, title, cta) => {
+    const e = renderEmail(kind, { ...full, refundMinor: 13_500 }, "fr");
+    const shown = (s: string) => `>${s.replace(/'/g, "&#39;")}<`;
+    for (const s of [label, title, "Samedi 16 janvier", "10:00–13:00", "AB12CD34", "Cabine A"]) { expect(e.html).toContain(shown(s)); expect(e.text).toContain(s); }
+    expect(e.html.split("border-radius:999px").length - 1).toBe(cta ? 1 : 0);
+    if (cta) expect(e.html).toContain(shown(cta));
+    expect(e.html.includes("onde.gif")).toBe(!VOID.includes(kind));
+    expect(e.html.includes("line-through")).toBe(VOID.includes(kind));
+    const studio = STUDIO.includes(kind);
+    expect(e.html.includes("/email/logo.png")).toBe(studio);
+    expect(e.html.includes("Répondez à cet e-mail")).toBe(!studio);
+    if (studio) expect(e.html).toContain("+2250707070707"); else expect(e.html).not.toContain("+2250707070707");
+    const en = renderEmail(kind, { ...full, refundMinor: 13_500 }, "en");
+    expect(en.text.replace(/https\S+/g, "")).not.toMatch(/\{\w+\}|undefined|acompte|créneau/i);
+    expect(e.text).not.toMatch(/\{\w+\}|undefined/);
+  });
+
+  const money = (m: number) => formatMoney(m, "XOF", "fr");
+  it("shows what is left to pay", () => {
+    const e = renderEmail("booking_confirmed", full, "fr").text;
+    expect(e).toContain(`Acompte payé: ${money(13_500)}`);
+    expect(e).toContain(`À régler au studio: ${money(31_500)}`);
+    expect(e).toContain("Le reste est à régler au studio.");
+  });
+  it("asks for nothing more when the deposit was the whole price", () => {
+    const e = renderEmail("booking_confirmed", { ...full, depositMinor: 45_000 }, "fr").text;
+    expect(e).toContain(`Total réglé: ${money(45_000)}`);
+    expect(e).not.toContain("À régler");
+    expect(e).not.toContain("à régler");
+  });
+  it("mentions no deposit when there was none", () => {
+    for (const kind of ["booking_confirmed", "booking_reminder", "booking_cancelled"] as const) {
+      const e = renderEmail(kind, { ...full, depositMinor: 0 }, "fr").text;
+      expect(e).toContain(`Total: ${money(45_000)}`);
+      expect(e).not.toMatch(/acompte/i);
+    }
+    expect(renderEmail("booking_confirmed", { ...full, depositMinor: 0 }, "fr").text).toContain(`À régler au studio: ${money(45_000)}`);
+  });
+  it("never calls the 2 h session today: it can start after midnight", () =>
+    expect(renderEmail("booking_reminder_2h", full, "fr").text).not.toContain("Aujourd'hui"));
+  it("offers a reply only when someone would read it", () =>
+    expect(renderEmail("booking_confirmed", { ...full, canReply: false }, "fr").text).not.toContain("Répondez"));
+});
+
+describe("codes, digest, alerts and links", () => {
+  it("the code is shown once, large, from the studio", () => {
+    const e = renderLookupCodeEmail({ studioName: "Akan Music", code: "482913" }, "fr");
+    expect(e.html.split("482913").length - 1).toBe(1);
+    expect(e.html).toMatch(/font-size:39px[^>]*>482913</);
+    expect(e.html).not.toContain("/email/logo.png");
+  });
+  it("the digest counts the sessions and comes from Studio Booking", () => {
+    const row = { time: "10:00–13:00", room: "Cabine A", guest: "Awa", phone: null, pending: false };
+    const e = renderStudioDigestEmail({ studioName: "Akan Music", dayLabel: "samedi 9 janvier", rows: [row, row], dashboardUrl: "https://a.test/d" }, "fr");
+    expect(e.html).toContain(">2 sessions demain<");
+    expect(e.text).toContain("Samedi 9 janvier, Akan Music");
+    expect(e.html).toContain("/email/logo.png");
+  });
+  it("the platform admin gets no button, the studio does", () => {
+    const d = { studioName: "Akan Music", dashboardUrl: "https://a.test/d", rows: [{ reference: "R1", amount: "15 000 F", guest: "Awa" }] };
+    const studio = renderRefundAlertEmail({ ...d, audience: "studio" }, "fr");
+    const admin = renderRefundAlertEmail({ ...d, audience: "admin" }, "fr");
+    for (const e of [studio, admin]) { expect(e.html).toContain("R1"); expect(e.html).toContain("15 000 F"); }
+    expect(studio.html).toContain('href="https://a.test/d"');
+    expect(admin.html).not.toContain("https://a.test/d");
+    expect(admin.text).not.toContain("https://a.test/d");
   });
 });

@@ -8,8 +8,9 @@ import type { DepositStart } from "@/lib/payments/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Currency } from "@/lib/money";
 import { renderEmail, type BookingEmailData } from "@/lib/email/templates";
+import { sessionLabels, studioLogoUrl } from "@/lib/booking-email";
 import { sendBookingEmail } from "@/lib/email/send";
-import { clock, dayLabel, deadlineLabel } from "@/lib/format";
+import { deadlineLabel } from "@/lib/format";
 import { appUrl } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n";
 
@@ -73,7 +74,7 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   const studio = cat.studio;
   const locale = studio.locale === "en" ? "en" : "fr";
   const room = cat.rooms.find((r) => r.id === row.room_id)?.name ?? "";
-  const whenLabel = `${dayLabel(parsed.data.date, locale, "long")}, ${clock(result.plan.start, studio.timezone)}–${clock(result.plan.end, studio.timezone)}`;
+  const when = sessionLabels(result.plan.start, result.plan.end, studio.timezone, locale);
   const returnPath = `/reserver/retour?resa=${booking.id}`;
   let deposit: DepositStart;
   try {
@@ -81,7 +82,7 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
       bookingId: booking.id, reference: booking.reference, amountMinor: row.deposit_minor, currency: row.currency,
       guest: { name: row.guest_name, phone: row.guest_phone, email: row.guest_email },
       returnUrl: (await requestStudioOrigin()) + returnPath,
-      label: `${getDictionary(locale).booking.deposit} · ${room} · ${whenLabel}`, locale,
+      label: `${getDictionary(locale).booking.deposit} · ${room} · ${when.dateLabel}, ${when.timeLabel}`, locale,
     });
     const { error: payError } = await admin.from("payments").insert({
       studio_id: row.studio_id, booking_id: booking.id, provider: account.provider, amount_minor: row.deposit_minor,
@@ -99,7 +100,7 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   try {
     const data: BookingEmailData = {
       studioName: studio.name, reference: booking.reference,
-      room, whenLabel,
+      room, ...when, logoUrl: studioLogoUrl(studio.logo_path), canReply: Boolean(studio.contact_email), address: studio.address,
       depositMinor: row.deposit_minor, totalMinor: row.total_minor, currency: row.currency,
       guestName: row.guest_name, guestPhone: row.guest_phone,
       instructions: deposit.kind === "instructions" ? deposit.instructions : undefined,

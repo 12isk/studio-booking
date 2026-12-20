@@ -32,7 +32,7 @@ export async function startSignup(
   const sent = await deliver({
     fromName: fr.app.name, to, idempotencyKey: hash,
     content: renderLinkEmail({
-      heading: fr.app.name, subject: t.signupSubject, intro: t.signupIntro, cta: t.signupCta, url: invitationUrl(token), outro: t.signupOutro,
+      heading: t.signupTitle, subject: t.signupSubject, intro: t.signupIntro, cta: t.signupCta, url: invitationUrl(token), outro: t.signupOutro,
     }),
   });
   return sent === "sent" ? "sent" : "failed";
@@ -131,7 +131,7 @@ export async function inviteMember(
   const sent = await deliver({
     fromName: studio.name, to, idempotencyKey: hash,
     content: renderLinkEmail({
-      heading: studio.name, subject: fill(t.memberSubject, { studio: studio.name }), intro: fill(t.memberIntro, { studio: studio.name }),
+      heading: fill(t.memberTitle, { studio: studio.name }), subject: fill(t.memberSubject, { studio: studio.name }), intro: t.memberIntro,
       cta: t.memberCta, url: invitationUrl(token), outro: t.memberOutro,
     }),
   });

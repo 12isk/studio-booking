@@ -7,7 +7,7 @@ vi.mock("@/lib/email/send", () => ({ sendBookingEmail: vi.fn() }));
 vi.mock("@/lib/booking-email", () => ({
   bookingEmailContext: vi.fn(async () => ({
     to: "g@example.invalid", locale: "fr", replyTo: null, fromName: "S",
-    data: { studioName: "S", reference: "AB12", room: "A", whenLabel: "x", depositMinor: 0, totalMinor: 0,
+    data: { studioName: "S", reference: "AB12", room: "A", dateLabel: "x", timeLabel: "y", depositMinor: 0, totalMinor: 0,
       currency: "XOF", guestName: "G", guestPhone: null },
   })),
 }));

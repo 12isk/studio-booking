@@ -62,18 +62,18 @@ describe("toPendingDeposit", () => {
 
 describe("booking_confirmed email", () => {
   const data: BookingEmailData = {
-    studioName: "AKANMUSIK", reference: "AB12CD34", room: "Cabine A", whenLabel: "samedi 16 janvier, 10:00–13:00",
+    studioName: "AKANMUSIK", reference: "AB12CD34", room: "Cabine A", dateLabel: "samedi 16 janvier", timeLabel: "10:00–13:00",
     depositMinor: 0, totalMinor: 45_000, currency: "XOF", guestName: "Kader", guestPhone: null,
   };
   it("doesn't claim a deposit was received when there was none", () => {
     const fr = renderEmail("booking_confirmed", data, "fr");
-    expect(fr.text).not.toContain("Acompte reçu");
-    expect(fr.text).toContain("Votre session est confirmée.");
+    expect(fr.text).not.toMatch(/acompte/i);
+    expect(fr.text).toContain("Votre session est confirmée");
     const en = renderEmail("booking_confirmed", data, "en");
-    expect(en.text).not.toContain("Deposit received");
+    expect(en.text).not.toMatch(/deposit/i);
   });
   it("still says so when a deposit was paid", () => {
-    expect(renderEmail("booking_confirmed", { ...data, depositMinor: 13_500 }, "fr").text).toContain("Acompte reçu");
+    expect(renderEmail("booking_confirmed", { ...data, depositMinor: 13_500 }, "fr").text).toContain("Nous avons bien reçu votre acompte.");
   });
 });
 

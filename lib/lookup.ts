@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { toE164 } from "@/lib/booking";
 import { parseRange } from "@/lib/time";
 import type { Currency } from "@/lib/money";
+import { studioLogoUrl } from "@/lib/booking-email";
 import { renderLookupCodeEmail } from "@/lib/email/templates";
 import { sendBookingEmail } from "@/lib/email/send";
 import {
@@ -17,7 +18,7 @@ import {
 
 const MAX_ADDRESSES = 3;
 
-type LookupStudio = { id: string; name: string; country: string; locale: string | null; contact_email: string | null };
+type LookupStudio = { id: string; name: string; country: string; locale: string | null; contact_email: string | null; logo_path: string | null; address: string | null };
 
 /** Emails a code to the addresses on this phone's bookings at this studio. Whether or not the phone has
  *  bookings, it does the same visible work: one code row (nobody receives it when there is no address, so
@@ -44,7 +45,9 @@ export async function requestLookupCode(studio: LookupStudio, rawPhone: string):
   if (issueError) throw issueError;
   if (!issued || emails.length === 0) return { phone };
 
-  const content = renderLookupCodeEmail({ studioName: studio.name, code }, studio.locale === "en" ? "en" : "fr");
+  const content = renderLookupCodeEmail({
+    studioName: studio.name, code, logoUrl: studioLogoUrl(studio.logo_path), address: studio.address, canReply: Boolean(studio.contact_email),
+  }, studio.locale === "en" ? "en" : "fr");
   after(() => Promise.all(emails.map((to, i) => sendBookingEmail({
     studioId: studio.id, bookingId: null, kind: "lookup_code", to, replyTo: studio.contact_email,
     fromName: studio.name, content, idempotencyKey: `lookup:${id}:${i}`,
