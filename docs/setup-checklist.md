@@ -86,3 +86,11 @@ Do these in order. Never paste a code, a key or a QR code into the chat.
 
 - [ ] Vercel: add `PLATFORM_PAYMENT_NOTE` (Production), the text owners see under « Comment payer »: your Wave / Orange Money number and the name on it, or an `https://` payment link. Redeploy. Without it they read « Contactez-nous pour payer. ».
 - [ ] In `/admin`, set each paying studio's price and next payment date. A studio without a price is free: no reminder, never closed.
+
+Card payments (France), first in the Stripe sandbox, then again in live mode, all on **your own** account, not a studio's:
+
+- [ ] Settings → Billing → Customer portal: card update on, cancel **at period end**, plan changes off. Save (the portal doesn't open before the first save).
+- [ ] Settings → Billing → Subscriptions and emails: retry failed payments, then **cancel the subscription**. Turn on receipt emails.
+- [ ] Developers → Webhooks: endpoint `https://studio.12isk.xyz/api/webhooks/stripe-billing`, events from **your account**: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`. Put its secret on Vercel as `STRIPE_BILLING_WEBHOOK_SECRET`, then redeploy.
+- [ ] Localhost needs no webhook for a first payment (the way back from Stripe copies it). For renewals: `stripe listen --events checkout.session.completed,customer.subscription.updated,customer.subscription.deleted,invoice.paid --forward-to localhost:3000/api/webhooks/stripe-billing`, and its secret in `.env.local`.
+- [ ] Before the first live French studio: the platform's Stripe account is activated, and an accountant has answered about VAT and invoices.
