@@ -16,6 +16,10 @@ const FREE_DAYS = 30;
 /** Same 14 days as billing_suspend() and billing_try_reopen(). */
 export const closesOn = (due: Date) => new Date(due.getTime() + 14 * DAY);
 
+/** The day booking can close, as we announce it: never in the past, nor before the days of warning still owed. */
+export const closesFrom = (due: Date, now: Date, warningDays = 0) =>
+  new Date(Math.max(closesOn(due).getTime(), now.getTime() + warningDays * DAY));
+
 /** Stripe charges about an hour after the period ends, so a card is late only a day after the date. */
 const lateFrom = (b: Billing) => (b.card ? DAY : 0);
 

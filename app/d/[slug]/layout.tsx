@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, Clock, CreditCard, DoorOpen, Plus, ScrollText, Tag, Store, Undo2, Users } from "lucide-react";
+import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, Clock, CreditCard, DoorOpen, Plus, ReceiptText, ScrollText, Tag, Store, Undo2, Users } from "lucide-react";
 import { AdminBar } from "@/components/admin-bar";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
@@ -11,6 +11,7 @@ import { countPendingRequests } from "@/lib/requests";
 import { countRefundTasks } from "@/lib/refund-queue";
 import { brandOf, dashboardBrandCss } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
+import { BillingNotice } from "./abonnement/notice";
 
 const t = fr.cal;
 
@@ -25,13 +26,10 @@ export default function StudioLayout({ children, params }: LayoutProps<"/d/[slug
 
 async function StudioNotices({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { studio } = await getStudioContext(slug);
   return (
     <div className="overflow-hidden rounded-t-[15px] empty:hidden">
       <AdminBar params={params} />
-      {studio.status === "suspended" && (
-        <p role="status" className="border-b border-line bg-raised px-6 py-3 text-[14px]">{fr.closed.dashboard}</p>
-      )}
+      <BillingNotice slug={slug} />
     </div>
   );
 }
@@ -103,6 +101,7 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
         {ctx.role === "owner" && (
           <>
             <NavLink href={`${base}/paiement`} icon={<CreditCard size={16} strokeWidth={1.5} />}>{fr.payment.title}</NavLink>
+            <NavLink href={`${base}/abonnement`} icon={<ReceiptText size={16} strokeWidth={1.5} />}>{fr.billing.title}</NavLink>
             <NavLink href={`${base}/equipe`} icon={<Users size={16} strokeWidth={1.5} />}>{fr.team.title}</NavLink>
           </>
         )}
