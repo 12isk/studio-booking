@@ -9,12 +9,18 @@ const mfa = {
   enroll: vi.fn(async () => ({ data: { id: "f-new", totp: { qr_code: "data:image/svg+xml;utf-8,<svg/>", secret: "S" } }, error: null as null | { code: string } })),
   challengeAndVerify: vi.fn(async () => ({ data: {}, error: null as null | { code: string } })),
 };
+const calls: string[] = [];
+const rpc = vi.fn(async (fn: string) => {
+  calls.push(fn);
+  return fn === "admin_state" ? { data: state, error: null } : { data: null, error: confirmFails ? { code: "XX000" } : null };
+});
+let confirmFails = false;
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => { throw new Error(`REDIRECT ${to}`); }, notFound: () => { throw new Error("NOT_FOUND"); },
 }));
 vi.mock("@/lib/env", () => ({ appUrl: () => "https://app.test" }));
 vi.mock("@/lib/supabase/server", () => ({
-  createSessionClient: async () => ({ auth: { getUser: async () => ({ data: { user } }), mfa }, rpc: async () => ({ data: state, error: null }) }),
+  createSessionClient: async () => ({ auth: { getUser: async () => ({ data: { user } }), mfa }, rpc }),
 }));
 const { startSetup, verifyCode } = await import("@/app/admin/verification/actions");
 
@@ -23,7 +29,7 @@ const form = (o: Record<string, string>) => { const f = new FormData(); for (con
 const enter = (code: string, next?: string) => verifyCode({}, form({ factor: F, code, ...(next ? { next } : {}) }));
 
 beforeEach(() => {
-  user = { id: "u1" }; state = "needs_code"; factors = [];
+  user = { id: "u1" }; state = "needs_code"; factors = []; calls.length = 0; confirmFails = false;
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -38,6 +44,22 @@ describe("verifyCode", () => {
     await expect(enter("123456", "//evil.example")).rejects.toThrow(/^REDIRECT \/admin$/);
     await expect(enter("123456", "/connexion/nouveau-mot-de-passe")).rejects.toThrow("REDIRECT /connexion/nouveau-mot-de-passe");
     await expect(enter("123456", "/connexion")).rejects.toThrow(/^REDIRECT \/admin$/);
+  });
+  // Passkeys count from that moment. Supabase's own date moves at every code entry, so it can't be used.
+  it("records that the code was confirmed, only once Supabase has accepted it", async () => {
+    mfa.challengeAndVerify.mockImplementationOnce(async () => { calls.push("verify"); return { data: {}, error: null }; });
+    await expect(enter("123456")).rejects.toThrow("REDIRECT");
+    expect(calls).toEqual(["admin_state", "verify", "admin_code_confirmed"]);
+  });
+  it("records nothing for a wrong code", async () => {
+    mfa.challengeAndVerify.mockResolvedValueOnce({ data: {}, error: { code: "mfa_verification_failed" } });
+    await enter("123456");
+    expect(calls).toEqual(["admin_state"]);
+  });
+  it("still opens the admin when the record fails: only passkeys wait for the next code", async () => {
+    confirmFails = true;
+    await expect(enter("123456")).rejects.toThrow(/^REDIRECT \/admin$/);
+    expect(console.error).toHaveBeenCalled();
   });
   it.each(["12345", "1234567", "abcdef", ""])("refuses %j without asking Supabase", async (code) => {
     expect(await enter(code)).toEqual({ error: "wrong" });

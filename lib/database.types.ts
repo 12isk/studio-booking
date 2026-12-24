@@ -122,9 +122,9 @@ export type Database = {
         Relationships: []
       }
       platform_admins: {
-        Row: { user_id: string }
-        Insert: { user_id: string }
-        Update: { user_id?: string }
+        Row: { code_confirmed_at: string | null; code_factor_id: string | null; user_id: string }
+        Insert: { code_confirmed_at?: string | null; code_factor_id?: string | null; user_id: string }
+        Update: { code_confirmed_at?: string | null; code_factor_id?: string | null; user_id?: string }
         Relationships: []
       }
       refunds: {
@@ -290,6 +290,8 @@ export type Database = {
       }
       studio_is_live: { Args: { p_studio: string }; Returns: boolean }
       studio_is_public: { Args: { p_studio: string }; Returns: boolean }
+      admin_code_confirmed: { Args: Record<PropertyKey, never>; Returns: undefined }
+      admin_code_date: { Args: Record<PropertyKey, never>; Returns: string | null }
       admin_state: { Args: Record<PropertyKey, never>; Returns: string }
       admin_studios: {
         Args: Record<PropertyKey, never>

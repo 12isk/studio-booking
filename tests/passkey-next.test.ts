@@ -11,11 +11,12 @@ describe("showsPasskey", () => {
 describe("passkeyTooOld", () => {
   const at = (h: number) => `2027-01-01T0${h}:00:00Z`;
   it("is true when a passkey was added before the authenticator app, or at the same moment", () => {
-    expect(passkeyTooOld([at(3), at(1)], [at(2)])).toBe(true);
-    expect(passkeyTooOld([at(2)], [at(2)])).toBe(true);
+    expect(passkeyTooOld([at(3), at(1)], at(2))).toBe(true);
+    expect(passkeyTooOld([at(2)], at(2))).toBe(true);
   });
-  it("compares with the oldest app, like the database", () => expect(passkeyTooOld([at(3)], [at(4), at(2)])).toBe(false));
-  it("is false without passkeys", () => expect(passkeyTooOld([], [at(2)])).toBe(false));
+  it("is false when all came after", () => expect(passkeyTooOld([at(3), at(4)], at(2))).toBe(false));
+  it("is true when no confirmation is recorded, like the database", () => expect(passkeyTooOld([at(3)], null)).toBe(true));
+  it("is false without passkeys", () => expect(passkeyTooOld([], null)).toBe(false));
 });
 
 describe("passkeyCancelled", () => {

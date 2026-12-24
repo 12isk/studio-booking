@@ -35,7 +35,8 @@ const Entry = z.object({
 });
 
 export async function verifyCode(_: CodeState, form: FormData): Promise<CodeState> {
-  const { mfa } = (await listedAdmin()).auth;
+  const supabase = await listedAdmin();
+  const { mfa } = supabase.auth;
   const entry = Entry.safeParse({ factorId: form.get("factor"), code: form.get("code") });
   if (!entry.success) return { error: "wrong" };
   const { error } = await mfa.challengeAndVerify(entry.data);
@@ -44,5 +45,8 @@ export async function verifyCode(_: CodeState, form: FormData): Promise<CodeStat
     console.error("admin code", error.code);
     return { error: "failed" };
   }
+  // Passkeys count from the first code of this phone. Without the record they stay off, and the next code tries again.
+  const { error: unrecorded } = await supabase.rpc("admin_code_confirmed");
+  if (unrecorded) console.error("admin code date", unrecorded.code);
   redirect(adminNext(form.get("next") ?? undefined));
 }

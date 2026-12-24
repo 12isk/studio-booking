@@ -24,16 +24,17 @@ export default function SecurityPage() {
 
 async function Passkeys() {
   const { supabase } = await requireAdmin();
-  const [{ data: keys, error }, { data: factors }, { data: level }] = await Promise.all([
-    supabase.auth.passkey.list(), supabase.auth.mfa.listFactors(), supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+  const [{ data: keys, error }, { data: confirmedAt, error: noDate }, { data: level }] = await Promise.all([
+    supabase.auth.passkey.list(), supabase.rpc("admin_code_date"), supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
   if (error || !keys) {
     console.error("admin passkeys", error?.code);
     return <p role="alert" className="text-[14px] text-rec-ink">{t.failed}</p>;
   }
+  if (noDate) console.error("admin code date", noDate.code);
   // Supabase asks for the code itself (aal2) to add or remove a passkey; a passkey session doesn't have it.
   const canChange = level?.currentLevel === "aal2";
-  const old = passkeyTooOld(keys.map((k) => k.created_at), (factors?.totp ?? []).map((f) => f.updated_at));
+  const old = !noDate && passkeyTooOld(keys.map((k) => k.created_at), confirmedAt);
   return (
     <div className="space-y-8">
       <p className="text-[14px] leading-relaxed text-ink-2">{t.intro}</p>
