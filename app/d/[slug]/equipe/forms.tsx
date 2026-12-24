@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { cancelInvite, changeRole, invite, removeMember, type TeamState } from "./actions";
-import { inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { dangerBtn, inputCls, labelCls, primaryBtn } from "@/components/form-bits";
 import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 
@@ -73,7 +73,7 @@ export function MemberActions({ slug, user, email, role, you }: { slug: string; 
           <input type="hidden" name="user" value={user} />
           <p className="mb-3 text-[13px] text-ink-2">{you ? t.leaveWarning : fill(t.removeWarning, { email })}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <button disabled={changing || removing} className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-[13px] text-rec-ink disabled:opacity-60 max-md:h-11">{you ? t.leave : t.remove}</button>
+            <button disabled={changing || removing} className={dangerBtn}>{you ? t.leave : t.remove}</button>
             <Refused state={removed} />
           </div>
         </form>

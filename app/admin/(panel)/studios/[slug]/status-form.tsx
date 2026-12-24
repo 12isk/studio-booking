@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useId } from "react";
-import { inputCls, labelCls } from "@/components/form-bits";
+import { dangerBtn, inputCls, labelCls } from "@/components/form-bits";
 import { fr } from "@/lib/i18n/fr";
 import { reopenStudio, suspendStudio, type StatusState } from "./actions";
 
@@ -28,7 +28,7 @@ export function StatusForm({ slug, status }: { slug: string; status: "live" | "s
             </div>
           )}
           {state.error && <p role="alert" className="text-[13px] text-rec-ink">{t.errors[state.error]}</p>}
-          <button disabled={pending} className={`${confirm} ${live ? "text-rec-ink" : ""}`}>{live ? t.suspendConfirm : t.reopenConfirm}</button>
+          <button disabled={pending} className={live ? dangerBtn : confirm}>{live ? t.suspendConfirm : t.reopenConfirm}</button>
         </form>
       </details>
     </div>

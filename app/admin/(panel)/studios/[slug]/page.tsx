@@ -17,7 +17,7 @@ const lookup = (labels: Record<string, string>, key: string) => labels[key] ?? k
 export default function AdminStudioPage({ params }: PageProps<"/admin/studios/[slug]">) {
   return (
     <>
-      <PageHeader title={<Link href="/admin" className="underline-offset-4 hover:underline">{fr.admin.studios}</Link>} />
+      <PageHeader title={<Link href="/admin" className="inline-flex max-md:min-h-11 items-center underline-offset-4 hover:underline">{fr.admin.studios}</Link>} />
       <main className="max-w-[760px] px-6 py-8 md:px-8">
         <Suspense fallback={null}><Studio params={params} /></Suspense>
       </main>

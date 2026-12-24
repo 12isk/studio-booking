@@ -3,7 +3,7 @@
 export const PASSWORD_MIN = 8;
 const PASSWORD_MAX_BYTES = 72; // bcrypt's limit, enforced by Supabase too
 
-export type PasswordError = "tooShort" | "tooLong" | "mismatch" | "samePassword" | "weak" | "linkExpired" | "failed";
+export type PasswordError = "tooShort" | "tooLong" | "mismatch" | "samePassword" | "weak" | "linkExpired" | "needsCode" | "failed";
 
 /** Never trimmed: spaces are part of a password. */
 export function checkNewPassword(password: unknown, confirm: unknown): { ok: true; password: string } | { ok: false; error: PasswordError } {
@@ -19,5 +19,10 @@ const SUPABASE_ERRORS: Record<string, PasswordError> = {
   session_not_found: "linkExpired",
   session_expired: "linkExpired",
   reauthentication_needed: "linkExpired",
+  insufficient_aal: "needsCode",
 };
 export const passwordErrorKey = (code: string | undefined): PasswordError => SUPABASE_ERRORS[code ?? ""] ?? "failed";
+
+/** Supabase refuses a new password on an account with a phone code until this session has confirmed it (aal2). */
+export const mustConfirmCode = (factors: { status: string }[] | undefined, aal: string | null) =>
+  aal !== "aal2" && !!factors?.some((f) => f.status === "verified");

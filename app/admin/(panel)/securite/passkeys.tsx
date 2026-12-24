@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { primaryBtn } from "@/components/form-bits";
+import { dangerBtn, primaryBtn } from "@/components/form-bits";
 import { passkeyCancelled } from "@/lib/admin-rules";
 import { fr } from "@/lib/i18n/fr";
 import { removePasskey } from "@/lib/passkeys";
@@ -43,7 +43,7 @@ export function RemovePasskey({ id, name }: { id: string; name: string }) {
       <div className="mt-2 space-y-3 rounded-lg bg-raised p-4">
         <p className="text-[13px] text-ink-2">{t.removeWarning}</p>
         {note}
-        <button type="button" onClick={run} disabled={pending} className={`${small} border border-line-strong bg-surface text-rec-ink disabled:opacity-60`}>{t.removeConfirm}</button>
+        <button type="button" onClick={run} disabled={pending} className={dangerBtn}>{t.removeConfirm}</button>
       </div>
     </details>
   );

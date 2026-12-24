@@ -10,7 +10,7 @@ import { guestRefund, refundRuleLines, RefundRule } from "@/lib/guest-refund";
 import { localDateOf } from "@/lib/time";
 import { clock, dayLabel } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import { BookLink, pillCls, StudioHeader } from "@/components/studio-header";
+import { BookLink, dangerPill, StudioHeader } from "@/components/studio-header";
 import { cancelMyBooking, forgetMyData, signOut } from "./actions";
 import { LookupForm } from "./lookup-form";
 
@@ -93,7 +93,7 @@ async function MyBookings({ params, searchParams }: { params: Promise<{ host: st
                 <summary className={`${textLink} cursor-pointer list-none`}>{t.forget}</summary>
                 <p className="mt-3 text-[14px] text-ink-2">{t.forgetBody}</p>
                 <form action={forgetMyData} className="mt-4">
-                  <button type="submit" className="inline-flex h-11 items-center rounded-full border border-rec/40 px-5 text-[14px] text-rec-ink transition-colors duration-150 ease-studio hover:bg-rec/5">
+                  <button type="submit" className={dangerPill}>
                     {t.forgetConfirm}
                   </button>
                 </form>
@@ -145,7 +145,7 @@ function BookingItem({ b, i, now, t, locale, timeZone, studioRule }: {
           </p>
           <form action={cancelMyBooking} className="mt-4">
             <input type="hidden" name="bookingId" value={b.id} />
-            <button type="submit" className={`${pillCls} h-11 px-5 text-[14px]`}>{t.cancelConfirm}</button>
+            <button type="submit" className={dangerPill}>{t.cancelConfirm}</button>
           </form>
         </details>
       )}

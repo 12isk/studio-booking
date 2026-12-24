@@ -26,10 +26,10 @@ export const requireAdmin = cache(async () => {
   return { supabase, userId: user.id };
 });
 
-/** Where to go after the code: a page of the admin or a studio's dashboard, else the admin's first page. */
+/** Where to go after the code: a page of the admin or a studio's dashboard, the new password, else the admin's first page. */
 export function adminNext(next: unknown): string {
   const path = typeof next === "string" ? safeRedirectPath(next, appUrl()) : "/admin";
-  return /^\/(admin|d)\//.test(path) ? path : "/admin";
+  return /^\/(admin|d)\//.test(path) || path === "/connexion/nouveau-mot-de-passe" ? path : "/admin";
 }
 
 const date = (s: string | null) => (s ? new Date(s) : null);

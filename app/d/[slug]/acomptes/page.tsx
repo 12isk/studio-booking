@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { Phone } from "lucide-react";
 import { ResultNote } from "@/components/result-note";
+import { dangerBtn } from "@/components/form-bits";
 import { PageHeader } from "@/components/app-shell";
 import { RecDot } from "@/components/logo";
 import { getStudioContext } from "@/lib/dashboard";
@@ -103,7 +104,7 @@ async function Deposits({ params, searchParams }: { params: Promise<{ slug: stri
                   <summary className="inline-flex h-8 cursor-pointer list-none items-center rounded-lg px-2 text-[13px] text-ink-2 hover:bg-raised hover:text-ink [&::-webkit-details-marker]:hidden">{t.release}</summary>
                   <form action={releaseHold.bind(null, slug)} className="mt-1">
                     <input type="hidden" name="bookingId" value={d.bookingId} />
-                    <button className="h-8 rounded-lg border border-line px-3 text-[13px] text-rec-ink hover:bg-raised">{t.releaseConfirm}</button>
+                    <button className={dangerBtn}>{t.releaseConfirm}</button>
                   </form>
                 </details>
               )}

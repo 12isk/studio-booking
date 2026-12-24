@@ -13,8 +13,9 @@ export const fr = {
     passwordErrors: {
       tooShort: "8 caractères minimum.", tooLong: "Ce mot de passe est trop long.", mismatch: "Les deux mots de passe sont différents.",
       samePassword: "C'est déjà votre mot de passe. Choisissez-en un autre ou connectez-vous avec.", weak: "Mot de passe trop faible. Choisissez-en un plus difficile à deviner.",
-      linkExpired: "Ce lien n'est plus valable. Demandez-en un nouveau.", failed: "Enregistrement impossible. Réessayez.",
+      linkExpired: "Ce lien n'est plus valable. Demandez-en un nouveau.", needsCode: "Confirmez d'abord le code à 6 chiffres de votre application, puis choisissez votre nouveau mot de passe.", failed: "Enregistrement impossible. Réessayez.",
     },
+    confirmCode: "Confirmer mon code",
   },
   signup: {
     title: "Créer mon studio", subtitle: "Avec le code d'invitation que vous avez reçu.", code: "Code d'invitation", email: "Votre e-mail", submit: "Recevoir le lien",

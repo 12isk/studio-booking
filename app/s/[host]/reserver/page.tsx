@@ -219,7 +219,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
 /** A suspended studio: no steps, how to reach the studio, and the way to an existing booking. */
 function Closed({ studio }: { studio: PublicStudio }) {
   const dict = getDictionary(studio.locale === "en" ? "en" : "fr");
-  const contact = "underline underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink-2";
+  const contact = "inline-flex min-h-11 items-center underline underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink-2";
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
       <StudioMotion />
@@ -227,7 +227,7 @@ function Closed({ studio }: { studio: PublicStudio }) {
       <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pt-10 pb-16 md:pt-16">
         <h1 className="rise text-[32px] font-normal leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">{dict.closed.title}</h1>
         {(studio.contact_phone || studio.contact_email) && (
-          <div className="mt-6 space-y-2 text-[16px]">
+          <div className="mt-6 text-[16px]">
             <p className="text-ink-2">{dict.closed.contact}</p>
             {studio.contact_phone && <p><a href={`tel:${studio.contact_phone}`} className={`timecode ${contact}`}>{studio.contact_phone}</a></p>}
             {studio.contact_email && <p><a href={`mailto:${studio.contact_email}`} className={`break-all ${contact}`}>{studio.contact_email}</a></p>}

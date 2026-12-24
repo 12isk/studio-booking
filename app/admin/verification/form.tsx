@@ -45,7 +45,7 @@ export function SetupForm({ next }: { next?: string }) {
         <img src={state.qr} alt={t.qrAlt} width={184} height={184} />
       </div>
       <details>
-        <summary className="cursor-pointer py-2 text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">{t.noCamera}</summary>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center text-[13px] [&::-webkit-details-marker]:hidden text-ink-2 underline-offset-4 hover:text-ink hover:underline">{t.noCamera}</summary>
         <p className="timecode mt-2 select-all break-all rounded-lg bg-raised p-3 text-[13px]">{state.secret}</p>
       </details>
       <CodeForm factorId={state.factorId} next={next} />

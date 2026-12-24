@@ -36,6 +36,8 @@ describe("verifyCode", () => {
   it("goes back to the page that asked for it, on this site only", async () => {
     await expect(enter("123456", "/admin/securite")).rejects.toThrow("REDIRECT /admin/securite");
     await expect(enter("123456", "//evil.example")).rejects.toThrow(/^REDIRECT \/admin$/);
+    await expect(enter("123456", "/connexion/nouveau-mot-de-passe")).rejects.toThrow("REDIRECT /connexion/nouveau-mot-de-passe");
+    await expect(enter("123456", "/connexion")).rejects.toThrow(/^REDIRECT \/admin$/);
   });
   it.each(["12345", "1234567", "abcdef", ""])("refuses %j without asking Supabase", async (code) => {
     expect(await enter(code)).toEqual({ error: "wrong" });

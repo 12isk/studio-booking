@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkNewPassword, passwordErrorKey } from "@/lib/password";
+import { checkNewPassword, mustConfirmCode, passwordErrorKey } from "@/lib/password";
 
 describe("checkNewPassword", () => {
   it("takes a long enough password typed twice, spaces included", () => {
@@ -30,4 +30,18 @@ describe("passwordErrorKey", () => {
     expect(passwordErrorKey("something_else")).toBe("failed");
     expect(passwordErrorKey(undefined)).toBe("failed");
   });
+});
+
+describe("an account protected by a phone code", () => {
+  const verified = [{ status: "verified" }];
+  it("must confirm the code before choosing a password", () => {
+    expect(mustConfirmCode(verified, "aal1")).toBe(true);
+    expect(mustConfirmCode(verified, null)).toBe(true);
+  });
+  it("goes straight to the form once confirmed, or without a phone code", () => {
+    expect(mustConfirmCode(verified, "aal2")).toBe(false);
+    expect(mustConfirmCode([{ status: "unverified" }], "aal1")).toBe(false);
+    expect(mustConfirmCode(undefined, "aal1")).toBe(false);
+  });
+  it("is told so if Supabase refuses the password anyway", () => expect(passwordErrorKey("insufficient_aal")).toBe("needsCode"));
 });

@@ -9,6 +9,10 @@ import { coverPublicUrl } from "@/lib/studio-page";
 export const pillCls =
   "inline-flex shrink-0 items-center justify-center rounded-full brand-fill font-medium tracking-[-0.01em] transition-[background-color,transform] duration-150 ease-studio hover:brand-fill-hover active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#080808]";
 
+/** dangerBtn (form-bits) in the public pages' pill shape. */
+export const dangerPill =
+  "inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-danger px-5 text-[14px] font-medium tracking-[-0.01em] text-on-danger transition-[background-color,transform] duration-150 ease-studio hover:bg-danger-hover active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#080808]";
+
 export function BookLink({ className, children }: { className: string; children: ReactNode }) {
   return <Link href="/reserver" className={`${pillCls} ${className}`}>{children}</Link>;
 }

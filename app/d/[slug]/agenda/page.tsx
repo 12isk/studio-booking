@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { CalendarPlus } from "lucide-react";
 import { ResultNote } from "@/components/result-note";
+import { dangerBtn } from "@/components/form-bits";
 import { PageHeader } from "@/components/app-shell";
 import { getStudioContext } from "@/lib/dashboard";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -59,7 +60,7 @@ async function Agenda({ params, searchParams }: { params: Promise<{ slug: string
         <summary className={summary}>{t.regenerate}</summary>
         <form action={regenerateIcsLink.bind(null, slug)} className="mt-3 space-y-3 rounded-xl border border-line bg-surface p-4">
           <p className="text-[14px] text-ink-2">{t.regenerateWarning}</p>
-          <button className="h-9 rounded-full brand-fill px-4 text-[14px] transition-colors duration-150 ease-studio hover:brand-fill-hover">{t.regenerateConfirm}</button>
+          <button className={dangerBtn}>{t.regenerateConfirm}</button>
         </form>
       </details>
     </>

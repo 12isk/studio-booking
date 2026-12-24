@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ChevronLeft, Phone } from "lucide-react";
+import { dangerBtn } from "@/components/form-bits";
 import { PageHeader } from "@/components/app-shell";
 import { ResultNote } from "@/components/result-note";
 import { getStudioContext } from "@/lib/dashboard";
@@ -27,7 +28,6 @@ export default function BookingPage({ params, searchParams }: PageProps<"/d/[slu
 }
 
 const field = "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink focus-visible:border-ink focus-visible:outline-none";
-const danger = "h-9 rounded-lg border border-line px-3 text-[14px] text-rec-ink transition-colors duration-150 ease-studio hover:bg-raised";
 const summary = "inline-flex h-9 cursor-pointer list-none items-center rounded-lg border border-line-strong px-3 text-[14px] text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink [&::-webkit-details-marker]:hidden";
 
 async function Booking({ params, searchParams }: { params: Promise<{ slug: string; ref: string }>; searchParams: Promise<Search> }) {
@@ -142,7 +142,7 @@ async function Booking({ params, searchParams }: { params: Promise<{ slug: strin
                     <textarea name="reason" maxLength={300} rows={2} className={field} />
                   </label>
                   {paid && <p className="text-[13px] text-ink-2">{(byCard ? t.refundNoteCard : t.refundNote).replace("{amount}", money(paid.amount_minor))}</p>}
-                  <button className={danger}>{can.decline ? t.declineConfirm : t.cancelConfirm}</button>
+                  <button className={dangerBtn}>{can.decline ? t.declineConfirm : t.cancelConfirm}</button>
                 </form>
               </details>
             )}

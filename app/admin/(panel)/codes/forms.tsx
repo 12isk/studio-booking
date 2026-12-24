@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useId } from "react";
 import { CopyLink } from "@/components/copy-link";
-import { inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { dangerBtn, inputCls, labelCls, primaryBtn } from "@/components/form-bits";
 import { fr } from "@/lib/i18n/fr";
 import { cancelCode, createCode, type CancelState, type CreateState } from "./actions";
 
@@ -44,7 +44,7 @@ export function CancelCode({ id, name }: { id: string; name: string }) {
         <input type="hidden" name="id" value={id} />
         <p className="text-[13px] text-ink-2">{t.cancelWarning}</p>
         {state.error && <p role="alert" className="text-[13px] text-rec-ink">{t.errors[state.error]}</p>}
-        <button disabled={pending} className={`${small} border border-line-strong bg-surface text-rec-ink disabled:opacity-60`}>{t.cancelConfirm}</button>
+        <button disabled={pending} className={dangerBtn}>{t.cancelConfirm}</button>
       </form>
     </details>
   );

@@ -14,8 +14,9 @@ export const en: Dictionary = {
     passwordErrors: {
       tooShort: "At least 8 characters.", tooLong: "This password is too long.", mismatch: "The two passwords don't match.",
       samePassword: "This is already your password. Choose another one or sign in with it.", weak: "Password too weak. Choose one that is harder to guess.",
-      linkExpired: "This link is no longer valid. Request a new one.", failed: "Could not save. Try again.",
+      linkExpired: "This link is no longer valid. Request a new one.", needsCode: "First confirm the 6-digit code from your app, then choose your new password.", failed: "Could not save. Try again.",
     },
+    confirmCode: "Confirm my code",
   },
   signup: {
     title: "Create my studio", subtitle: "With the invitation code you received.", code: "Invitation code", email: "Your email", submit: "Send me the link",
