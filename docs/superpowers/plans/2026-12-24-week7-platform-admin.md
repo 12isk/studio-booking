@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (native execution, then one fresh Opus review of the whole branch; fix its Important findings). Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** The platform owner signs in with a second factor, sees every studio and what needs attention, opens any studio's dashboard to help, creates invitation codes, and can close a studio's online booking without stranding its guests.
+**Goal:** The platform owner signs in with a passkey, or a password and a phone code, sees every studio and what needs attention, opens any studio's dashboard to help, creates invitation codes, and can close a studio's online booking without stranding its guests.
 
-**Architecture:** `/admin` on the app host. The database decides who is an admin: `is_platform_admin()` starts requiring a session verified with a phone app code (`aal2`), so every existing policy and function that already trusts it follows. Admin reads and actions are security-definer functions that check it themselves and write `admin_log`. A suspended studio stays publicly readable, but the database refuses new online bookings for it.
+**Architecture:** `/admin` on the app host. The database decides who is an admin: `is_platform_admin()` starts requiring a strong session (phone app code, or a trusted passkey), so every existing policy and function that already trusts it follows. Admin reads and actions are security-definer functions that check it themselves and write `admin_log`. A suspended studio stays publicly readable, but the database refuses new online bookings for it.
 
 **Tech Stack:** Next.js 16 server actions, Supabase Postgres + Auth (TOTP, passkeys), Zod 4, Vitest. No new dependency.
 
@@ -15,10 +15,10 @@
 Chosen by the user, 2026-12-24:
 1. **Support access:** everything the owner can do, with a permanent banner, and each visit recorded.
 2. **Suspension:** the page stays up with booking closed. Guests still find and cancel bookings; the owner still handles existing ones.
-3. **Protection:** password + phone app code, plus a passkey.
+3. **Protection:** a passkey alone, or password + phone app code.
 
 Set by this plan (tell the user if one proves wrong):
-4. **The passkey replaces the password, never the code.** Supabase passkeys are a sign-in method, not a second factor, and its docs only ask for a signed-in session to register one. If a passkey alone opened the admin, someone with a stolen password could add their own and skip the code. The rule is therefore only `aal2`, whatever came first.
+4. **A passkey opens the admin alone; a password always needs the phone code** (approved by the user 2026-12-24, replacing "the code at every sign-in"). Checked in the Supabase Auth source, v2.200.0, the version the project runs: once an account has a verified phone code, adding or removing a passkey and changing the password all need an `aal2` session (`requirePasskeyManagementAAL`), so a stolen password can't add one. A passkey session itself is only `aal1` with `amr` method `passkey`, so the database reads `amr`. The gap left is a passkey added while the account had no phone code (before set-up, or after a lost phone): if the account has any passkey older than its phone code, passkeys don't count and the code is asked.
 5. Admins who aren't members of a studio get the `owner` role there. Where they are members, nothing changes and nothing is logged.
 6. A visit is logged at most once an hour per admin and studio.
 7. Only a studio that has been online can be suspended. Reopening it goes back through the existing go-live check.
@@ -40,7 +40,7 @@ Set by this plan (tell the user if one proves wrong):
 
 ## Review Focus
 
-1. **A stolen password:** the thief signs in and calls the database directly, without the site. No other studio's rows, no admin function. Test: Task 1 SQL.
+1. **A stolen password:** the thief signs in and calls the database directly, without the site. No other studio's rows, no admin function, even when the account has a passkey on file. A passkey added before the phone code opens nothing. Test: Task 1 SQL.
 2. **A guest has the slot picker open when the studio is suspended:** pages are cached for minutes, so the database refuses the hold and the guest reads that booking is closed, not a generic error. Tests: Tasks 1 and 4.
 3. **A guest is paying when the studio is suspended:** the payment still confirms the booking. Test: Task 1 SQL.
 4. **A cancelled code whose email link was already sent:** the link must stop working too. Test: Task 1 SQL.
@@ -73,7 +73,7 @@ Set by this plan (tell the user if one proves wrong):
 **Files:** Create `supabase/migrations/20261224200000_v13_platform_admin.sql`, `supabase/tests/platform_admin.sql`. Modify `lib/database.types.ts`.
 
 **Produces** (all callable by `authenticated`; each raises `not_allowed` / 42501 unless `is_platform_admin()`, except `admin_state`):
-- `admin_state() returns text`: `'none'` (not in `platform_admins`), `'needs_code'` (listed, session not `aal2`), `'ok'`.
+- `admin_state() returns text`: `'none'` (not in `platform_admins`), `'needs_code'` (listed, session not strong), `'ok'`.
 - `admin_studios() returns table (id uuid, slug text, name text, status studio_status, country text, created_at timestamptz, went_live_at timestamptz, onboarding_step text, onboarding_step_at timestamptz, done_for_you boolean, contact_email text, owner_emails text[], last_booking_at timestamptz, upcoming int, overdue_refunds int)`. `upcoming` = `pending_approval` + `confirmed` starting after now; `last_booking_at` = newest `created_at` not in `hold`/`expired`.
 - `admin_log_entries(p_studio uuid) returns table (action text, detail text, admin_email text, created_at timestamptz)`: newest 50.
 - `admin_note_visit(p_studio uuid) returns void`
@@ -83,10 +83,12 @@ Set by this plan (tell the user if one proves wrong):
 - `admin_codes() returns table (id uuid, code text, note text, created_at timestamptz, expires_at timestamptz, claimed boolean, studio_slug text)`: newest 100.
 - Table `admin_log (id uuid, admin_id uuid → auth.users on delete set null, studio_id uuid → studios on delete set null, action text check in ('visit','suspend','reopen','create_code','cancel_code'), detail text, created_at)`, indexed on `(studio_id, created_at desc)`.
 
-- [ ] **Step 1: Write `supabase/tests/platform_admin.sql`** in the style of `onboarding.sql` (own users and studios, ends by raising RESULT). `act_as(u, aal)` puts `aal` in the claims. Expected header:
+- [ ] **Step 1: Write `supabase/tests/platform_admin.sql`** in the style of `onboarding.sql` (own users and studios, ends by raising RESULT). `act_as(u, aal, method)` puts `aal` and `amr` in the claims. Expected header:
 
 ```
 state:none/needs_code/ok
+passkey_alone:ok passkey_reads_other_studio:1 password_with_passkey_on_file:needs_code
+passkey_no_phone_code:needs_code passkey_unverified_code:needs_code passkey_older_than_code:needs_code no_amr:needs_code
 aal1_reads_other_studio:0 aal1_updates_other:0 aal1_functions:denied stranger_functions:denied
 aal1_member_keeps_own_studio:ok aal2_reads_other_studio:1
 visit_twice:1_row visit_after_1h:2_rows
@@ -101,9 +103,9 @@ log_direct_read:denied log_direct_write:denied
 
 - [ ] **Step 2: Run it before the migration** with the MCP's `execute_sql`. Expected: fails with `function public.admin_state() does not exist`.
 - [ ] **Step 3: Write the migration.**
-  - `is_platform_admin()`: the current check `and (select auth.jwt()->>'aal') = 'aal2'`. `is_member` and `is_owner` follow without a change.
+  - `is_platform_admin()`: the current check, and either `aal` is `aal2`, or `amr` has `passkey`, the account has a verified factor, and none of its passkeys is older than that factor. `is_member` and `is_owner` follow without a change.
   - `studio_is_public(p_studio uuid)`: status `live`, or `suspended` with `went_live_at is not null`. It replaces the condition in `studios_public_read` (inline there, no function call) and in the four catalog `*_public_read` policies. `studio_is_live` stays as it is, so `busy_ranges` returns nothing for a suspended studio. Grant execute to `anon, authenticated`, like `studio_is_live`.
-  - Trigger `bookings_studio_open` before insert on `bookings`, `when (new.source = 'online')`: raises `studio_closed` unless the studio is live; reads it `for share`, so a suspension and a hold can't cross. It applies to the service role too.
+  - Trigger `bookings_studio_open` before insert on `bookings`, `when (new.source = 'online')`: raises `studio_closed` when the studio is suspended (not "unless live": a draft has no public page, and the SQL tests book in drafts); reads it `for share`, so a suspension and a hold can't cross. It applies to the service role too.
   - `admin_cancel_code` sets `expires_at = now()` on the code and on its `invitations` with `accepted_at is null`.
   - `create_signup_code` stays revoked; `admin_create_code` calls it as definer.
 - [ ] **Step 4: Apply it, run the new SQL test, then `rls_guards.sql`, `onboarding.sql`, `stripe.sql`, `guest_cancel.sql`, `requests_cancellations.sql`.** Expected: each RESULT equals its file header.
@@ -128,7 +130,8 @@ log_direct_read:denied log_direct_write:denied
   - No verified factor: a button « Configurer mon application ». The action removes unverified leftovers, calls `mfa.enroll({ factorType: "totp" })`, and returns the QR code and the secret as text (same phone, or no camera). Opening the page must not enrol: a refresh would make a new secret.
   - Verified factor: one 6-digit field, `inputMode="numeric"`, `autoComplete="one-time-code"`.
   - Both submit to `verifyCode(factorId, code)`: `/^\d{6}$/` after removing spaces, then `mfa.challengeAndVerify`, then redirect to `/admin`. Wrong code: « Code incorrect. Attendez le suivant et réessayez. »
-- [ ] **Step 5: Lost phone, in `docs/setup-checklist.md`:** sign in to the Supabase dashboard, remove the account's factor there, sign in to the app and set up again at once. Recommend scanning the QR code on two devices. Mention that confirming a code may sign out the account's other sessions.
+  - `?next=` (through `safeRedirectPath`) is where to go after; with it, an `ok` session that is only `aal1` (a passkey) gets the code form instead of the redirect, because Supabase asks for `aal2` to manage passkeys.
+- [ ] **Step 5: Lost phone, in `docs/setup-checklist.md`:** sign in to the Supabase dashboard, remove the account's factor there, sign in to the app and set up again at once, then remove the old passkeys and add them again (they are older than the new code, so they no longer open the admin alone). Recommend scanning the QR code on two devices. Mention that confirming a code may sign out the account's other sessions.
 - [ ] **Step 6: Run tests, lint, typecheck, build in parallel.** Expected: all pass. Commit `feat: second factor for the platform admin`.
 
 ---
@@ -197,8 +200,8 @@ log_direct_read:denied log_direct_write:denied
 
 - [ ] **Step 1: Failing test** for `showsPasskey(next: string | undefined): boolean` in `lib/admin-rules.ts`: true for `/admin` and `/admin/codes`; false for `undefined`, `/d`, `/administrer`.
 - [ ] **Step 2: Implement; run.** Expected: PASS.
-- [ ] **Step 3: `/admin/securite`** (behind `requireAdmin()`): lists passkeys (name, added, last used), adds one with `registerPasskey()`, removes one after a confirmation. These calls run in the browser with `createBrowserSupabase()`.
-- [ ] **Step 4: `/connexion?next=/admin`** gets « Continuer avec une clé d'accès », calling `signInWithPasskey()`, then a full page load of `next` through `safeRedirectPath`. `/admin` then asks for the phone code. Studio owners never see the button. Cancelling the prompt shows nothing; other failures: « La clé d'accès n'a pas fonctionné. Utilisez votre mot de passe. »
+- [ ] **Step 3: `/admin/securite`** (behind `requireAdmin()`; an `aal1` session is sent to `/admin/verification?next=/admin/securite` when it wants to change something): lists passkeys (name, added, last used), adds one with `registerPasskey()`, removes one after a confirmation. These calls run in the browser with `createBrowserSupabase()`.
+- [ ] **Step 4: `/connexion?next=/admin`** gets « Continuer avec une clé d'accès », calling `signInWithPasskey()`, then a full page load of `next` through `safeRedirectPath`. `/admin` opens directly. Studio owners never see the button. Cancelling the prompt shows nothing; other failures: « La clé d'accès n'a pas fonctionné. Utilisez votre mot de passe. »
 - [ ] **Step 5: Checks in parallel, then commit** `feat: passkey sign-in for the platform admin`.
 
 ---
@@ -210,4 +213,4 @@ log_direct_read:denied log_direct_write:denied
 - [ ] While it is suspended: its page, `/reserver` and `/mes-reservations` at 375 px and 1440 px. Submit a booking form opened before the suspension: it says booking is closed. Reopen it and check the buttons return at once.
 - [ ] Final Opus review of the branch; fix Important findings test-first.
 - [ ] Update `CLAUDE.md` (layout, database guards, Pending), the vault hub, `Platform Admin & Billing.md`, `Build Log.md`, and tick « Platform admin » in `8-Week Plan.md`.
-- [ ] Ask before pushing. After the deployment, **the user** adds a passkey on the live site, signs out, signs in with it, and confirms the phone code is still asked.
+- [ ] Ask before pushing. After the deployment, **the user** adds a passkey on the live site, signs out, signs in with it, and confirms the admin opens without a code; then signs in with the password and confirms the code is asked.
