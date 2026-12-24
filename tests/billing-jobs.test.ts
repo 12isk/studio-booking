@@ -32,7 +32,7 @@ const respond = (c: Call): Reply => {
   return { data: arg(c, "not")?.[0] === "auto_suspended_at" ? closed : subs };
 };
 const getUserById = vi.fn(async (id: string) => ({ data: { user: { email: `${id}@example.invalid` } }, error: null }));
-const run = (refresh?: (id: string) => Promise<void>) => runBilling(NOW, { ...db.client, auth: { admin: { getUserById } } } as unknown as Admin, refresh);
+const run = (refresh?: Parameters<typeof runBilling>[2]) => runBilling(NOW, { ...db.client, auth: { admin: { getUserById } } } as unknown as Admin, refresh);
 const updates = () => db.calls.filter((c) => first(c) === "update");
 const rpcs = (name: string) => db.calls.filter((c) => c.table === `rpc:${name}`).map((c) => arg(c, "args")![0]);
 

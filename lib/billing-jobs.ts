@@ -13,6 +13,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 const COLUMNS = `studio_id, ${BILLING_COLUMNS}, reminder_stage, reminder_for, reminder_at` as const;
 const SOON = 5 * 86_400_000;
 type Studio = { id: string; slug: string; name: string; currency: string; timezone: string };
+type RefreshCard = (admin: AdminClient, studioId: string) => Promise<void>;
 type Outcome = "reminded" | "closed" | null;
 
 const read = async (admin: AdminClient, id: string) => {
@@ -28,7 +29,7 @@ const stageOf = (row: Row, now: Date) =>
 /** Reminds owners about their subscription, closes online booking after 14 unpaid days, and reopens what can be.
  *  `refreshCard` asks Stripe before anything happens to a studio that pays by card; without it they are left alone. */
 export async function runBilling(
-  now: Date, admin: AdminClient = createAdminClient(), refreshCard?: (studioId: string) => Promise<void>,
+  now: Date, admin: AdminClient = createAdminClient(), refreshCard?: RefreshCard,
 ): Promise<{ reminded: number; closed: number }> {
   const count = { reminded: 0, closed: 0 };
   const { data: rows, error } = await admin.from("subscriptions").select(COLUMNS)
@@ -56,11 +57,11 @@ export async function runBilling(
   return count;
 }
 
-async function one(admin: AdminClient, studio: Studio, seen: Row, now: Date, refreshCard?: (id: string) => Promise<void>): Promise<Outcome> {
+async function one(admin: AdminClient, studio: Studio, seen: Row, now: Date, refreshCard?: RefreshCard): Promise<Outcome> {
   let row = seen;
   if (toBilling(row).card) {
     if (!refreshCard) return null;
-    await refreshCard(studio.id);
+    await refreshCard(admin, studio.id);
     const fresh = await read(admin, studio.id);
     if (!fresh) return null;
     row = fresh;

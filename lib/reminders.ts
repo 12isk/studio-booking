@@ -11,6 +11,7 @@ import { runAccountChecks } from "@/lib/payments/stripe-account";
 import { runSetupReminders } from "@/lib/onboarding-reminders";
 import { runRefundAlerts } from "@/lib/refund-alerts";
 import { runBilling } from "@/lib/billing-jobs";
+import { refreshCard } from "@/lib/payments/stripe-billing";
 import { appUrl } from "@/lib/env";
 import type { Locale } from "@/lib/i18n";
 
@@ -189,7 +190,7 @@ export async function runTick(now = new Date(), only?: "stripe"): Promise<TickRe
     runAccountChecks(now),
     runCheckouts(now),
     runRefunds(now),
-    mails ? runBilling(now) : { reminded: 0, closed: 0 },
+    mails ? runBilling(now, undefined, refreshCard) : { reminded: 0, closed: 0 },
   ]);
   const val = <T,>(r: PromiseSettledResult<T>, name: string, fallback: T): T => {
     if (r.status === "fulfilled") return r.value;

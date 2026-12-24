@@ -424,6 +424,10 @@ export const fr = {
       warning: { subject: "La réservation en ligne va fermer", text: "Sans paiement, la réservation en ligne fermera à partir du {closes} pour {studio}. Les réservations existantes restent valables." },
       closed: { subject: "La réservation en ligne est fermée", text: "L'abonnement est impayé pour {studio}. La réservation rouvre dès réception du paiement. Les réservations existantes restent valables." },
     },
+    double: {
+      title: "Deuxième abonnement annulé", text: "{studio} avait déjà un abonnement ({kept}). Le deuxième ({extra}) est annulé. S'il a été payé, remboursez-le dans Stripe.",
+      cta: "Ouvrir dans Stripe", outro: "Le premier abonnement continue.",
+    },
     admin: {
       notYet: "Disponible une fois le studio en ligne.", byCard: "Payé par carte. Pour changer le tarif, annulez d'abord l'abonnement dans Stripe.",
       edit: "Modifier le tarif", amount: "Montant par mois ({currency})", amountHint: "Laissez vide pour un studio gratuit.", due: "Prochain paiement", save: "Enregistrer",
