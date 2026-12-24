@@ -115,6 +115,12 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["payments"]["Insert"]>
         Relationships: []
       }
+      admin_log: {
+        Row: { action: string; admin_id: string | null; created_at: string; detail: string | null; id: string; studio_id: string | null }
+        Insert: { action: string; admin_id?: string | null; created_at?: string; detail?: string | null; id?: string; studio_id?: string | null }
+        Update: Partial<Database["public"]["Tables"]["admin_log"]["Insert"]>
+        Relationships: []
+      }
       platform_admins: {
         Row: { user_id: string }
         Insert: { user_id: string }
@@ -283,6 +289,30 @@ export type Database = {
         Returns: { created_at: string; email: string; role: Database["public"]["Enums"]["member_role"]; user_id: string }[]
       }
       studio_is_live: { Args: { p_studio: string }; Returns: boolean }
+      studio_is_public: { Args: { p_studio: string }; Returns: boolean }
+      admin_state: { Args: Record<PropertyKey, never>; Returns: string }
+      admin_studios: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          contact_email: string | null; country: string; created_at: string; done_for_you: boolean; id: string
+          last_booking_at: string | null; name: string; onboarding_step: string; onboarding_step_at: string | null
+          overdue_refunds: number; owner_emails: string[]; slug: string
+          status: Database["public"]["Enums"]["studio_status"]; upcoming: number; went_live_at: string | null
+        }[]
+      }
+      admin_log_entries: {
+        Args: { p_studio: string }
+        Returns: { action: string; admin_email: string | null; created_at: string; detail: string | null }[]
+      }
+      admin_codes: {
+        Args: Record<PropertyKey, never>
+        Returns: { claimed: boolean; code: string; created_at: string; expires_at: string; id: string; note: string | null; studio_slug: string | null }[]
+      }
+      admin_note_visit: { Args: { p_studio: string }; Returns: undefined }
+      admin_suspend_studio: { Args: { p_reason: string; p_studio: string }; Returns: undefined }
+      admin_reopen_studio: { Args: { p_studio: string }; Returns: undefined }
+      admin_create_code: { Args: { p_note: string }; Returns: string }
+      admin_cancel_code: { Args: { p_code: string }; Returns: undefined }
       regenerate_ics_token: { Args: { p_studio: string }; Returns: string }
       due_reminder_candidates: {
         Args: { p_now: string; p_limit: number }
