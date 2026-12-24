@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { primaryBtn } from "@/components/form-bits";
 import { passkeyCancelled } from "@/lib/admin-rules";
 import { fr } from "@/lib/i18n/fr";
+import { removePasskey } from "@/lib/passkeys";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 const t = fr.admin.passkeys;
@@ -35,7 +36,7 @@ export function AddPasskey() {
 }
 
 export function RemovePasskey({ id, name }: { id: string; name: string }) {
-  const { run, pending, note } = usePasskeyCall((auth) => auth.passkey.delete({ passkeyId: id }));
+  const { run, pending, note } = usePasskeyCall((auth) => removePasskey(auth, id));
   return (
     <details>
       <summary aria-label={`${t.remove} ${name}`} className={`${small} -ml-3 inline-flex cursor-pointer list-none items-center text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink [&::-webkit-details-marker]:hidden`}>{t.remove}</summary>

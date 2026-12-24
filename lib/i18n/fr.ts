@@ -399,7 +399,7 @@ export const fr = {
     passkeys: {
       intro: "Une clé d'accès ouvre l'administration avec votre empreinte, votre visage ou le code de votre appareil, sans mot de passe ni code à 6 chiffres. Gardez-la sur un appareil que vous êtes seul à déverrouiller.",
       list: "Vos clés d'accès", empty: "Aucune clé d'accès.", unnamed: "Clé d'accès", added: "Ajoutée le {date}", used: "Utilisée le {date}", neverUsed: "Jamais utilisée",
-      add: "Ajouter une clé d'accès", remove: "Supprimer", removeWarning: "Cette clé n'ouvrira plus l'administration. Supprimez-la aussi de votre appareil.", removeConfirm: "Supprimer cette clé",
+      add: "Ajouter une clé d'accès", remove: "Supprimer", removeWarning: "Cette clé n'ouvrira plus l'administration et vos autres appareils seront déconnectés. Supprimez-la aussi de votre appareil.", removeConfirm: "Supprimer cette clé",
       old: "Une de vos clés est plus ancienne que votre application de codes : le code à 6 chiffres reste demandé. Supprimez cette clé, puis ajoutez-la de nouveau.",
       needsCode: "Pour ajouter ou supprimer une clé, confirmez d'abord votre code à 6 chiffres.", enterCode: "Saisir le code", failed: "L'action a échoué. Réessayez.",
       signIn: "Continuer avec une clé d'accès", signInFailed: "La clé d'accès n'a pas fonctionné. Utilisez votre mot de passe.",

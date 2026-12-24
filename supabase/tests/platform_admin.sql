@@ -1,10 +1,10 @@
--- The platform admin's rights and log, suspended studios, and cancelled codes (v13_platform_admin).
+-- The platform admin's rights and log, suspended studios, and cancelled codes (v13_platform_admin, v13_passkey_after_code).
 -- Uses its own users and studios. Run against any database (e.g. Supabase SQL editor or the MCP).
 -- Everything rolls back: the block always ends by raising RESULT with the outcomes.
 -- concat() keeps a NULL visible as an empty value instead of wiping RESULT.
 -- Expected:
 --   state:none/needs_code/ok
---   passkey_alone:ok passkey_reads_other_studio:1 password_with_passkey_on_file:needs_code
+--   passkey_added_during_setup:needs_code passkey_alone:ok passkey_reads_other_studio:1 password_with_passkey_on_file:needs_code
 --   passkey_no_phone_code:needs_code passkey_unverified_code:needs_code passkey_older_than_code:needs_code no_amr:needs_code
 --   aal1_reads_other_studio:0 aal1_updates_other:0 aal1_functions:denied stranger_functions:denied
 --   aal1_member_keeps_own_studio:ok aal2_reads_other_studio:1
@@ -109,7 +109,10 @@ begin
   v := public.admin_state();
   perform pg_temp.mk_factor(pk, 'unverified', now() - interval '3 days');
   v2 := public.admin_state();
-  update auth.mfa_factors set status = 'verified' where user_id = pk;
+  -- Supabase sets updated_at when the code is confirmed: here, after the passkey was added
+  update auth.mfa_factors set status = 'verified', updated_at = now() - interval '12 hours' where user_id = pk;
+  res := concat(res, 'passkey_added_during_setup:', public.admin_state(), ' ');
+  update auth.mfa_factors set updated_at = now() - interval '2 days' where user_id = pk;
   res := concat(res, 'passkey_alone:', public.admin_state(), ' ');
   execute 'set local role authenticated';
   select count(*) into n from public.studios where id = s_draft;

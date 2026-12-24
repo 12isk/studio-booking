@@ -400,7 +400,7 @@ export const en: Dictionary = {
     passkeys: {
       intro: "A passkey opens the admin with your fingerprint, your face or your device's PIN, without a password or a 6-digit code. Keep it on a device only you can unlock.",
       list: "Your passkeys", empty: "No passkeys.", unnamed: "Passkey", added: "Added on {date}", used: "Used on {date}", neverUsed: "Never used",
-      add: "Add a passkey", remove: "Remove", removeWarning: "This passkey will no longer open the admin. Remove it from your device too.", removeConfirm: "Remove this passkey",
+      add: "Add a passkey", remove: "Remove", removeWarning: "This passkey will no longer open the admin, and your other devices will be signed out. Remove it from your device too.", removeConfirm: "Remove this passkey",
       old: "One of your passkeys is older than your authenticator app, so the 6-digit code is still asked. Remove that passkey, then add it again.",
       needsCode: "To add or remove a passkey, confirm your 6-digit code first.", enterCode: "Enter the code", failed: "That didn't work. Try again.",
       signIn: "Continue with a passkey", signInFailed: "The passkey didn't work. Use your password.",

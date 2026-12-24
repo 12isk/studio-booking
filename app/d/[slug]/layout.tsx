@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, Clock, CreditCard, DoorOpen, Plus, ScrollText, Tag, Store, Undo2, Users } from "lucide-react";
+import { AdminBar } from "@/components/admin-bar";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { RecDot } from "@/components/logo";
@@ -9,7 +10,6 @@ import { countPendingDeposits } from "@/lib/pending-deposits";
 import { countPendingRequests } from "@/lib/requests";
 import { countRefundTasks } from "@/lib/refund-queue";
 import { brandOf, dashboardBrandCss } from "@/lib/theme";
-import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.cal;
@@ -25,15 +25,10 @@ export default function StudioLayout({ children, params }: LayoutProps<"/d/[slug
 
 async function StudioNotices({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { studio, asAdmin } = await getStudioContext(slug);
+  const { studio } = await getStudioContext(slug);
   return (
     <div className="overflow-hidden rounded-t-[15px] empty:hidden">
-      {asAdmin && (
-        <div className="flex items-center justify-between gap-4 bg-ink px-6 text-[14px] text-on-ink">
-          <p className="py-2.5">{fill(fr.admin.support.banner, { studio: studio.name })}</p>
-          <Link href={`/admin/studios/${slug}`} className="inline-flex h-11 shrink-0 items-center underline underline-offset-4">{fr.admin.support.leave}</Link>
-        </div>
-      )}
+      <AdminBar params={params} />
       {studio.status === "suspended" && (
         <p role="status" className="border-b border-line bg-raised px-6 py-3 text-[14px]">{fr.closed.dashboard}</p>
       )}

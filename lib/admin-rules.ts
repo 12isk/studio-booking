@@ -37,8 +37,8 @@ export function codeStatus(c: { claimed: boolean; studioSlug: string | null; exp
 /** The passkey button shows only on the way to the admin, so studio owners never see it. */
 export const showsPasskey = (next: string | undefined) => !!next && /^\/admin(?:[/?]|$)/.test(next);
 
-/** Same rule as is_platform_admin(): one passkey added before the oldest authenticator app (perhaps with the password
- *  alone), and none opens the admin without the code. */
+/** Same rule as is_platform_admin(): one passkey added before the authenticator app was confirmed (perhaps with the
+ *  password alone), and none opens the admin without the code. `factors`: when each was confirmed (updated_at). */
 export const passkeyTooOld = (passkeys: string[], factors: string[]) => {
   const oldest = Math.min(...factors.map((f) => Date.parse(f)));
   return passkeys.some((p) => Date.parse(p) <= oldest);

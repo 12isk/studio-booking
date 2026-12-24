@@ -33,7 +33,7 @@ async function Passkeys() {
   }
   // Supabase asks for the code itself (aal2) to add or remove a passkey; a passkey session doesn't have it.
   const canChange = level?.currentLevel === "aal2";
-  const old = passkeyTooOld(keys.map((k) => k.created_at), (factors?.totp ?? []).map((f) => f.created_at));
+  const old = passkeyTooOld(keys.map((k) => k.created_at), (factors?.totp ?? []).map((f) => f.updated_at));
   return (
     <div className="space-y-8">
       <p className="text-[14px] leading-relaxed text-ink-2">{t.intro}</p>
