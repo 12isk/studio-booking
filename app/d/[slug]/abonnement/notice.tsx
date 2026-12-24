@@ -33,7 +33,7 @@ function Bar({ slug, children }: { slug?: string; children: ReactNode }) {
   return (
     <div role="status" className="border-b border-line bg-raised px-6 py-3 text-[14px]">
       {children}
-      {slug && <> <Link href={`/d/${slug}/abonnement`} className="inline-flex items-center underline underline-offset-4 max-md:min-h-11">{t.noticeLink}</Link></>}
+      {slug && <> <Link href={`/d/${slug}/abonnement`} className="underline underline-offset-4 max-md:flex max-md:min-h-11 max-md:items-center">{t.noticeLink}</Link></>}
     </div>
   );
 }

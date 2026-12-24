@@ -421,8 +421,8 @@ export const fr = {
       soon: { subject: "Votre abonnement se renouvelle le {date}", text: "{amount} à régler d'ici le {date} pour {studio}." },
       due: { subject: "Votre abonnement est à régler", text: "{amount} à régler pour {studio}. La réservation en ligne reste ouverte 14 jours après l'échéance." },
       card: { subject: "Votre carte n'a pas pu être débitée", text: "Le paiement de {amount} pour {studio} n'est pas passé. Mettez votre carte à jour." },
-      warning: { subject: "La réservation en ligne va fermer", text: "Sans paiement, les réservations en ligne de {studio} fermeront à partir du {closes}. Les réservations existantes restent valables." },
-      closed: { subject: "La réservation en ligne est fermée", text: "L'abonnement de {studio} est impayé. Elle rouvre dès réception du paiement. Les réservations existantes restent valables." },
+      warning: { subject: "La réservation en ligne va fermer", text: "Sans paiement, la réservation en ligne fermera à partir du {closes} pour {studio}. Les réservations existantes restent valables." },
+      closed: { subject: "La réservation en ligne est fermée", text: "L'abonnement est impayé pour {studio}. La réservation rouvre dès réception du paiement. Les réservations existantes restent valables." },
     },
     admin: {
       notYet: "Disponible une fois le studio en ligne.", byCard: "Payé par carte. Pour changer le tarif, annulez d'abord l'abonnement dans Stripe.",

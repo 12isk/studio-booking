@@ -81,3 +81,8 @@ Do these in order. Never paste a code, a key or a QR code into the chat.
 3. In `/admin/securite`, remove your old passkeys and add them again: they are older than the new code, so they no longer open the admin alone. Remove any passkey you don't recognise.
 
 **New password:** once the code is set up, Supabase refuses to change the password without it. Open the reset link: the page asks you to confirm the code first, then brings you back to choose the password.
+
+## 8. Subscriptions (week 7b)
+
+- [ ] Vercel: add `PLATFORM_PAYMENT_NOTE` (Production), the text owners see under « Comment payer »: your Wave / Orange Money number and the name on it, or an `https://` payment link. Redeploy. Without it they read « Contactez-nous pour payer. ».
+- [ ] In `/admin`, set each paying studio's price and next payment date. A studio without a price is free: no reminder, never closed.

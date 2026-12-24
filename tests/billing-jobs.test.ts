@@ -51,7 +51,7 @@ describe("reminders", () => {
     ["5 days before", { current_period_end: iso(4) }, 1, "Votre abonnement se renouvelle le 28 décembre 2026", /15\s000\sF\sCFA à régler d'ici le 28 décembre 2026 pour Élan/],
     ["due", {}, 2, "Votre abonnement est à régler", /reste ouverte 14 jours/],
     ["card refused", { ...card, current_period_end: iso(-2) }, 2, "Votre carte n'a pas pu être débitée", /Mettez votre carte à jour/],
-    ["warning", { current_period_end: iso(-7) }, 3, "La réservation en ligne va fermer", /fermeront à partir du 31 décembre 2026/],
+    ["warning", { current_period_end: iso(-7) }, 3, "La réservation en ligne va fermer", /fermera à partir du 31 décembre 2026 pour Élan/],
     ["a warning weeks late still leaves 7 days", { current_period_end: iso(-40) }, 3, "La réservation en ligne va fermer", /à partir du 31 décembre 2026/],
   ] as const)("%s", async (_, row, stage, subject, text) => {
     subs = [sub(row)];
@@ -101,6 +101,7 @@ describe("closing", () => {
     expect(rpcs("billing_suspend")).toEqual([{ p_studio: "s1", p_due: iso(-15) }]);
     expect(revalidateStudioHosts).toHaveBeenCalledWith("s1", "elan", expect.anything());
     expect(send.mock.calls[0][0].content.subject).toBe("La réservation en ligne est fermée");
+    expect(send.mock.calls[0][0].content.text).not.toMatch(/\bde Élan/); // "de" + a name starting with a vowel
   });
   it("says nothing when the database refuses", async () => {
     suspend = false;
