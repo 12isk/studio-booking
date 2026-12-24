@@ -6,13 +6,13 @@ import { env } from "@/lib/env";
 import type { Json } from "@/lib/database.types";
 
 export const PUBLIC_COLUMNS =
-  "id, slug, name, status, country, currency, timezone, locale, logo_path, primary_color, accent_color, " +
+  "id, slug, name, status, country, currency, timezone, locale, logo_path, primary_color, brand_color_2, brand_angle, " +
   "contact_email, contact_phone, address, booking_mode, deposit_percent, refund_rule, slot_step_minutes, " +
   "lead_time_minutes, horizon_days, buffer_minutes, hold_minutes, cover_path, tagline, gallery_paths";
 
 export type PublicStudio = {
   id: string; slug: string; name: string; status: string; country: string; currency: "EUR" | "XOF"; timezone: string;
-  locale: string; logo_path: string | null; primary_color: string; accent_color: string;
+  locale: string; logo_path: string | null; primary_color: string; brand_color_2: string | null; brand_angle: number;
   contact_email: string | null; contact_phone: string | null; address: string | null;
   booking_mode: "request" | "instant"; deposit_percent: number; refund_rule: Json;
   slot_step_minutes: number; lead_time_minutes: number; horizon_days: number; buffer_minutes: number; hold_minutes: number;

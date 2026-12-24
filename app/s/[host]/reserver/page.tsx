@@ -85,7 +85,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
 
   const recap = !slot; // once a slot is picked, the session ticket replaces the recap rows
   // A choice fills with the studio's colour as it is tapped, then its step folds into a recap row with a tick.
-  const chip = "group inline-flex h-10 items-center rounded-lg border border-line-strong bg-surface px-3 text-[14px] text-ink transition-colors duration-150 ease-studio hover:border-brand-line active:border-brand active:bg-brand active:text-brand-fg";
+  const chip = "group inline-flex h-10 items-center rounded-lg border border-line-strong bg-surface px-3 text-[14px] text-ink transition-colors duration-150 ease-studio hover:border-brand-line active:border-transparent active:brand-fill";
 
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">

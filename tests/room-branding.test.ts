@@ -35,9 +35,9 @@ describe("logo", () => {
 });
 
 describe("BrandingInput", () => {
-  const ok = (logoPath: string, color = "#AB12ef") => BrandingInput(STUDIO).safeParse({ logoPath, color });
+  const ok = (logoPath: string, color = "#AB12ef") => BrandingInput(STUDIO).safeParse({ logoPath, color, color2: "", angle: "135" });
   it("takes this studio's own logo, or none", () => {
-    expect(ok(logoObjectPath(STUDIO, "webp", "k1")).data).toEqual({ logoPath: `${STUDIO}/logo-k1.webp`, color: "#ab12ef" });
+    expect(ok(logoObjectPath(STUDIO, "webp", "k1")).data).toEqual({ logoPath: `${STUDIO}/logo-k1.webp`, color: "#ab12ef", color2: null, angle: 135 });
     expect(ok(logoObjectPath(STUDIO, "png", "k1")).success).toBe(true);
     expect(ok("").data?.logoPath).toBeNull();
   });
@@ -86,9 +86,16 @@ describe("saveBranding", () => {
   it("saves, then drops the old file", async () => {
     use(withOld);
     expect(await saveBranding("studio-x", idle, form({ logoPath: logo, color: "#112233" }))).toMatchObject({ status: "saved" });
-    expect(arg(db.calls[1], "update")).toEqual([{ logo_path: logo, primary_color: "#112233" }]);
+    expect(arg(db.calls[1], "update")).toEqual([{ logo_path: logo, primary_color: "#112233", brand_color_2: null, brand_angle: 135 }]);
     expect(removed).toEqual([[old]]);
     expect(completeStep).not.toHaveBeenCalled();
+  });
+  it("saves a gradient, and refuses a direction we don't offer", async () => {
+    use(withOld);
+    await saveBranding("studio-x", idle, form({ logoPath: logo, color: "#112233", color2: "#AABBCC", angle: "90" }));
+    expect(arg(db.calls[1], "update")).toEqual([{ logo_path: logo, primary_color: "#112233", brand_color_2: "#aabbcc", brand_angle: 90 }]);
+    expect(await saveBranding("studio-x", idle, form({ logoPath: logo, color: "#112233", color2: "#AABBCC", angle: "12" }))).toEqual({ status: "error", message: "invalid" });
+    expect(await saveBranding("studio-x", idle, form({ logoPath: logo, color: "#112233", color2: "red", angle: "90" }))).toEqual({ status: "error", message: "invalid" });
   });
   it("keeps the old file when saving fails, or when the logo didn't change", async () => {
     use((c) => (first(c) === "update" ? { error: { message: "x" } } : withOld(c)));

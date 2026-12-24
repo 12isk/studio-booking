@@ -39,7 +39,10 @@ export const fr = {
   },
   branding: {
     logo: "Logo", logoHint: "JPG, PNG ou WebP. Nous le réduisons pour vous.", choose: "Choisir un logo", replace: "Remplacer", remove: "Retirer", uploading: "Envoi…",
-    color: "Couleur", colorHint: "La couleur de vos boutons, sur votre page et dans votre espace. Leur texte passe en noir ou en blanc pour rester lisible.", preview: "Aperçu de l'en-tête",
+    color: "Couleur", colorHint: "La couleur de vos boutons, sur votre page et dans votre espace. Leur texte passe en noir ou en blanc pour rester lisible.", previewPage: "Aperçu : votre page", previewApp: "Aperçu : votre espace",
+    plain: "Uni", gradient: "Dégradé", suggestions: "Suggestions", fromLogo: "de votre logo", customize: "Personnaliser", first: "Couleur 1", second: "Couleur 2",
+    direction: "Sens", right: "Vers la droite", diagonal: "En diagonale", down: "Vers le bas", code: "Code couleur", shade: "Intensité et luminosité", hue: "Teinte",
+    adjusted: "Nous ajustons légèrement cette couleur sur vos boutons, pour qu'ils restent bien visibles et lisibles.",
     tooBig: "Image trop lourde (20 Mo max).", badType: "Format non pris en charge (JPG, PNG ou WebP).",
     uploadFailed: "Envoi impossible. Réessayez.", invalid: "Vérifiez les champs.", failed: "Enregistrement impossible. Réessayez.", ownerOnly: "Seul le propriétaire peut modifier la page.",
   },

@@ -1,14 +1,14 @@
 "use client";
-import { useActionState, useRef, useState, type CSSProperties } from "react";
+import { useActionState, useRef, useState } from "react";
 import { ImageUp } from "lucide-react";
 import { saveBranding, type BrandingState } from "./branding-actions";
 import { labelCls } from "@/components/form-bits";
+import { BrandPicker } from "@/components/brand-picker";
 import { SettingsFooter } from "@/components/settings-footer";
-import { StudioMark } from "@/components/studio-header";
 import { LOGO_MAX_FILE_BYTES, logoObjectPath, shrinkLogo } from "@/lib/logo";
 import { COVER_TYPES, coverPublicUrl } from "@/lib/studio-page";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { brandColors } from "@/lib/theme";
+import type { Brand } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.branding;
@@ -16,10 +16,10 @@ type UploadError = "tooBig" | "badType" | "uploadFailed";
 const smallLink = "inline-flex h-11 items-center text-[14px] text-ink-2 underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline disabled:opacity-60";
 
 /** Logo and colour. With `wizard` (the previous step's address) it is the setup's second step. */
-export function BrandingForm(props: { slug: string; studioId: string; name: string; logoPath: string; logoUrl: string | null; color: string; wizard?: string }) {
+export function BrandingForm(props: { slug: string; studioId: string; name: string; logoPath: string; logoUrl: string | null; brand: Brand; wizard?: string }) {
   const [state, action, pending] = useActionState<BrandingState, FormData>(saveBranding.bind(null, props.slug), { status: "idle" });
   const [logo, setLogo] = useState<{ path: string; url: string | null }>({ path: props.logoPath, url: props.logoUrl });
-  const [color, setColor] = useState(props.color);
+  const [brand, setBrand] = useState(props.brand);
   const [upload, setUpload] = useState<{ busy: boolean; error?: UploadError }>({ busy: false });
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -46,37 +46,21 @@ export function BrandingForm(props: { slug: string; studioId: string; name: stri
   return (
     <form action={action} onReset={(e) => e.preventDefault()}>
       <input type="hidden" name="logoPath" value={logo.path} />
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div>
-          <span className={labelCls}>{t.logo}</span>
-          <input ref={fileRef} type="file" accept={COVER_TYPES.join(",")} className="sr-only" tabIndex={-1} aria-hidden="true"
-            onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
-          <div className="flex flex-wrap items-center gap-x-4">
-            <button type="button" disabled={upload.busy} onClick={() => fileRef.current?.click()}
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-[14px] transition-colors duration-150 ease-studio hover:bg-raised disabled:opacity-60">
-              <ImageUp size={16} strokeWidth={1.5} />{upload.busy ? t.uploading : logo.url ? t.replace : t.choose}
-            </button>
-            {logo.url && <button type="button" disabled={upload.busy} onClick={() => setLogo({ path: "", url: null })} className={smallLink}>{t.remove}</button>}
-          </div>
-          <p role={upload.error ? "alert" : undefined} className={`mt-1.5 text-[13px] ${upload.error ? "text-rec-ink" : "text-ink-3"}`}>{upload.error ? t[upload.error] : t.logoHint}</p>
+      <div className="mb-8">
+        <span className={labelCls}>{t.logo}</span>
+        <input ref={fileRef} type="file" accept={COVER_TYPES.join(",")} className="sr-only" tabIndex={-1} aria-hidden="true"
+          onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+        <div className="flex flex-wrap items-center gap-x-4">
+          <button type="button" disabled={upload.busy} onClick={() => fileRef.current?.click()}
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-[14px] transition-colors duration-150 ease-studio hover:bg-raised disabled:opacity-60">
+            <ImageUp size={16} strokeWidth={1.5} />{upload.busy ? t.uploading : logo.url ? t.replace : t.choose}
+          </button>
+          {logo.url && <button type="button" disabled={upload.busy} onClick={() => setLogo({ path: "", url: null })} className={smallLink}>{t.remove}</button>}
         </div>
-        <label className="block">
-          <span className={labelCls}>{t.color}</span>
-          <span className="flex h-11 items-center gap-3">
-            <input type="color" name="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-11 w-16 cursor-pointer rounded-lg border border-line-strong bg-surface p-1" />
-            <span className="timecode text-[13px] text-ink-2">{color}</span>
-          </span>
-          <span className="mt-1.5 block text-[13px] text-ink-3">{t.colorHint}</span>
-        </label>
-      </div>
+        <p role={upload.error ? "alert" : undefined} className={`mt-1.5 text-[13px] ${upload.error ? "text-rec-ink" : "text-ink-3"}`}>{upload.error ? t[upload.error] : t.logoHint}</p>
+        </div>
 
-      <div className="mt-6">
-        <span className={labelCls}>{t.preview}</span>
-        <div style={brandColors(color, "light") as CSSProperties} className="light flex h-14 items-center justify-between gap-4 rounded-xl border border-line bg-stone px-5">
-          <span className="flex min-w-0 items-center gap-2 text-[14px] tracking-[-0.01em]"><StudioMark logoUrl={logo.url} /><span className="truncate">{props.name}</span></span>
-          <span aria-hidden="true" className="inline-flex h-8 shrink-0 items-center rounded-full bg-brand px-3.5 text-[14px] font-medium text-brand-fg">{fr.studio.book}</span>
-        </div>
-      </div>
+      <BrandPicker value={brand} onChange={setBrand} name={props.name} logoUrl={logo.url} />
 
       <SettingsFooter wizard={props.wizard} pending={pending || upload.busy} saved={state.at} error={state.message && t[state.message]} />
     </form>

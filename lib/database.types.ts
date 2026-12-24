@@ -203,7 +203,7 @@ export type Database = {
           cover_path: string | null; tagline: string | null; gallery_paths: string[]
           created_at: string; currency: string; deposit_percent: number; done_for_you: boolean; hold_minutes: number
           horizon_days: number; id: string; lead_time_minutes: number; locale: string; logo_path: string | null
-          name: string; onboarding_step: string; primary_color: string; refund_rule: Json; request_expiry_hours: number
+          name: string; onboarding_step: string; primary_color: string; brand_color_2: string | null; brand_angle: number; refund_rule: Json; request_expiry_hours: number
           slot_step_minutes: number; slug: string; status: Database["public"]["Enums"]["studio_status"]
           timezone: string; went_live_at: string | null; digest_sent_on: string | null
           onboarding_step_at: string | null; onboarding_reminders: number
@@ -214,7 +214,7 @@ export type Database = {
           cover_path?: string | null; tagline?: string | null; gallery_paths?: string[]
           created_at?: string; currency: string; deposit_percent?: number; done_for_you?: boolean; hold_minutes?: number
           horizon_days?: number; id?: string; lead_time_minutes?: number; locale?: string; logo_path?: string | null
-          name: string; onboarding_step?: string; primary_color?: string; refund_rule?: Json; request_expiry_hours?: number
+          name: string; onboarding_step?: string; primary_color?: string; brand_color_2?: string | null; brand_angle?: number; refund_rule?: Json; request_expiry_hours?: number
           slot_step_minutes?: number; slug: string; status?: Database["public"]["Enums"]["studio_status"]
           timezone: string; went_live_at?: string | null; digest_sent_on?: string | null
           onboarding_step_at?: string | null; onboarding_reminders?: number

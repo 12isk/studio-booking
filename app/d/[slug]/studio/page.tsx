@@ -5,6 +5,7 @@ import { getStudioContext } from "@/lib/dashboard";
 import { createSessionClient } from "@/lib/supabase/server";
 import { coverPublicUrl } from "@/lib/studio-page";
 import { env, studioUrl } from "@/lib/env";
+import { brandOf } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
 import { BrandingForm } from "./branding-form";
 import { StudioPageForm } from "./form";
@@ -30,13 +31,13 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
   if (ctx.role !== "owner") return <p className="text-[14px] text-ink-2">{t.ownerOnly}</p>;
   const supabase = await createSessionClient();
   const [{ data }, { data: rooms }] = await Promise.all([
-    supabase.from("studios").select("logo_path, primary_color, tagline, contact_email, cover_path, gallery_paths").eq("id", ctx.studio.id).single(),
+    supabase.from("studios").select("logo_path, primary_color, brand_color_2, brand_angle, tagline, contact_email, cover_path, gallery_paths").eq("id", ctx.studio.id).single(),
     supabase.from("rooms").select("id, name, photo_path").eq("studio_id", ctx.studio.id).eq("is_active", true).order("sort"),
   ]);
   return (
     <div className="max-w-[640px] space-y-10">
       <BrandingForm
-        slug={slug} studioId={ctx.studio.id} name={ctx.studio.name} color={data?.primary_color ?? "#111111"}
+        slug={slug} studioId={ctx.studio.id} name={ctx.studio.name} brand={brandOf(data ?? { primary_color: "#111111" })}
         logoPath={data?.logo_path ?? ""} logoUrl={data?.logo_path ? coverPublicUrl(env.supabaseUrl, data.logo_path) : null}
       />
       <div className="border-t border-line" />

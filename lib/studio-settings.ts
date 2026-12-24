@@ -23,13 +23,17 @@ export const StudioIdentity = z.object({
 });
 export type StudioIdentity = z.infer<typeof StudioIdentity>;
 
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/).transform((c) => c.toLowerCase());
+
 /** `""` means no logo. The folder is what branding_owner_write checks on upload. */
 export const BrandingInput = (studioId: string) => z.object({
   logoPath: z.union([
     z.literal("").transform(() => null),
     z.string().regex(new RegExp(`^${studioId}/logo-[A-Za-z0-9-]{1,64}\\.(webp|png)$`)),
   ]),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).transform((c) => c.toLowerCase()),
+  color: hexColor,
+  color2: z.union([z.literal("").transform(() => null), hexColor]), // "" = a plain colour
+  angle: z.coerce.number().pipe(z.union([z.literal(90), z.literal(135), z.literal(180)])),
 });
 
 export const RoomInput = z.object({

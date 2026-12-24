@@ -112,7 +112,7 @@ async function Flow({ params, searchParams }: { params: Promise<{ slug: string }
 
   const chip = (active: boolean) =>
     `inline-flex h-10 items-center rounded-lg border px-3 text-[14px] transition-colors duration-150 ease-studio ${
-      active ? "border-brand bg-brand text-brand-fg" : "border-line-strong bg-surface text-ink hover:bg-raised"
+      active ? "border-transparent brand-fill" : "border-line-strong bg-surface text-ink hover:bg-raised"
     }`;
   const keep = (keys: (keyof Search)[]) => keys.map((k) => sp[k] ? <input key={k} type="hidden" name={k} value={sp[k]} /> : null);
 

@@ -12,6 +12,7 @@ import { loadSetup } from "@/lib/setup";
 import { coverPublicUrl } from "@/lib/studio-page";
 import { createSessionClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
+import { brandOf } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
 import { completeStep } from "../../actions";
 import { StudioForm } from "../../studio-form";
@@ -67,10 +68,10 @@ async function IdentityStep({ slug, studio }: StepProps) {
 }
 
 async function BrandingStep({ slug, studio, back }: StepProps) {
-  const { data, error } = await (await createSessionClient()).from("studios").select("logo_path, primary_color").eq("id", studio.id).single();
+  const { data, error } = await (await createSessionClient()).from("studios").select("logo_path, primary_color, brand_color_2, brand_angle").eq("id", studio.id).single();
   if (error) throw new Error(`studio: ${error.message}`);
   return (
-    <BrandingForm slug={slug} studioId={studio.id} name={studio.name} color={data.primary_color} wizard={back}
+    <BrandingForm slug={slug} studioId={studio.id} name={studio.name} brand={brandOf(data)} wizard={back}
       logoPath={data.logo_path ?? ""} logoUrl={data.logo_path ? coverPublicUrl(env.supabaseUrl, data.logo_path) : null} />
   );
 }

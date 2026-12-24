@@ -7,7 +7,7 @@ import { coverPublicUrl } from "@/lib/studio-page";
 
 /** The main action of the public studio pages, in the studio's colour (lib/theme.ts keeps it readable). */
 export const pillCls =
-  "inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-medium tracking-[-0.01em] text-brand-fg transition-[background-color,transform] duration-150 ease-studio hover:bg-brand-hover active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#080808]";
+  "inline-flex shrink-0 items-center justify-center rounded-full brand-fill font-medium tracking-[-0.01em] transition-[background-color,transform] duration-150 ease-studio hover:brand-fill-hover active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#080808]";
 
 export function BookLink({ className, children }: { className: string; children: ReactNode }) {
   return <Link href="/reserver" className={`${pillCls} ${className}`}>{children}</Link>;

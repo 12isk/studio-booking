@@ -26,5 +26,5 @@ export const authInput =
   "h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-ink-3 transition-colors duration-150 ease-studio hover:border-ink-3 focus-visible:border-ink focus-visible:outline-none";
 export const authLabel = "mb-1.5 block text-[13px] font-medium text-ink-2";
 export const authPrimary =
-  "h-10 w-full rounded-lg bg-brand text-[15px] font-medium text-brand-fg transition-[background-color,transform] duration-150 ease-studio hover:bg-brand-hover active:scale-[0.99] disabled:opacity-60";
+  "h-10 w-full rounded-lg brand-fill text-[15px] font-medium transition-[background-color,transform] duration-150 ease-studio hover:brand-fill-hover active:scale-[0.99] disabled:opacity-60";
 export const authLink = "text-[13px] text-ink-2 underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline";

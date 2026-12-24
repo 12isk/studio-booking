@@ -41,7 +41,7 @@ export function StepFrame({ step, children }: { step: Step; children: ReactNode 
 }
 
 export const nextBtn =
-  "inline-flex h-11 items-center justify-center rounded-lg bg-brand px-5 text-[15px] font-medium text-brand-fg transition-[background-color,transform] duration-150 ease-studio hover:bg-brand-hover active:scale-[0.99] disabled:opacity-60";
+  "inline-flex h-11 items-center justify-center rounded-lg brand-fill px-5 text-[15px] font-medium transition-[background-color,transform] duration-150 ease-studio hover:brand-fill-hover active:scale-[0.99] disabled:opacity-60";
 
 /** The bottom row of a step: back on the left, the form's own submit button on the right. */
 export function StepFooter({ back, children }: { back?: string; children: ReactNode }) {

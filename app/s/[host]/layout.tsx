@@ -2,7 +2,7 @@ import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getStudioByHost } from "@/lib/tenant";
 import { decodeHostParam } from "@/lib/host";
-import { brandColors } from "@/lib/theme";
+import { brandColors, brandOf } from "@/lib/theme";
 
 export default function StudioLayout({ children, params }: LayoutProps<"/s/[host]">) {
   return (
@@ -19,7 +19,7 @@ async function Themed({ params, children }: { params: Promise<{ host: string }>;
   return (
     <div
       lang={studio.locale}
-      style={brandColors(studio.primary_color, "light") as CSSProperties}
+      style={brandColors(brandOf(studio), "light") as CSSProperties}
       className="flex min-h-full flex-1 flex-col"
     >
       {children}
