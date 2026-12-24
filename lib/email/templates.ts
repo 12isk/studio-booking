@@ -260,6 +260,20 @@ export function renderRefundAlertEmail(
   }, locale);
 }
 
+/** Pure: a request from the landing page's contact form, for the platform. */
+export function renderContactEmail(d: { studio: string; city: string; email: string; phone: string; message: string }): RenderedEmail {
+  const t = getDictionary("fr").landing.contact.mail;
+  const heading = fill(t.title, { studio: d.studio });
+  return compose({
+    ...asPlatform(), subject: fill(t.subject, { studio: d.studio }), preview: [d.city, d.message].filter(isText).join(" · "),
+    blocks: [
+      { title: heading }, ...(d.message ? [{ text: d.message }] : []),
+      { card: [[t.studio, d.studio], [t.city, d.city], [t.email, d.email], ...(d.phone ? [[t.phone, d.phone] as Row] : [])], mono: false },
+      { text: t.reply },
+    ],
+  }, "fr");
+}
+
 /** Pure: a short email around one link (sign-up, staff invitation, setup reminder). */
 export function renderLinkEmail(
   d: { heading: string; subject: string; intro: string; cta: string; url: string; outro: string },

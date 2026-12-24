@@ -143,6 +143,12 @@ export type Database = {
         Update: { created_at?: string; description?: string | null; id?: string; is_active?: boolean; name?: string; photo_path?: string | null; sort?: number; studio_id?: string }
         Relationships: []
       }
+      contact_requests: {
+        Row: { created_at: string; id: string }
+        Insert: { created_at?: string; id?: string }
+        Update: Partial<Database["public"]["Tables"]["contact_requests"]["Insert"]>
+        Relationships: []
+      }
       signup_codes: {
         Row: {
           claimed_by: string | null; code: string; created_at: string; expires_at: string; id: string

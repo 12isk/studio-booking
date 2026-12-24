@@ -61,5 +61,5 @@ Check 10 minutes later: `select status_code, created from net._http_response ord
 ## Landing page contact details
 Both are public and read when the site is built, so add them in Vercel (Production) before deploying, and redeploy after a change. A missing or badly written one hides its choice.
 - [ ] `NEXT_PUBLIC_CONTACT_WHATSAPP`: the number with its country code, e.g. `+225 07 00 00 00 00`
-- [ ] `NEXT_PUBLIC_CONTACT_EMAIL`: a bare address
+- `NEXT_PUBLIC_CONTACT_EMAIL` is no longer used (2026-12-24): the contact form writes to `PLATFORM_EMAIL_ALERT`. It can be removed from Vercel.
 - [ ] On a phone: the page moves smoothly, and WhatsApp, e-mail and « J'ai déjà un code » open the right place
