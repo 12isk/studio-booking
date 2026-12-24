@@ -228,16 +228,32 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["studios"]["Insert"]>
         Relationships: []
       }
-      subscriptions: {
+      subscription_payments: {
         Row: {
-          billing_provider: string; current_period_end: string | null; plan: string; setup_fee_minor: number | null
-          setup_fee_paid_at: string | null; status: string; stripe_customer_id: string | null
-          stripe_subscription_id: string | null; studio_id: string; updated_at: string
+          amount_minor: number; created_at: string; currency: string; id: string; method: string; months: number | null
+          paid_until: string; recorded_by: string | null; reference: string | null; stripe_invoice_id: string | null; studio_id: string
         }
         Insert: {
-          billing_provider: string; current_period_end?: string | null; plan?: string; setup_fee_minor?: number | null
-          setup_fee_paid_at?: string | null; status?: string; stripe_customer_id?: string | null
-          stripe_subscription_id?: string | null; studio_id: string; updated_at?: string
+          amount_minor: number; created_at?: string; currency: string; id?: string; method: string; months?: number | null
+          paid_until: string; recorded_by?: string | null; reference?: string | null; stripe_invoice_id?: string | null; studio_id: string
+        }
+        Update: Partial<Database["public"]["Tables"]["subscription_payments"]["Insert"]>
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          auto_suspended_at: string | null; current_period_end: string | null; price_minor: number | null
+          reminder_at: string | null; reminder_for: string | null; reminder_stage: number
+          setup_fee_minor: number | null; setup_fee_paid_at: string | null; stripe_checkout_id: string | null
+          stripe_customer_id: string | null; stripe_livemode: boolean | null; stripe_subscription_id: string | null
+          studio_id: string; updated_at: string
+        }
+        Insert: {
+          auto_suspended_at?: string | null; current_period_end?: string | null; price_minor?: number | null
+          reminder_at?: string | null; reminder_for?: string | null; reminder_stage?: number
+          setup_fee_minor?: number | null; setup_fee_paid_at?: string | null; stripe_checkout_id?: string | null
+          stripe_customer_id?: string | null; stripe_livemode?: boolean | null; stripe_subscription_id?: string | null
+          studio_id: string; updated_at?: string
         }
         Update: Partial<Database["public"]["Tables"]["subscriptions"]["Insert"]>
         Relationships: []
@@ -312,7 +328,20 @@ export type Database = {
       }
       admin_note_visit: { Args: { p_studio: string }; Returns: undefined }
       admin_suspend_studio: { Args: { p_reason: string; p_studio: string }; Returns: undefined }
+      admin_mark_paid: {
+        Args: { p_studio: string; p_due: string; p_months: number; p_method: string; p_reference: string | null }; Returns: string
+      }
       admin_reopen_studio: { Args: { p_studio: string }; Returns: undefined }
+      admin_set_subscription: { Args: { p_studio: string; p_price_minor: number | null; p_due: string | null }; Returns: string }
+      billing_card_sync: {
+        Args: {
+          p_studio: string; p_customer: string | null; p_subscription: string | null; p_livemode: boolean
+          p_paid_until: string | null; p_payments: Json
+        }
+        Returns: string
+      }
+      billing_suspend: { Args: { p_studio: string; p_due: string }; Returns: boolean }
+      billing_try_reopen: { Args: { p_studio: string }; Returns: string }
       admin_create_code: { Args: { p_note: string }; Returns: string }
       admin_cancel_code: { Args: { p_code: string }; Returns: undefined }
       regenerate_ics_token: { Args: { p_studio: string }; Returns: string }

@@ -96,8 +96,8 @@ next := (base + make_interval(months => p_months)) at time zone tz;
 - [ ] **Step 1: Write `supabase/tests/subscriptions.sql`**, in the style of `platform_admin.sql` (its own fixtures with slugs `bill-…`, prints RESULT, rolls back). Expected line, also in the header:
 ```
 price_before_opening:not_opened_yet price_set:open due_is_local_midnight:ok stranger_sets_price:denied owner_sets_price:denied
-owner_updates_row:denied owner_reads:1 staff_reads:0 anon_reads:denied date_past:date_past
-mark_paid:open one_month_later:ok paid_twice:already_recorded payments:1 three_months_amount:ok dst_midnight:ok jan31:02-28
+owner_updates_row:denied owner_reads:1 staff_reads:0 anon_reads:denied date_past:date_past late_keeps_its_date:open
+mark_paid:open one_month_later:ok paid_twice:already_recorded payments:1 three_months_amount:ok dst_midnight:ok jan31:feb_end
 suspend_too_early:false suspend_without_warning:false suspend_fresh_warning:false suspend_ok:true suspend_again:false suspend_free:false
 suspend_after_payment:false admin_reopens_unpaid:unpaid paid_reopens:reopened paid_from_today:ok
 manual_suspension_then_paid:suspended paid_cannot_reopen:still_closed payment_kept:1 reopens_once_fixed:reopened free_reopens:reopened
