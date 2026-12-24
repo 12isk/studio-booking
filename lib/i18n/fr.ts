@@ -416,6 +416,14 @@ export const fr = {
     how: "Comment payer", reference: "Indiquez {slug} en référence. Votre paiement apparaît ici une fois confirmé.", contact: "Contactez-nous pour payer.", payLink: "Payer",
     noticeLate: "Abonnement impayé. Sans paiement, la réservation en ligne fermera à partir du {date}.",
     noticeClosed: "Réservation en ligne fermée : abonnement impayé. Vos réservations existantes restent valables.", noticeLink: "Voir mon abonnement",
+    mail: {
+      cta: "Voir mon abonnement", outro: "Si vous venez de payer, ignorez cet e-mail.", outroReply: "Une question, ou vous venez de payer ? Répondez à cet e-mail.",
+      soon: { subject: "Votre abonnement se renouvelle le {date}", text: "{amount} à régler d'ici le {date} pour {studio}." },
+      due: { subject: "Votre abonnement est à régler", text: "{amount} à régler pour {studio}. La réservation en ligne reste ouverte 14 jours après l'échéance." },
+      card: { subject: "Votre carte n'a pas pu être débitée", text: "Le paiement de {amount} pour {studio} n'est pas passé. Mettez votre carte à jour." },
+      warning: { subject: "La réservation en ligne va fermer", text: "Sans paiement, les réservations en ligne de {studio} fermeront à partir du {closes}. Les réservations existantes restent valables." },
+      closed: { subject: "La réservation en ligne est fermée", text: "L'abonnement de {studio} est impayé. Elle rouvre dès réception du paiement. Les réservations existantes restent valables." },
+    },
     admin: {
       notYet: "Disponible une fois le studio en ligne.", byCard: "Payé par carte. Pour changer le tarif, annulez d'abord l'abonnement dans Stripe.",
       edit: "Modifier le tarif", amount: "Montant par mois ({currency})", amountHint: "Laissez vide pour un studio gratuit.", due: "Prochain paiement", save: "Enregistrer",

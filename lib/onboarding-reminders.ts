@@ -6,6 +6,7 @@ import { appUrl } from "@/lib/env";
 import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 import { isStep } from "@/lib/onboarding";
+import { ownerEmails } from "@/lib/owners";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const HOUR = 3600_000;
@@ -59,8 +60,6 @@ export async function runSetupReminders(now: Date, admin: AdminClient = createAd
 async function mailOwners(
   admin: AdminClient, s: { id: string; slug: string; name: string; onboarding_step: string }, count: number, last: boolean,
 ): Promise<boolean> {
-  const { data: owners, error } = await admin.from("studio_members").select("user_id").eq("studio_id", s.id).eq("role", "owner");
-  if (error) { console.error(`setup reminder owners ${s.id}`, error); return false; }
   const step = isStep(s.onboarding_step) ? s.onboarding_step : "studio";
   const help = last ? process.env.PLATFORM_EMAIL_ALERT || null : null;
   const t = fr.linkEmail;
@@ -69,11 +68,8 @@ async function mailOwners(
     cta: t.setupCta, url: `${appUrl()}/onboarding/${s.slug}/${step}`, outro: help ? t.setupHelp : t.setupOutro,
   });
   let reached = false;
-  for (const { user_id } of owners ?? []) {
-    const { data } = await admin.auth.admin.getUserById(user_id);
-    const to = data.user?.email;
-    if (!to) continue;
-    const result = await deliver({ fromName: fr.app.name, to, replyTo: help, idempotencyKey: `setup:${s.id}:${count}:${user_id}`, content });
+  for (const o of await ownerEmails(admin, s.id)) {
+    const result = await deliver({ fromName: fr.app.name, to: o.email, replyTo: help, idempotencyKey: `setup:${s.id}:${count}:${o.id}`, content });
     if (result === "sent") reached = true;
   }
   return reached;

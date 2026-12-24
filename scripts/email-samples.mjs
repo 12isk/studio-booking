@@ -44,7 +44,14 @@ const supabase = {
     outro: "Vous n'avez rien demandé ? Ignorez cet e-mail.",
   }),
 };
+const { billingMail } = await vite.ssrLoadModule("/lib/billing-mail.ts");
+const bill = (stage, card, currency = "XOF") => billingMail(stage, {
+  studio: { name: "Akan Music", slug: "demo", currency, timezone: "Africa/Abidjan" }, priceMinor: currency === "XOF" ? 15_000 : 2_900,
+  due: new Date("2027-01-19T00:00:00Z"), card, canReply: true, appUrl: "https://example.com",
+}, new Date(stage === 1 ? "2027-01-14" : stage === 3 ? "2027-01-26" : "2027-01-19"));
 const mails = [
+  ["subscription, 5 days before", bill(1, false)], ["subscription, due", bill(2, false)], ["subscription, card refused", bill(2, true, "EUR")],
+  ["subscription, warning", bill(3, false)], ["subscription, closed", bill(4, false)],
   ...kinds.map((k) => [k, T.renderEmail(k, booking, "fr")]),
   ...["deposit_instructions", "booking_cancelled", "booking_paid", "booking_reminder"].map((k) => [`${k}, long`, T.renderEmail(k, long, "fr")]),
   ["booking_confirmed, no deposit", T.renderEmail("booking_confirmed", { ...booking, depositMinor: 0 }, "fr")],

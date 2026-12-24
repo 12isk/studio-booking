@@ -417,6 +417,14 @@ export const en: Dictionary = {
     how: "How to pay", reference: "Give {slug} as the reference. Your payment shows here once confirmed.", contact: "Contact us to pay.", payLink: "Pay",
     noticeLate: "Subscription unpaid. Without a payment, online booking will close from {date}.",
     noticeClosed: "Online booking is closed: subscription unpaid. Your existing bookings remain valid.", noticeLink: "See my subscription",
+    mail: {
+      cta: "See my subscription", outro: "If you have just paid, ignore this email.", outroReply: "A question, or you have just paid? Reply to this email.",
+      soon: { subject: "Your subscription renews on {date}", text: "{amount} to pay by {date} for {studio}." },
+      due: { subject: "Your subscription is due", text: "{amount} to pay for {studio}. Online booking stays open for 14 days after the due date." },
+      card: { subject: "Your card could not be charged", text: "The payment of {amount} for {studio} didn't go through. Update your card." },
+      warning: { subject: "Online booking is about to close", text: "Without a payment, online booking for {studio} will close from {closes}. Existing bookings remain valid." },
+      closed: { subject: "Online booking is closed", text: "The subscription of {studio} is unpaid. Booking reopens as soon as the payment arrives. Existing bookings remain valid." },
+    },
     admin: {
       notYet: "Available once the studio is online.", byCard: "Paid by card. To change the price, first cancel the subscription in Stripe.",
       edit: "Change the price", amount: "Amount per month ({currency})", amountHint: "Leave empty for a free studio.", due: "Next payment", save: "Save",
