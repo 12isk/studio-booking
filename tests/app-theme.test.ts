@@ -24,7 +24,7 @@ describe.each([["light", ":root, .light"], ["dark", "html[data-theme=\"dark\"] .
 });
 
 it("no page of the app fixes a colour that dark mode can't change", () => {
-  const files = ["app/d", "app/onboarding", "app/connexion", "app/inscription", "app/invitation"].flatMap((d) =>
+  const files = ["app/d", "app/onboarding", "app/connexion", "app/inscription", "app/invitation", "app/admin"].flatMap((d) =>
     readdirSync(d, { recursive: true }).map((f) => join(d, String(f))).filter((f) => f.endsWith(".tsx")));
   files.push(...["app-shell", "auth-card", "copy-link", "form-bits", "nav-link", "shell-frame", "timeline", "wizard-shell"].map((f) => `components/${f}.tsx`));
   const bad = files.flatMap((f) => readFileSync(f, "utf8").split("\n").flatMap((line, i) => {

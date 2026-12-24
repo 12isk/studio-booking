@@ -63,3 +63,21 @@ Both are public and read when the site is built, so add them in Vercel (Producti
 - [ ] `NEXT_PUBLIC_CONTACT_WHATSAPP`: the number with its country code, e.g. `+225 07 00 00 00 00`
 - `NEXT_PUBLIC_CONTACT_EMAIL` is no longer used (2026-12-24): the contact form writes to `PLATFORM_EMAIL_ALERT`. It can be removed from Vercel.
 - [ ] On a phone: the page moves smoothly, and WhatsApp, e-mail and « J'ai déjà un code » open the right place
+
+## 7. Platform admin (week 7a)
+
+Do these in order. Never paste a code, a key or a QR code into the chat.
+
+- [ ] Supabase → Authentication → Multi-factor: App Authenticator (TOTP) enabled.
+- [ ] Supabase → Authentication → Passkeys: enabled, Relying Party ID `studio.12isk.xyz`, origin `https://studio.12isk.xyz` only. Changing the ID later makes existing passkeys useless.
+- [ ] Make your account an admin, in the SQL editor: `insert into public.platform_admins select id from auth.users where email = '<your sign-in email>';`
+- [ ] **Right after**, open `/admin` and set up the phone code: until then, whoever has the password could set it up first. Scan the QR code on two devices if you can, so losing one doesn't lock you out. Confirming a code may sign out your other sessions.
+- [ ] On the live site, `/admin/securite`: add a passkey on each device you use. After that, « Continuer avec une clé d'accès » on `/connexion?next=/admin` opens the admin alone. The password still asks for the code.
+
+**Lost phone:**
+
+1. Sign in to the Supabase dashboard, Authentication → Users → your account, and remove its factor.
+2. Sign in to the app with the password and set up the code again at once.
+3. In `/admin/securite`, remove your old passkeys and add them again: they are older than the new code, so they no longer open the admin alone. Remove any passkey you don't recognise.
+
+**New password:** once the code is set up, Supabase refuses to change the password without it. Open the reset link first, then `/admin/verification` in the same browser, confirm the code, then go to `/connexion/nouveau-mot-de-passe`.
