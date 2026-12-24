@@ -31,6 +31,7 @@ async function Agenda({ params, searchParams }: { params: Promise<{ slug: string
   const sp = await searchParams;
   await connection();
   const ctx = await getStudioContext(slug);
+  if (ctx.asAdmin) return <p className="text-[14px] leading-relaxed text-ink-2">{fr.admin.support.agenda}</p>;
   const supabase = await createSessionClient();
   const { data: me } = await supabase.from("studio_members").select("ics_token")
     .eq("studio_id", ctx.studio.id).eq("user_id", ctx.userId).single();

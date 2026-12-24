@@ -9,6 +9,7 @@ import { countPendingDeposits } from "@/lib/pending-deposits";
 import { countPendingRequests } from "@/lib/requests";
 import { countRefundTasks } from "@/lib/refund-queue";
 import { brandOf, dashboardBrandCss } from "@/lib/theme";
+import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.cal;
@@ -16,8 +17,27 @@ const t = fr.cal;
 export default function StudioLayout({ children, params }: LayoutProps<"/d/[slug]">) {
   return (
     <AppShell sidebar={<Suspense fallback={null}><StudioNav params={params} /></Suspense>}>
+      <Suspense fallback={null}><StudioNotices params={params} /></Suspense>
       {children}
     </AppShell>
+  );
+}
+
+async function StudioNotices({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const { studio, asAdmin } = await getStudioContext(slug);
+  return (
+    <div className="overflow-hidden rounded-t-[15px] empty:hidden">
+      {asAdmin && (
+        <div className="flex items-center justify-between gap-4 bg-ink px-6 text-[14px] text-on-ink">
+          <p className="py-2.5">{fill(fr.admin.support.banner, { studio: studio.name })}</p>
+          <Link href={`/admin/studios/${slug}`} className="inline-flex h-11 shrink-0 items-center underline underline-offset-4">{fr.admin.support.leave}</Link>
+        </div>
+      )}
+      {studio.status === "suspended" && (
+        <p role="status" className="border-b border-line bg-raised px-6 py-3 text-[14px]">{fr.closed.dashboard}</p>
+      )}
+    </div>
   );
 }
 
@@ -39,7 +59,7 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
               {ctx.studio.status === "live" && <RecDot />}
               {ctx.studio.name}
             </span>
-            <span className="block text-[12px] text-ink-3">{ctx.role === "owner" ? t.owner : t.staff}</span>
+            <span className="block text-[12px] text-ink-3">{ctx.asAdmin ? fr.admin.support.role : ctx.role === "owner" ? t.owner : t.staff}</span>
           </span>
           <ChevronsUpDown size={16} strokeWidth={1.5} className="text-ink-3" />
         </summary>
@@ -63,7 +83,7 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
         <NavLink href={base} exact icon={<CalendarDays size={16} strokeWidth={1.5} />}>
           {t.calendar}{requests > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{requests}</span>}
         </NavLink>
-        <NavLink href={`${base}/agenda`} icon={<CalendarSync size={16} strokeWidth={1.5} />}>{fr.agenda.title}</NavLink>
+        {!ctx.asAdmin && <NavLink href={`${base}/agenda`} icon={<CalendarSync size={16} strokeWidth={1.5} />}>{fr.agenda.title}</NavLink>}
         <NavLink href={`${base}/acomptes`} icon={<Banknote size={16} strokeWidth={1.5} />}>
           {fr.deposits.title}{pending > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{pending}</span>}
         </NavLink>
