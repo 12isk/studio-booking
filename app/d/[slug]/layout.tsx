@@ -8,6 +8,7 @@ import { getStudioContext } from "@/lib/dashboard";
 import { countPendingDeposits } from "@/lib/pending-deposits";
 import { countPendingRequests } from "@/lib/requests";
 import { countRefundTasks } from "@/lib/refund-queue";
+import { dashboardBrandCss } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.cal;
@@ -28,7 +29,8 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
     countPendingDeposits(ctx.studio.id), countPendingRequests(ctx.studio.id), countRefundTasks(ctx.studio.id),
   ]);
   return (
-    <nav className="space-y-6">
+    <nav data-brand-of={slug} className="space-y-6">
+      <style dangerouslySetInnerHTML={{ __html: dashboardBrandCss(ctx.studio.slug, ctx.studio.primary_color) }} />
       {/* Studio switcher: a native disclosure, no client JS. */}
       <details className="group relative">
         <summary className="flex h-12 cursor-pointer list-none items-center gap-2 rounded-lg border border-line bg-surface px-3 transition-colors duration-150 ease-studio hover:bg-raised [&::-webkit-details-marker]:hidden">
@@ -52,7 +54,7 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
       </details>
 
       {ctx.studio.status === "draft" && ctx.role === "owner" && (
-        <Link href={`/onboarding/${slug}/${ctx.studio.onboarding_step}`} className="flex h-9 max-md:h-11 items-center justify-center rounded-lg bg-ink px-3 text-[14px] font-medium text-on-ink transition-colors duration-150 ease-studio hover:bg-ink-hover">
+        <Link href={`/onboarding/${slug}/${ctx.studio.onboarding_step}`} className="flex h-9 max-md:h-11 items-center justify-center rounded-lg bg-brand px-3 text-[14px] font-medium text-brand-fg transition-colors duration-150 ease-studio hover:bg-brand-hover">
           {fr.onboarding.resume}
         </Link>
       )}

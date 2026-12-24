@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { fade } from "@/lib/fade";
 import { MODE_EVENT, MODE_KEY, palettes, type Mode } from "@/lib/wave/palettes";
 
 // The wrapper's data-mode is the single record of the current mode; this reads and writes it.
@@ -107,7 +108,7 @@ export function ModeSwitch({ label }: { label: string }) {
       type="button" role="switch" aria-checked={mode === "light"} aria-label={label}
       onClick={() => {
         const next = mode === "light" ? "dark" : "light";
-        apply(next);
+        fade(() => apply(next));
         try { localStorage.setItem(MODE_KEY, next); } catch { /* not remembered, still switched */ }
       }}
       className="needs-js relative grid h-11 w-16 shrink-0 cursor-pointer place-items-center before:absolute before:inset-x-px before:inset-y-[5px] before:rounded-full before:bg-[var(--track)] before:shadow-[inset_0_0_0_1px_var(--line)]"

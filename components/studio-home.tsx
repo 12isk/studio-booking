@@ -17,7 +17,7 @@ import type { PublicRoom, PublicStudio } from "@/lib/tenant";
 
 // Editorial layout (PlasmaOne reference): stone canvas, hairlines, one black action,
 // a large quiet headline, a figures strip, then numbered sections. The cover photo fades
-// into the canvas. The studio's brand colour stays a small mark, never a surface.
+// into the canvas. The studio's brand colour is for the buttons and small marks, never a surface.
 // `still` (the setup's preview) leaves out the scroll motion: everything shows at once.
 export function StudioHome({ studio, rooms, offerings, hours, still = false }: {
   studio: PublicStudio; rooms: PublicRoom[]; offerings: PublicOffering[]; hours: OpeningWindow[]; still?: boolean;

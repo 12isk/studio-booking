@@ -40,7 +40,7 @@ export const en: Dictionary = {
   },
   branding: {
     logo: "Logo", logoHint: "JPG, PNG or WebP. We shrink it for you.", choose: "Choose a logo", replace: "Replace", remove: "Remove", uploading: "Uploading…",
-    color: "Colour", colorHint: "A small touch, next to the name when there is no logo.", preview: "Header preview",
+    color: "Colour", colorHint: "The colour of your buttons, on your page and in your dashboard. Their text turns black or white to stay readable.", preview: "Header preview",
     tooBig: "Image too large (20 MB max).", badType: "Unsupported format (JPG, PNG or WebP).",
     uploadFailed: "Upload failed. Try again.", invalid: "Check the fields.", failed: "We couldn't save it. Try again.", ownerOnly: "Only the owner can edit the page.",
   },

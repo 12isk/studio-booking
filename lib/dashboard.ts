@@ -7,7 +7,7 @@ export type StudioContext = {
   userId: string;
   email: string | null;
   role: "owner" | "staff";
-  studio: { id: string; slug: string; name: string; status: "draft" | "live" | "suspended"; timezone: string; currency: string; country: string; refund_rule: unknown; onboarding_step: string };
+  studio: { id: string; slug: string; name: string; status: "draft" | "live" | "suspended"; timezone: string; currency: string; country: string; refund_rule: unknown; onboarding_step: string; primary_color: string };
   studios: { slug: string; name: string }[];
 };
 
@@ -18,7 +18,7 @@ export const getStudioContext = cache(async (slug: string): Promise<StudioContex
   if (!user) redirect("/connexion");
 
   const [{ data: studios }, { data: memberships }] = await Promise.all([
-    supabase.from("studios").select("id, slug, name, status, timezone, currency, country, refund_rule, onboarding_step").order("name"),
+    supabase.from("studios").select("id, slug, name, status, timezone, currency, country, refund_rule, onboarding_step, primary_color").order("name"),
     supabase.from("studio_members").select("studio_id, role").eq("user_id", user.id),
   ]);
   const studio = studios?.find((s) => s.slug === slug);

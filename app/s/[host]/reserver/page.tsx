@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { StudioMotion } from "@/components/studio-motion";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -83,10 +84,8 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
     : studio.hold_minutes;
 
   const recap = !slot; // once a slot is picked, the session ticket replaces the recap rows
-  const chip = (active: boolean) =>
-    `inline-flex h-10 items-center rounded-lg border px-3 text-[14px] transition-colors duration-150 ease-studio ${
-      active ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink hover:bg-raised"
-    }`;
+  // A choice fills with the studio's colour as it is tapped, then its step folds into a recap row with a tick.
+  const chip = "group inline-flex h-10 items-center rounded-lg border border-line-strong bg-surface px-3 text-[14px] text-ink transition-colors duration-150 ease-studio hover:border-brand-line active:border-brand active:bg-brand active:text-brand-fg";
 
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
@@ -118,7 +117,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
               <li key={r.id} style={at(i)} className="rise-in">
                 <Link
                   href={href("room", r.id)}
-                  className="flex h-full items-center gap-1 rounded-[16px] border border-line-strong bg-surface p-2 sm:flex-col sm:items-stretch sm:gap-0 transition-colors duration-150 ease-studio hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  className="flex h-full items-center gap-1 rounded-[16px] border border-line-strong bg-surface p-2 sm:flex-col sm:items-stretch sm:gap-0 transition-colors duration-150 ease-studio hover:border-brand-line active:border-brand-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                   {r.photo_path && (
                     <span className="relative block aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-[8px] bg-stone-deep sm:w-auto">
@@ -143,7 +142,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
       {offering && room && offering.kind === "hourly" && (
         <Step recap={recap} label={t.duration} done={minutesChosen && !!minutes} value={minutes ? durationLabel(minutes, t) : undefined} change={href("minutes", null)} changeLabel={t.change}>
           <div className="flex flex-wrap gap-2">
-            {durationChoices(offering).map((m, i) => <Link key={m} href={href("minutes", String(m))} style={at(i)} className={`${chip(false)} timecode rise-in`}>{durationLabel(m, t)}</Link>)}
+            {durationChoices(offering).map((m, i) => <Link key={m} href={href("minutes", String(m))} style={at(i)} className={`${chip} timecode rise-in`}>{durationLabel(m, t)}</Link>)}
           </div>
         </Step>
       )}
@@ -152,8 +151,8 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
         <Step recap={recap} label={t.day} done={!!date} value={date ? dayLabel(date, locale, "long") : undefined} change={href("date", null)} changeLabel={t.change}>
           <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
             {days.map((d, i) => (
-              <Link key={d} href={href("date", d)} style={at(i)} className={`${chip(false)} rise-in h-14 shrink-0 flex-col justify-center px-3 leading-tight`}>
-                <span className="text-[12px] text-ink-3">{dayLabel(d, locale).split(" ")[0].replace(/\.$/, "")}</span>
+              <Link key={d} href={href("date", d)} style={at(i)} className={`${chip} rise-in h-14 shrink-0 flex-col justify-center px-3 leading-tight`}>
+                <span className="text-[12px] text-ink-3 group-active:text-brand-fg">{dayLabel(d, locale).split(" ")[0].replace(/\.$/, "")}</span>
                 <span className="timecode text-[14px]">{d.slice(8)}</span>
               </Link>
             ))}
@@ -166,7 +165,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
           {slots.length ? (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {slots.map((s, i) => (
-                <Link key={s.start.toISOString()} href={href("start", s.start.toISOString())} style={at(i)} className={`${chip(false)} timecode rise-in justify-center`}>
+                <Link key={s.start.toISOString()} href={href("start", s.start.toISOString())} style={at(i)} className={`${chip} timecode rise-in justify-center`}>
                   {clock(s.start, studio.timezone)}
                 </Link>
               ))}
@@ -222,7 +221,8 @@ function Step(props: { recap: boolean; label: string; done: boolean; value?: str
     if (!props.recap) return null;
     return (
       <div key={props.value} className="rise-in flex min-h-12 items-center gap-4 border-b border-line py-2 text-[14px]">
-        <span className="w-24 shrink-0 text-ink-3">{props.label}</span>
+        <Check size={16} strokeWidth={2} aria-hidden="true" className="-mr-1.5 shrink-0 text-brand-line" />
+        <span className="w-20 shrink-0 text-ink-3">{props.label}</span>
         <span className={`min-w-0 flex-1 truncate font-medium ${props.mono ? "timecode" : ""}`}>{props.value}</span>
         <Link href={props.change} className="text-ink-2 underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline">{props.changeLabel}</Link>
       </div>

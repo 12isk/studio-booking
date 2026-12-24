@@ -94,7 +94,7 @@ async function Deposits({ params, searchParams }: { params: Promise<{ slug: stri
                   <span className="mb-1 block">{t.txRef}</span>
                   <input name="reference" maxLength={80} autoComplete="off" className={`${control} timecode w-full`} />
                 </label>
-                <button className="h-9 rounded-full bg-ink px-4 text-[14px] text-on-ink transition-colors duration-150 ease-studio hover:bg-ink-hover">{t.received}</button>
+                <button className="h-9 rounded-full bg-brand px-4 text-[14px] text-brand-fg transition-colors duration-150 ease-studio hover:bg-brand-hover">{t.received}</button>
               </form>
 
               {!d.expired && (

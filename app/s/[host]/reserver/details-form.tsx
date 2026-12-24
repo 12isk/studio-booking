@@ -111,7 +111,7 @@ export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, t
             {pricing.addons.map((a) => (
               <label key={a.id} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 text-[14px] transition-colors duration-150 ease-studio hover:bg-raised">
                 <input
-                  type="checkbox" name="addonIds" value={a.id} className="size-4 accent-[var(--brand)]"
+                  type="checkbox" name="addonIds" value={a.id} className="size-4 accent-[var(--brand-line)]"
                   onChange={(e) => setPicked((p) => (e.target.checked ? [...p, a.id] : p.filter((x) => x !== a.id)))}
                 />
                 <span className="flex-1">{a.name}</span>

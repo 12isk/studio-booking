@@ -112,7 +112,7 @@ async function Flow({ params, searchParams }: { params: Promise<{ slug: string }
 
   const chip = (active: boolean) =>
     `inline-flex h-10 items-center rounded-lg border px-3 text-[14px] transition-colors duration-150 ease-studio ${
-      active ? "border-ink bg-ink text-on-ink" : "border-line-strong bg-surface text-ink hover:bg-raised"
+      active ? "border-brand bg-brand text-brand-fg" : "border-line-strong bg-surface text-ink hover:bg-raised"
     }`;
   const keep = (keys: (keyof Search)[]) => keys.map((k) => sp[k] ? <input key={k} type="hidden" name={k} value={sp[k]} /> : null);
 
@@ -160,7 +160,7 @@ async function Flow({ params, searchParams }: { params: Promise<{ slug: string }
             {days.map((d) => (
               <Link key={d} href={href("date", d)} aria-current={d === date ? "date" : undefined}
                 className={`${chip(d === date)} h-14 shrink-0 flex-col justify-center px-3 leading-tight`}>
-                <span className={`text-[12px] ${d === date ? "text-on-ink/70" : "text-ink-3"}`}>{dayLabel(d, "fr").split(" ")[0]}</span>
+                <span className={`text-[12px] ${d === date ? "text-brand-fg" : "text-ink-3"}`}>{dayLabel(d, "fr").split(" ")[0]}</span>
                 <span className="timecode text-[15px]">{d.slice(8)}</span>
               </Link>
             ))}
@@ -242,7 +242,7 @@ function Stepper({ step }: { step: number }) {
         const state = n < step ? "done" : n === step ? "current" : "todo";
         return (
           <li key={label} aria-current={state === "current" ? "step" : undefined} className="flex flex-col gap-2">
-            <span className={`h-1 rounded-full ${state === "todo" ? "bg-line" : "bg-ink"}`} />
+            <span className={`h-1 rounded-full ${state === "todo" ? "bg-line" : "bg-brand-line"}`} />
             <span className={`flex items-center gap-1.5 text-[13px] ${state === "todo" ? "text-ink-3" : "text-ink"} ${state === "current" ? "font-medium" : ""}`}>
               {state === "done" ? <Check size={14} strokeWidth={1.5} /> : <span className="timecode text-ink-3">{n}</span>}
               {label}

@@ -20,6 +20,41 @@ export function readableOn(bg: string): "#000000" | "#ffffff" {
   return contrast(bg, "#000000") >= contrast(bg, "#ffffff") ? "#000000" : "#ffffff";
 }
 
-export function themeStyle(primary: string, accent: string): Record<string, string> {
-  return { "--brand": primary, "--brand-fg": readableOn(primary), "--accent": accent, "--accent-fg": readableOn(accent) };
+const parts = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a: string, b: string, share: number) =>
+  "#" + parts(a).map((c, i) => Math.round(c + (parts(b)[i] - c) * share).toString(16).padStart(2, "0")).join("");
+
+// ground: the page the button sits on. away: where to push a colour that is too close to it. ink: the plain button.
+// edge: how much a button must stand out. Low on purpose: its text is always readable, so a yellow stays yellow.
+const MODES = {
+  light: { ground: "#eaeae7", away: "#000000", ink: "#171717", edge: 1.5 },
+  dark: { ground: "#161617", away: "#ffffff", ink: "#ededed", edge: 2 },
+} as const;
+
+function standOut(hex: string, ground: string, away: string, min: number): string {
+  let share = 0, out = hex;
+  while (contrast(out, ground) < min && share < 1) out = mix(hex, away, (share += 0.02));
+  return out;
+}
+
+/** The studio's one colour, made safe for its buttons: --brand (fill), --brand-fg (text on it), --brand-hover, and
+ *  --brand-line for thin marks, which need more contrast. A colour that already works is kept as chosen. */
+export function brandColors(hex: string, mode: keyof typeof MODES): Record<"--brand" | "--brand-fg" | "--brand-hover" | "--brand-line", string> {
+  const { ground, away, ink, edge } = MODES[mode];
+  const chosen = hex.toLowerCase();
+  const grey = Math.max(...parts(chosen)) - Math.min(...parts(chosen)) < 24;
+  const brand = grey && contrast(chosen, ground) < edge ? ink : standOut(chosen, ground, away, edge);
+  const fg = readableOn(brand);
+  // Hover moves away from the text's colour, so it stays readable; near-black has no darker, so it goes lighter.
+  const hover = fg === "#ffffff" ? mix(brand, luminance(brand) < 0.03 ? "#ffffff" : "#000000", 0.12)
+    : luminance(brand) > 0.75 ? mix(brand, "#000000", 0.12) : mix(brand, "#ffffff", 0.2);
+  return { "--brand": brand, "--brand-fg": fg, "--brand-hover": hover, "--brand-line": standOut(brand, ground, away, 3) };
+}
+
+/** CSS that gives one studio's dashboard its colour in both modes. `:has` ties it to the shell that shows this
+ *  studio: Next keeps pages you left mounted but hidden, and theirs must not leak. Slug and colour are checked by the database. */
+export function dashboardBrandCss(slug: string, hex: string): string {
+  const rules = (mode: "light" | "dark") => Object.entries(brandColors(hex, mode)).map(([k, v]) => `${k}:${v}`).join(";");
+  const shell = `.app:has([data-brand-of="${slug}"])`;
+  return `${shell}{${rules("light")}}html[data-theme="dark"] ${shell}{${rules("dark")}}`;
 }

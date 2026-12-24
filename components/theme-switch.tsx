@@ -2,6 +2,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { pickTheme } from "@/lib/app-theme";
+import { fade } from "@/lib/fade";
 import { fr } from "@/lib/i18n/fr";
 import { MODE_EVENT, MODE_KEY, type Mode } from "@/lib/wave/palettes";
 
@@ -18,7 +19,7 @@ function subscribe(cb: () => void) {
   const onDevice = () => {
     let saved: string | null = null;
     try { saved = localStorage.getItem(MODE_KEY); } catch { /* storage blocked: follow the device */ }
-    apply(pickTheme(saved, device.matches));
+    fade(() => apply(pickTheme(saved, device.matches)));
   };
   window.addEventListener(MODE_EVENT, cb);
   device.addEventListener("change", onDevice);
@@ -48,7 +49,7 @@ export function ThemeSwitch() {
       type="button" role="switch" aria-checked={theme === "dark"} aria-label={fr.shell.darkMode} title={fr.shell.darkMode}
       onClick={() => {
         const next = theme === "dark" ? "light" : "dark";
-        apply(next);
+        fade(() => apply(next));
         try { localStorage.setItem(MODE_KEY, next); } catch { /* not remembered, still switched */ }
       }}
       className="flex size-8 max-md:size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-3 transition-colors duration-150 ease-studio hover:bg-hover hover:text-ink"

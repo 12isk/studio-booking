@@ -2,18 +2,18 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { coverPublicUrl } from "@/lib/studio-page";
 
-// Shared by the public studio pages (home, booking). The brand colour appears only as the dot, which a logo replaces.
+// Shared by the public studio pages (home, booking). The brand colour is on the buttons, and on the dot, which a logo replaces.
 // The hairline shows once the page has scrolled (StudioMotion sets data-scrolled; without JS it always shows).
 
-/** The one black pill action of the public studio pages. */
+/** The main action of the public studio pages, in the studio's colour (lib/theme.ts keeps it readable). */
 export const pillCls =
-  "inline-flex shrink-0 items-center justify-center rounded-full bg-[#080808] font-medium tracking-[-0.01em] text-white transition-[background-color,transform] duration-150 ease-studio hover:bg-[#1d1d1d] active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#080808]";
+  "inline-flex shrink-0 items-center justify-center rounded-full bg-brand font-medium tracking-[-0.01em] text-brand-fg transition-[background-color,transform] duration-150 ease-studio hover:bg-brand-hover active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#080808]";
 
 export function BookLink({ className, children }: { className: string; children: ReactNode }) {
   return <Link href="/reserver" className={`${pillCls} ${className}`}>{children}</Link>;
 }
 
-/** Quiet outlined pill, next to the black one: where a guest finds a booking they already made. */
+/** Quiet outlined pill, next to the main one: where a guest finds a booking they already made. */
 export function LookupLink({ className, children }: { className: string; children: ReactNode }) {
   return (
     <Link href="/mes-reservations" className={`shrink-0 items-center justify-center rounded-full border border-black/15 font-medium tracking-[-0.01em] transition-[background-color,border-color,transform] duration-150 ease-studio hover:border-black/30 hover:bg-black/[0.04] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#080808] ${className}`}>

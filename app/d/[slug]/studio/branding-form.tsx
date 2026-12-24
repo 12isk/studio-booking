@@ -8,6 +8,7 @@ import { StudioMark } from "@/components/studio-header";
 import { LOGO_MAX_FILE_BYTES, logoObjectPath, shrinkLogo } from "@/lib/logo";
 import { COVER_TYPES, coverPublicUrl } from "@/lib/studio-page";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { brandColors } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.branding;
@@ -71,9 +72,9 @@ export function BrandingForm(props: { slug: string; studioId: string; name: stri
 
       <div className="mt-6">
         <span className={labelCls}>{t.preview}</span>
-        <div style={{ "--brand": color } as CSSProperties} className="light flex h-14 items-center justify-between gap-4 rounded-xl border border-line bg-stone px-5">
+        <div style={brandColors(color, "light") as CSSProperties} className="light flex h-14 items-center justify-between gap-4 rounded-xl border border-line bg-stone px-5">
           <span className="flex min-w-0 items-center gap-2 text-[14px] tracking-[-0.01em]"><StudioMark logoUrl={logo.url} /><span className="truncate">{props.name}</span></span>
-          <span aria-hidden="true" className="inline-flex h-8 shrink-0 items-center rounded-full bg-[#080808] px-3.5 text-[14px] font-medium text-white">{fr.studio.book}</span>
+          <span aria-hidden="true" className="inline-flex h-8 shrink-0 items-center rounded-full bg-brand px-3.5 text-[14px] font-medium text-brand-fg">{fr.studio.book}</span>
         </div>
       </div>
 

@@ -3,11 +3,11 @@
 /* Direction "control room": graphite neutrals in the app, stone on marketing pages,
    one accent (the REC light) used only for what is live now. */
 :root, .light {
-  /* Studio brand (overridden per studio on public pages by lib/theme.ts). */
+  /* Main buttons. A studio's own colour replaces it on its pages and its dashboard (lib/theme.ts). */
   --brand: #171717;
   --brand-fg: #ffffff;
-  --accent: #b93d14;
-  --accent-fg: #ffffff;
+  --brand-hover: #2b2b2b;
+  --brand-line: #171717;
 
   /* Graphite ramp, light */
   --bg: #fafafa;
@@ -42,6 +42,10 @@
    gives a preview of one its own colours back. */
 html[data-theme="dark"] .app {
   color-scheme: dark;
+  --brand: #ededed;
+  --brand-fg: #131314;
+  --brand-hover: #cfcfd2;
+  --brand-line: #ededed;
   --surface: #161617;
   --raised: #1f1f21;
   --ink: #ededed;
@@ -65,8 +69,8 @@ html[data-theme="dark"] .app .light { color-scheme: light; }
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-fg: var(--brand-fg);
-  --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-line: var(--brand-line);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
@@ -131,6 +135,11 @@ body {
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* Switching between dark and light: one even crossfade of the whole page (lib/fade.ts). */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 420ms; animation-timing-function: ease-in-out; }
+html[data-fading] *, html[data-fading] *::before, html[data-fading] *::after { transition: none !important; }
 
 /* Landing page only: dark first, light by choice. The colours themselves are in lib/wave/palettes.ts. */
 .landing {

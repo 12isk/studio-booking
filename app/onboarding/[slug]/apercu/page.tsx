@@ -2,7 +2,7 @@ import { Suspense, type CSSProperties } from "react";
 import Link from "next/link";
 import { StudioHome } from "@/components/studio-home";
 import { loadDraft } from "@/lib/preview";
-import { themeStyle } from "@/lib/theme";
+import { brandColors } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
 import { getDraft } from "../draft";
 
@@ -23,7 +23,7 @@ async function Preview({ params }: { params: Promise<{ slug: string }> }) {
         <p>{t.bar}</p>
         <Link href={`/onboarding/${slug}/${draft.step}`} className="inline-flex h-11 shrink-0 items-center underline-offset-4 hover:underline">{t.back}</Link>
       </div>
-      <div inert lang={page.studio.locale} style={themeStyle(page.studio.primary_color, page.studio.accent_color) as CSSProperties}>
+      <div inert lang={page.studio.locale} style={brandColors(page.studio.primary_color, "light") as CSSProperties}>
         <StudioHome {...page} still />
       </div>
     </>
