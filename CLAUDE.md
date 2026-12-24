@@ -61,13 +61,14 @@ app/
   connexion/ auth/     staff sign-in, password reset
   d/                   dashboard: /d (studio list), /d/[slug] calendar (day/week), /reservation (manual), /blocages, /tarifs (prices), /acomptes (deposits), /paiement (owner), /r/[ref] (booking: approve/decline/cancel), /remboursements (refund queue), /agenda (.ics link)
   onboarding/          self-serve wizard (week 6)
-  admin/               week 7
+  admin/               platform admin: (panel)/ = studio list, /studios/[slug] (suspend, reopen, log), /codes (invitations), /securite (passkeys); /verification (phone code)
   api/                 availability, cron/tick (built), ics/[token] (built), webhooks/stripe (built), webhooks/cinetpay/[accountId] (later)
 lib/
   host.ts tenant.ts theme.ts time.ts slots.ts pricing.ts money.ts
   catalog.ts availability.ts public-booking.ts booking.ts   public booking flow
   lookup.ts lookup-code.ts guest-refund.ts                  guest lookup, guest cancel, refund rule
   dashboard.ts calendar.ts manual.ts format.ts              dashboard
+  admin.ts admin-rules.ts passkeys.ts                       platform admin: requireAdmin(), pure rules
   tick.ts reminders.ts ics.ts                               cron tick rules + jobs, calendar feed
   payments/            provider interface, manual, stripe (checkout), settle (paid checkout -> booking + emails), stripe-account (Connect), stripe-jobs (tick); CinetPay when a partner has a company
   email/               parts.ts (ticket, card, button: the look) + templates.ts (what each email says, pure) + Resend sender
@@ -97,6 +98,8 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 - A studio always keeps one owner.
 - Staff can change a booking's status directly only `confirmed` → `completed` (`status_via_rpc_only`, migrations `v4_requests_cancellations` + `v4_staff_status_guard`): approve, decline, cancel go through the RPCs, which write the refund row, and closed bookings can't be reopened.
 - Test: `supabase/tests/rls_guards.sql` (rolls back, prints the outcomes).
+- Platform admin (`v13_platform_admin`, `v13_passkey_after_code`): `is_platform_admin()` needs the `platform_admins` row and a strong session: the phone code (`aal2`), or a passkey, which counts only if every passkey was added after the phone code was confirmed (`mfa_factors.updated_at`). `is_member`/`is_owner` follow it. Every admin page and action calls `requireAdmin()`. In `getStudioContext`, `asAdmin` means support access; each visit goes to `admin_log`, and no record means no access. Test: `supabase/tests/platform_admin.sql`.
+- Suspended studio: the page stays up, online holds are refused (`studio_closed`, trigger `bookings_studio_open`); a payment under way, guest cancels and manual bookings still work. `bookingOpen()` in `lib/tenant.ts` hides the buttons.
 - Auth emails use `NEXT_PUBLIC_APP_URL`, never request headers. Keep the Supabase redirect allowlist exact (no wildcards).
 
 ## Design (short; full rules in the vault Build Log, "Design")
@@ -127,7 +130,7 @@ Per-week detail (booking flow, manual deposits, requests/cancellations, lookup +
 - Week 4 gate ticked 2026-12-19 at the user's request. Still open (step 5 of `docs/setup-checklist.md`): real Wave/OM numbers (guests see the demo number today), contact email, first real paid booking. Rehearsed 2026-12-19 with test booking 4C666530, 2 h reminder included; the 24 h one on 95CCD6CF (due 15:30 UTC that day) is still to check in `email_log`. Test bookings 4C666530, 95CCD6CF, 5D665FC1, C3BB6875: delete only once the user confirms.
 - Week 5 (Stripe) built, deployed 2026-12-19 and tested in the sandbox on `sandbox-paris` (test studio in the live DB): onboarding, card payment, Back, expiry, 100 % and 50 % refunds. Webhooks tested the same day with `stripe listen` (command in `docs/setup-checklist.md`): a guest who pays and closes the tab is confirmed, refund events arrive, a duplicate event changes nothing. Vercel already has `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `PLATFORM_EMAIL_ALERT`; the sandbox has a webhook endpoint for `https://studio.12isk.xyz/api/webhooks/stripe`. Its secret is not the one `stripe listen` prints: Vercel needs the endpoint's, `.env.local` the CLI's. Before the first live French studio: activate the platform on Stripe, then swap both Vercel keys for live ones (live endpoint, `docs/setup-checklist.md`).
 - Week 6 (self-serve onboarding) built and on main 2026-12-20 (plan `docs/superpowers/plans/2026-12-20-week6-onboarding.md`, tasks 1–9): invitation codes to sign up, the wizard (forms reused as settings pages), go-live check, staff invites, setup reminders at 24 h and 72 h. Still open: the live sign-up run (the gate: a second studio sets itself up alone) and cleaning up its test data (ask first); keep or delete `sandbox-paris`.
-- Week 7a (platform admin) planned 2026-12-24, nothing built and **not approved yet**: `docs/superpowers/plans/2026-12-24-week7-platform-admin.md`, on branch `2026-12-24-week7-platform-admin` (not pushed). Ask the user first whether the passkey may replace only the password, with the phone code always asked. Its Task 0 is for the user.
+- Week 7a (platform admin) built 2026-12-24 on branch `2026-12-24-week7-platform-admin`, **not pushed**; both `v13` migrations are live. Decided: a passkey opens the admin alone, the password still asks for the phone code. Left: the user's steps in `docs/setup-checklist.md` section 7, a joint check on localhost, the push, then the passkey on the live site. Deferred minors: the password reset doesn't explain that an account with a phone code must confirm it first; a few links under 44 px (closed page contacts, key instead of QR, back link). Next: subscriptions, which reuse the suspension.
 - Live 2026-12-24: contact form, wave parallax, app dark mode, studio colours and gradients, landing scroll fix. Still for the user to check: the signed-in dashboard in dark mode, saving a gradient on `sandbox-paris`, one real contact request reaching the alert inbox.
 - New email design live 2026-12-20, with the Gmail dark-mode fixes. Still open: the user pastes the two Supabase emails (`docs/setup-checklist.md` section 3) and tests a reset. Deferred minors: « Demain » is wrong if the tick is down over 1 h; Outlook desktop wave width and button strip; « séance » vs « session » and an English comma splice; late_payment always uses the card sentence.
 - Stripe test onboarding: skip the ID check (« Skip for now »); use birth date 01/01/1901 and address `address_full_match`. Real details are refused in test mode.
