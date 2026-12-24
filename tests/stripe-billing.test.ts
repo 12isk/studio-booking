@@ -11,6 +11,7 @@ vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => db.client }));
 vi.mock("@/lib/payments/stripe-client", async (original) => ({
   ...(await original<object>()), stripeClient: () => ({ ...api, webhooks: new Stripe("sk_test_x").webhooks }),
 }));
+vi.mock("@/lib/env", () => ({ appUrl: () => "https://app.test" }));
 vi.mock("@/lib/email/deliver", () => ({ deliver: vi.fn(async () => "sent") }));
 vi.mock("@/lib/payments/settle", () => ({ settleCheckout: vi.fn() }));
 vi.mock("@/lib/payments/stripe-account", () => ({ refreshStripeAccount: vi.fn() }));

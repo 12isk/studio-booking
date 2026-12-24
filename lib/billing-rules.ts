@@ -54,3 +54,11 @@ export function parsePrice(text: string, currency: Currency): number | null {
   const minor = currency === "XOF" ? Number(m[1]) : Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
   return minor >= 100 && minor <= 1_000_000 ? minor : null;
 }
+
+const MIN_TRIAL = 49 * 3600_000;
+/** When the first charge happens (unix seconds), so days already paid aren't lost. Stripe refuses under 48 h: less than that
+ *  becomes 49 h. Undefined = charged at once. */
+export function trialEnd(due: Date, now: Date): number | undefined {
+  if (due <= now) return undefined;
+  return Math.floor(Math.max(due.getTime(), now.getTime() + MIN_TRIAL) / 1000);
+}

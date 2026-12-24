@@ -1,8 +1,11 @@
 import "server-only";
 import type Stripe from "stripe";
+import { BILLING_COLUMNS, toBilling } from "@/lib/billing";
+import { trialEnd } from "@/lib/billing-rules";
 import type { AdminClient } from "@/lib/booking-email";
 import { deliver } from "@/lib/email/deliver";
 import { renderLinkEmail } from "@/lib/email/templates";
+import { appUrl } from "@/lib/env";
 import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 import { stripeClient, stripeMode } from "@/lib/payments/stripe-client";
@@ -72,4 +75,81 @@ export async function refreshCard(admin: AdminClient, studioId: string): Promise
   const { data, error } = await admin.from("subscriptions").select("stripe_subscription_id, stripe_livemode").eq("studio_id", studioId).maybeSingle();
   if (error) throw error;
   if (data?.stripe_subscription_id && data.stripe_livemode === (stripeMode() === "live")) await syncSubscription(admin, data.stripe_subscription_id);
+}
+
+const CHECKOUT_MS = 3600_000;
+const pageUrl = (slug: string) => `${appUrl()}/d/${slug}/abonnement`;
+
+/** Where the owner goes to start paying by card: Stripe's page, or ours when a card already pays. */
+export async function openCheckout(admin: AdminClient, s: { studioId: string; slug: string; name: string; email: string | null }): Promise<string> {
+  const stripe = stripeClient();
+  const read = async () => {
+    const { data, error } = await admin.from("subscriptions").select(`${BILLING_COLUMNS}, stripe_checkout_id`).eq("studio_id", s.studioId).maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+  const { data: studio, error } = await admin.from("studios").select("currency").eq("id", s.studioId).maybeSingle();
+  if (error) throw error;
+  let row = await read();
+  if (studio?.currency !== "EUR" || !row?.price_minor) throw new Error("not_for_card");
+  if (toBilling(row).card) return pageUrl(s.slug);
+
+  const old = row.stripe_checkout_id;
+  if (old?.startsWith(`cs_${stripeMode()}_`)) {
+    const session = await stripe.checkout.sessions.retrieve(old);
+    if (session.status === "open") await stripe.checkout.sessions.expire(old);
+    if (session.status === "complete" && session.subscription) {
+      await syncSubscription(admin, idOf(session.subscription));
+      row = await read();
+      if (toBilling(row).card) return pageUrl(s.slug);
+    }
+  }
+  if (!row?.price_minor) throw new Error("not_for_card");
+
+  const now = new Date();
+  const { customer } = toBilling(row);
+  const start = row.current_period_end ? trialEnd(new Date(row.current_period_end), now) : undefined;
+  const session = await stripe.checkout.sessions.create({
+    mode: "subscription",
+    allowed_payment_method_types: ["card"],
+    adaptive_pricing: { enabled: false },
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: "eur", unit_amount: row.price_minor, recurring: { interval: "month" },
+        product_data: { name: fill(fr.billing.card.product, { studio: s.name }) },
+      },
+    }],
+    ...(customer ? { customer } : { customer_email: s.email ?? undefined }),
+    subscription_data: { metadata: { studio_id: s.studioId }, ...(start ? { trial_end: start } : {}) },
+    locale: "fr",
+    // Short, so nobody pays an old price or a month recorded by hand meanwhile.
+    expires_at: Math.floor((now.getTime() + CHECKOUT_MS) / 1000),
+    success_url: `${pageUrl(s.slug)}/retour?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: pageUrl(s.slug),
+  });
+  // Two tabs: only one checkout is remembered, the other is closed.
+  const claim = admin.from("subscriptions").update({ stripe_checkout_id: session.id }).eq("studio_id", s.studioId);
+  const { data: claimed, error: claimError } = await (old ? claim.eq("stripe_checkout_id", old) : claim.is("stripe_checkout_id", null)).select("studio_id");
+  if (claimError || !claimed?.length || !session.url) {
+    await stripe.checkout.sessions.expire(session.id);
+    throw claimError ?? new Error("checkout_raced");
+  }
+  return session.url;
+}
+
+/** Stripe's page to change the card or cancel. */
+export async function openPortal(customer: string, slug: string): Promise<string> {
+  const { url } = await stripeClient().billingPortal.sessions.create({ customer, locale: "fr", return_url: `${pageUrl(slug)}/retour` });
+  return url;
+}
+
+/** The owner is back from Stripe: copy what changed now, the webhook may be late (or absent, on localhost). */
+export async function syncReturn(admin: AdminClient, studioId: string, sessionId: string | null): Promise<void> {
+  if (!sessionId) return refreshCard(admin, studioId);
+  const { data, error } = await admin.from("subscriptions").select("stripe_checkout_id").eq("studio_id", studioId).maybeSingle();
+  if (error) throw error;
+  if (data?.stripe_checkout_id !== sessionId) return;
+  const session = await stripeClient().checkout.sessions.retrieve(sessionId);
+  if (session.status === "complete" && session.subscription) await syncSubscription(admin, idOf(session.subscription));
 }

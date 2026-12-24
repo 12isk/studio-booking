@@ -425,6 +425,10 @@ export const en: Dictionary = {
       warning: { subject: "Online booking is about to close", text: "Without a payment, online booking for {studio} will close from {closes}. Existing bookings remain valid." },
       closed: { subject: "Online booking is closed", text: "The subscription of {studio} is unpaid. Booking reopens as soon as the payment arrives. Existing bookings remain valid." },
     },
+    card: {
+      product: "Studio Booking subscription, {studio}", pay: "Pay by card", first: "First payment on {date}.", paying: "Paid by card",
+      manage: "Manage the card or cancel", error: "Stripe couldn't open. Try again.", support: "Only the owner can pay by card.",
+    },
     double: {
       title: "Second subscription cancelled", text: "{studio} already had a subscription ({kept}). The second one ({extra}) is cancelled. If it was paid, refund it in Stripe.",
       cta: "Open in Stripe", outro: "The first subscription continues.",

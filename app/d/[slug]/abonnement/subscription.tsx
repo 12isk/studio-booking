@@ -2,22 +2,27 @@ import { ArrowUpRight } from "lucide-react";
 import { primaryBtn } from "@/components/form-bits";
 import { PaymentList } from "@/components/payment-list";
 import { readBilling, readPayments } from "@/lib/billing";
-import { billingState } from "@/lib/billing-rules";
+import { billingState, trialEnd } from "@/lib/billing-rules";
 import { getStudioContext } from "@/lib/dashboard";
 import { dateLabel } from "@/lib/format";
 import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 import { formatMoney, type Currency } from "@/lib/money";
+import { stripeMode } from "@/lib/payments/stripe-client";
 import { createSessionClient } from "@/lib/supabase/server";
+import { Card } from "./card";
 
 const t = fr.billing;
 
 export async function Subscription({ slug }: { slug: string }) {
-  const { studio, role } = await getStudioContext(slug);
+  const { studio, role, asAdmin } = await getStudioContext(slug);
   if (role !== "owner") return <p className="text-[14px] text-ink-2">{t.ownerOnly}</p>;
   const supabase = await createSessionClient();
   const [b, payments] = await Promise.all([readBilling(supabase, studio.id), readPayments(supabase, studio.id)]);
-  const state = billingState(b, new Date());
+  const now = new Date();
+  const state = billingState(b, now);
+  const byCard = studio.currency === "EUR" && stripeMode() !== null;
+  const first = b.due && trialEnd(b.due, now);
   const day = b.due && dateLabel(b.due, studio.timezone);
   return (
     <div className="space-y-10">
@@ -36,7 +41,9 @@ export async function Subscription({ slug }: { slug: string }) {
           </>
         )}
       </section>
-      {b.priceMinor !== null && <PayByHand slug={slug} />}
+      {b.priceMinor !== null && (!byCard ? <PayByHand slug={slug} /> : asAdmin ? <p className="text-[14px] text-ink-2">{t.card.support}</p> : (
+        <Card key={String(b.card)} slug={slug} paying={b.card} hint={!b.card && first ? fill(t.card.first, { date: dateLabel(new Date(first * 1000), studio.timezone) }) : null} />
+      ))}
       <section>
         <h2 className="mb-3 text-[14px] font-medium">{t.history}</h2>
         {payments.length ? <PaymentList payments={payments} timezone={studio.timezone} /> : <p className="text-[14px] text-ink-2">{t.noHistory}</p>}

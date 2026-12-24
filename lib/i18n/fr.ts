@@ -424,6 +424,10 @@ export const fr = {
       warning: { subject: "La réservation en ligne va fermer", text: "Sans paiement, la réservation en ligne fermera à partir du {closes} pour {studio}. Les réservations existantes restent valables." },
       closed: { subject: "La réservation en ligne est fermée", text: "L'abonnement est impayé pour {studio}. La réservation rouvre dès réception du paiement. Les réservations existantes restent valables." },
     },
+    card: {
+      product: "Abonnement Studio Booking, {studio}", pay: "Payer par carte", first: "Premier paiement le {date}.", paying: "Payé par carte",
+      manage: "Gérer la carte ou annuler", error: "Stripe n'a pas pu s'ouvrir. Réessayez.", support: "Seul le propriétaire peut payer par carte.",
+    },
     double: {
       title: "Deuxième abonnement annulé", text: "{studio} avait déjà un abonnement ({kept}). Le deuxième ({extra}) est annulé. S'il a été payé, remboursez-le dans Stripe.",
       cta: "Ouvrir dans Stripe", outro: "Le premier abonnement continue.",
