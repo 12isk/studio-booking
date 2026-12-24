@@ -102,6 +102,7 @@ Triggers that run only when `current_user = 'authenticated'` (dashboard users). 
 ## Design (short; full rules in the vault Build Log, "Design")
 
 - "Control room": tokens in `app/globals.css` (graphite ramp, `stone`, one accent `rec` #d9481c / `rec-ink` #b93d14). DM Sans 400/500; Geist Mono `.timecode` for times, amounts, refs, hosts.
+- Dark mode (app only: `.app` in the shells; studios' public pages stay light): `lib/app-theme.ts`, colours in `app/globals.css`. In the app use tokens only: `bg-ink` goes with `text-on-ink` and `hover:bg-ink-hover`, never `text-white` or a hex. `tests/app-theme.test.ts` checks this and the contrast.
 - `RecDot` marks only what is live now. lucide 16px stroke 1.5. Radius 8/12/16. Easing `ease-studio` 150ms.
 - Studio pages: stone canvas, studio `--brand` only as a small accent. Prices read `price / duration`. Booking buttons are pills.
 - Landing page (`/`): its own look, dark first (`.landing` in `globals.css`, colours only in `lib/wave/palettes.ts`). One WebGL particle wave sits behind the text and turns into each section's shape inside the `data-shape` boxes; always wave, shape, wave. Text never waits for it. Sign-in, sign-up and the app keep stone and graphite.

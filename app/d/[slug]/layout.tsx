@@ -52,7 +52,7 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
       </details>
 
       {ctx.studio.status === "draft" && ctx.role === "owner" && (
-        <Link href={`/onboarding/${slug}/${ctx.studio.onboarding_step}`} className="flex h-9 max-md:h-11 items-center justify-center rounded-lg bg-ink px-3 text-[14px] font-medium text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b]">
+        <Link href={`/onboarding/${slug}/${ctx.studio.onboarding_step}`} className="flex h-9 max-md:h-11 items-center justify-center rounded-lg bg-ink px-3 text-[14px] font-medium text-on-ink transition-colors duration-150 ease-studio hover:bg-ink-hover">
           {fr.onboarding.resume}
         </Link>
       )}

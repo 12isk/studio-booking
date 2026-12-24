@@ -16,7 +16,7 @@ export const metadata: Metadata = { robots: { index: false }, referrer: "same-or
 
 export default function InvitationPage({ params }: PageProps<"/invitation/[token]">) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-stone" />}>
+    <Suspense fallback={<div className="app min-h-dvh bg-stone" />}>
       <InvitationCard params={params} />
     </Suspense>
   );

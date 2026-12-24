@@ -10,10 +10,10 @@ export type TimelineItem = {
 export type TimelineRow = { key: string; label: string; date: string; items: TimelineItem[]; today?: boolean };
 
 const KIND: Record<TimelineItem["kind"], string> = {
-  confirmed: "bg-ink text-white",
+  confirmed: "bg-ink text-on-ink",
   pending_approval: "border border-dashed border-ink bg-surface text-ink",
   hold: "border border-line-strong bg-raised text-ink-2",
-  blocked: "text-ink-3 bg-[repeating-linear-gradient(135deg,#f4f4f5_0_6px,#e9e9eb_6px_12px)]",
+  blocked: "text-ink-3 bg-[repeating-linear-gradient(135deg,var(--raised)_0_6px,var(--hatch)_6px_12px)]",
 };
 
 // The day drawn like an arrangement view: one track per row, sessions as blocks on a shared time ruler.

@@ -6,7 +6,7 @@ import { MODE_KEY, palettes } from "@/lib/wave/palettes";
 import { Logo } from "@/components/logo";
 import { SessionPass } from "@/components/session-pass";
 import { ContactButton, ContactForm } from "@/components/landing/contact";
-import { InlineScript } from "@/components/landing/inline-script";
+import { InlineScript } from "@/components/inline-script";
 import { ModeSwitch } from "@/components/landing/mode-switch";
 import { Wave } from "@/components/landing/wave";
 

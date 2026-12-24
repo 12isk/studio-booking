@@ -2,7 +2,7 @@
 
 /* Direction "control room": graphite neutrals in the app, stone on marketing pages,
    one accent (the REC light) used only for what is live now. */
-:root {
+:root, .light {
   /* Studio brand (overridden per studio on public pages by lib/theme.ts). */
   --brand: #171717;
   --brand-fg: #ffffff;
@@ -19,6 +19,14 @@
   --line: rgb(23 23 23 / 0.08);
   --line-strong: rgb(23 23 23 / 0.14);
 
+  /* The app's ground behind its panels, a hovered row on it, and what goes on top of ink (main buttons). */
+  --frame: #f4f4f3;
+  --hover: #ebebea;
+  --on-ink: #ffffff;
+  --ink-hover: #2b2b2b;
+  --hatch: #e9e9eb;
+  --hatch-key: #dcdcde;
+
   /* Stone, for the landing and sign-in canvas */
   --stone: #eaeae7;
   --stone-deep: #dcdcd7;
@@ -29,6 +37,30 @@
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* The app in dark mode (lib/app-theme.ts). Only inside .app: studios' public pages have no dark mode, and .light
+   gives a preview of one its own colours back. */
+html[data-theme="dark"] .app {
+  color-scheme: dark;
+  --surface: #161617;
+  --raised: #1f1f21;
+  --ink: #ededed;
+  --ink-2: #b0b0b5;
+  --ink-3: #8f8f95;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.17);
+  --frame: #0e0e0f;
+  --hover: #1f1f21;
+  --on-ink: #131314;
+  --ink-hover: #cfcfd2;
+  --hatch: #29292c;
+  --hatch-key: #3d3d41;
+  --stone: #0e0e0f;
+  --rec: #ef5a2b;
+  --rec-ink: #ff8f66;
+}
+html[data-theme="dark"] .app .light { color-scheme: light; }
+.app, .light { color: var(--ink); }
 
 @theme inline {
   --color-brand: var(--brand);
@@ -43,6 +75,10 @@
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-frame: var(--frame);
+  --color-hover: var(--hover);
+  --color-on-ink: var(--on-ink);
+  --color-ink-hover: var(--ink-hover);
   --color-stone: var(--stone);
   --color-stone-deep: var(--stone-deep);
   --color-rec: var(--rec);

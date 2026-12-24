@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { STEPS, stepIndex, type Step } from "@/lib/onboarding";
 import { fr } from "@/lib/i18n/fr";
 
@@ -9,10 +10,13 @@ const t = fr.onboarding;
 /** The setup's frame: logo and way out on top, then one step at a time. */
 export function WizardShell({ children, done = false }: { children: ReactNode; done?: boolean }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-stone">
+    <div className="app flex min-h-dvh flex-col bg-stone">
       <header className="mx-auto flex h-16 w-full max-w-[800px] shrink-0 items-center justify-between px-5 md:px-6">
         <Logo name={fr.app.name} />
-        {!done && <Link href="/d" className="inline-flex h-11 items-center rounded-lg px-2 text-[14px] text-ink-2 transition-colors duration-150 ease-studio hover:text-ink">{t.later}</Link>}
+        <div className="flex items-center gap-2">
+          <ThemeSwitch />
+          {!done && <Link href="/d" className="inline-flex h-11 items-center rounded-lg px-2 text-[14px] text-ink-2 transition-colors duration-150 ease-studio hover:text-ink">{t.later}</Link>}
+        </div>
       </header>
       <main className="mx-auto w-full max-w-[800px] flex-1 px-5 pt-4 pb-24 md:px-6 md:pt-10">{children}</main>
     </div>
@@ -37,7 +41,7 @@ export function StepFrame({ step, children }: { step: Step; children: ReactNode 
 }
 
 export const nextBtn =
-  "inline-flex h-11 items-center justify-center rounded-lg bg-ink px-5 text-[15px] font-medium text-white transition-[background-color,transform] duration-150 ease-studio hover:bg-[#2b2b2b] active:scale-[0.99] disabled:opacity-60";
+  "inline-flex h-11 items-center justify-center rounded-lg bg-ink px-5 text-[15px] font-medium text-on-ink transition-[background-color,transform] duration-150 ease-studio hover:bg-ink-hover active:scale-[0.99] disabled:opacity-60";
 
 /** The bottom row of a step: back on the left, the form's own submit button on the right. */
 export function StepFooter({ back, children }: { back?: string; children: ReactNode }) {

@@ -15,7 +15,7 @@ export function CopyLink({ value, label, copiedLabel, inputId }: { value: string
   };
   return (
     <button type="button" onClick={copy}
-      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-ink max-md:h-11 px-4 text-[14px] text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b]">
+      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-ink max-md:h-11 px-4 text-[14px] text-on-ink transition-colors duration-150 ease-studio hover:bg-ink-hover">
       {copied ? <Check size={16} strokeWidth={1.5} /> : <Copy size={16} strokeWidth={1.5} />}
       <span aria-live="polite">{copied ? copiedLabel : label}</span>
     </button>

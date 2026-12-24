@@ -71,7 +71,7 @@ export function BrandingForm(props: { slug: string; studioId: string; name: stri
 
       <div className="mt-6">
         <span className={labelCls}>{t.preview}</span>
-        <div style={{ "--brand": color } as CSSProperties} className="flex h-14 items-center justify-between gap-4 rounded-xl border border-line bg-stone px-5">
+        <div style={{ "--brand": color } as CSSProperties} className="light flex h-14 items-center justify-between gap-4 rounded-xl border border-line bg-stone px-5">
           <span className="flex min-w-0 items-center gap-2 text-[14px] tracking-[-0.01em]"><StudioMark logoUrl={logo.url} /><span className="truncate">{props.name}</span></span>
           <span aria-hidden="true" className="inline-flex h-8 shrink-0 items-center rounded-full bg-[#080808] px-3.5 text-[14px] font-medium text-white">{fr.studio.book}</span>
         </div>

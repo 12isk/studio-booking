@@ -58,7 +58,7 @@ async function Agenda({ params, searchParams }: { params: Promise<{ slug: string
         <summary className={summary}>{t.regenerate}</summary>
         <form action={regenerateIcsLink.bind(null, slug)} className="mt-3 space-y-3 rounded-xl border border-line bg-surface p-4">
           <p className="text-[14px] text-ink-2">{t.regenerateWarning}</p>
-          <button className="h-9 rounded-full bg-ink px-4 text-[14px] text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b]">{t.regenerateConfirm}</button>
+          <button className="h-9 rounded-full bg-ink px-4 text-[14px] text-on-ink transition-colors duration-150 ease-studio hover:bg-ink-hover">{t.regenerateConfirm}</button>
         </form>
       </details>
     </>

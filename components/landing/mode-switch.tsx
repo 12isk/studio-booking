@@ -12,6 +12,7 @@ const subscribe = (cb: () => void) => {
 function apply(mode: Mode) {
   const el = root();
   if (el) el.dataset.mode = mode;
+  document.documentElement.dataset.theme = mode; // the app uses the same choice (lib/app-theme.ts)
   window.dispatchEvent(new CustomEvent<Mode>(MODE_EVENT, { detail: mode }));
 }
 

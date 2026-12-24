@@ -71,7 +71,7 @@ async function Refunds({ params, searchParams }: { params: Promise<{ slug: strin
 
                 {/* Two steps without client JS: the disclosure holds the reference and the real submit. */}
                 <details className="mt-4 border-t border-line pt-4">
-                  <summary className="inline-flex h-9 cursor-pointer list-none items-center rounded-full bg-ink px-4 text-[14px] text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b] [&::-webkit-details-marker]:hidden">{t.done}</summary>
+                  <summary className="inline-flex h-9 cursor-pointer list-none items-center rounded-full bg-ink px-4 text-[14px] text-on-ink transition-colors duration-150 ease-studio hover:bg-ink-hover [&::-webkit-details-marker]:hidden">{t.done}</summary>
                   <form action={markRefundDone.bind(null, slug)} className="mt-3 flex flex-wrap items-end gap-2">
                     <input type="hidden" name="refundId" value={r.refundId} />
                     <label className="min-w-40 flex-1 text-[13px] text-ink-3">

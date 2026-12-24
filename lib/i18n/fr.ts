@@ -241,7 +241,7 @@ export const fr = {
       mail: { subject: "Demande de code : {studio}", title: "{studio} demande un code", studio: "Studio", city: "Ville", email: "E-mail", phone: "Téléphone", reply: "Répondez à cet e-mail pour lui écrire." },
     },
   },
-  shell: { studios: "Studios", account: "Compte", openMenu: "Ouvrir le menu", closeMenu: "Fermer le menu", host: "Adresse", status: "Statut", hint: "Le calendrier et les réservations arrivent ici." },
+  shell: { darkMode: "Mode sombre", studios: "Studios", account: "Compte", openMenu: "Ouvrir le menu", closeMenu: "Fermer le menu", host: "Adresse", status: "Statut", hint: "Le calendrier et les réservations arrivent ici." },
   deposits: {
     title: "Acomptes", intro: "Réservations en attente de l'acompte. Vérifiez la réception sur votre téléphone, puis marquez-la reçue.",
     empty: "Aucun acompte en attente.", expiresAt: "expire {time}", expired: "expirée", method: "Reçu par", txRef: "Réf. transaction (facultatif)",

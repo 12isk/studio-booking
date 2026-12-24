@@ -242,7 +242,7 @@ export const en: Dictionary = {
       mail: { subject: "Code request: {studio}", title: "{studio} is asking for a code", studio: "Studio", city: "City", email: "Email", phone: "Phone", reply: "Reply to this email to write to them." },
     },
   },
-  shell: { studios: "Studios", account: "Account", openMenu: "Open menu", closeMenu: "Close menu", host: "Address", status: "Status", hint: "The calendar and bookings will live here." },
+  shell: { darkMode: "Dark mode", studios: "Studios", account: "Account", openMenu: "Open menu", closeMenu: "Close menu", host: "Address", status: "Status", hint: "The calendar and bookings will live here." },
   deposits: {
     title: "Deposits", intro: "Bookings waiting for their deposit. Check it arrived on your phone, then mark it received.",
     empty: "No deposits waiting.", expiresAt: "expires {time}", expired: "expired", method: "Received via", txRef: "Transaction ref. (optional)",

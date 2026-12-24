@@ -6,7 +6,7 @@ import { fr } from "@/lib/i18n/fr";
 const PHONE = "(max-width: 47.99rem)"; // below md
 const CALM = "(prefers-reduced-motion: reduce)";
 const iconBtn =
-  "flex size-11 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 ease-studio hover:bg-[#ebebea] hover:text-ink md:hidden";
+  "flex size-11 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 ease-studio hover:bg-hover hover:text-ink md:hidden";
 
 const menuRows = (panel: HTMLElement) => [...panel.querySelectorAll("nav summary, nav a:not(details a)")];
 
@@ -98,8 +98,8 @@ export function ShellFrame({ logo, sidebar, children }: { logo: ReactNode; sideb
   const closeOnLink = (e: MouseEvent) => { if (open && (e.target as Element).closest("a")) close(); };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f4f4f3] md:flex-row">
-      <div inert={open} className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between bg-[#f4f4f3] pl-4 pr-2 md:hidden">
+    <div className="app flex min-h-dvh flex-col bg-frame md:flex-row">
+      <div inert={open} className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between bg-frame pl-4 pr-2 md:hidden">
         {logo}
         <button ref={menuRef} type="button" aria-label={fr.shell.openMenu} aria-expanded={open} aria-controls="app-sidebar" onClick={show} className={iconBtn}>
           <Menu size={16} strokeWidth={1.5} />
@@ -108,7 +108,7 @@ export function ShellFrame({ logo, sidebar, children }: { logo: ReactNode; sideb
 
       {shown && <div ref={scrimRef} aria-hidden="true" onClick={close} className={`fixed inset-0 z-30 bg-black/40 md:hidden ${open ? "" : "pointer-events-none"}`} />}
       <aside ref={panelRef} id="app-sidebar" inert={shown && !open} onClick={closeOnLink}
-        className={`w-[256px] shrink-0 flex-col py-4 max-md:fixed max-md:inset-y-2 max-md:left-2 max-md:z-40 max-md:w-[min(304px,calc(100vw-56px))] max-md:overflow-y-auto max-md:overscroll-contain max-md:rounded-2xl max-md:border max-md:border-line max-md:bg-[#f4f4f3] max-md:px-2 max-md:pt-0 md:sticky md:top-0 md:flex md:h-dvh md:px-4 ${shown ? "flex" : "hidden"}`}>
+        className={`w-[256px] shrink-0 flex-col py-4 max-md:fixed max-md:inset-y-2 max-md:left-2 max-md:z-40 max-md:w-[min(304px,calc(100vw-56px))] max-md:overflow-y-auto max-md:overscroll-contain max-md:rounded-2xl max-md:border max-md:border-line max-md:bg-frame max-md:px-2 max-md:pt-0 md:sticky md:top-0 md:flex md:h-dvh md:px-4 ${shown ? "flex" : "hidden"}`}>
         <div className="flex items-center justify-between max-md:h-12 max-md:shrink-0">
           {logo}
           <button ref={closeRef} type="button" aria-label={fr.shell.closeMenu} onClick={close} className={iconBtn}>

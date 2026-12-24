@@ -128,7 +128,7 @@ async function Booking({ params, searchParams }: { params: Promise<{ slug: strin
             {can.approve && (
               <form action={approveRequest.bind(null, slug)}>
                 <input type="hidden" name="bookingId" value={b.id} />
-                <button className="h-9 rounded-full bg-ink px-4 text-[14px] text-white transition-colors duration-150 ease-studio hover:bg-[#2b2b2b]">{t.approve}</button>
+                <button className="h-9 rounded-full bg-ink px-4 text-[14px] text-on-ink transition-colors duration-150 ease-studio hover:bg-ink-hover">{t.approve}</button>
               </form>
             )}
             {(can.decline || can.cancel) && (

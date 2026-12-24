@@ -133,7 +133,7 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
         {view === "week" && cal.rooms.length > 1 && (
           <div className="mb-4 flex flex-wrap gap-2">
             {cal.rooms.map((r) => (
-              <Link key={r.id} href={q({ room: r.id })} className={`inline-flex h-8 items-center rounded-lg border px-3 text-[13px] transition-colors duration-150 ease-studio ${r.id === room?.id ? "border-ink bg-ink text-white" : "border-line-strong text-ink-2 hover:bg-raised"}`}>
+              <Link key={r.id} href={q({ room: r.id })} className={`inline-flex h-8 items-center rounded-lg border px-3 text-[13px] transition-colors duration-150 ease-studio ${r.id === room?.id ? "border-ink bg-ink text-on-ink" : "border-line-strong text-ink-2 hover:bg-raised"}`}>
                 {label(r)}
               </Link>
             ))}
@@ -147,7 +147,7 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
           <Legend className="bg-ink" label={t.confirmed} />
           <Legend className="border border-dashed border-ink" label={t.pending_approval} />
           <Legend className="border border-line-strong bg-raised" label={t.hold} />
-          <Legend className="bg-[repeating-linear-gradient(135deg,#f4f4f5_0_3px,#dcdcde_3px_6px)]" label={t.blocked} />
+          <Legend className="bg-[repeating-linear-gradient(135deg,var(--raised)_0_3px,var(--hatch-key)_3px_6px)]" label={t.blocked} />
         </div>
 
         {view === "day" && (

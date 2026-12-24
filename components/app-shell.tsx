@@ -5,6 +5,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/connexion/actions";
 import { fr } from "@/lib/i18n/fr";
 import { Logo } from "@/components/logo";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { ShellFrame } from "@/components/shell-frame";
 
 // App shell: quiet sidebar on the page background (a drawer on phones), content in an inset panel.
@@ -16,7 +17,10 @@ export function AppShell({ sidebar, children }: { sidebar: ReactNode; children: 
         <>
           <div className="mt-6 flex-1 max-md:mt-2">{sidebar}</div>
           <div className="border-t border-line pt-4 max-md:mt-6">
-            <p className="px-2 pb-2 text-[12px] text-ink-3">{fr.shell.account}</p>
+            <div className="flex items-center justify-between px-2 pb-1">
+              <p className="text-[12px] text-ink-3">{fr.shell.account}</p>
+              <ThemeSwitch />
+            </div>
             <Suspense fallback={<div className="h-8" />}>
               <Account />
             </Suspense>
