@@ -12,3 +12,24 @@ export function adminDoor(signedIn: boolean, state: string): AdminDoor {
  *  Supabase still wants the code (aal2) to add or remove a passkey. */
 export const showsCodeForm = (state: string, aal: string | null, asked: boolean) =>
   state === "needs_code" || (state === "ok" && asked && aal !== "aal2");
+
+const DAY = 86_400_000;
+export type StudioFlag = "stuck" | "refunds";
+
+/** What needs a look: a setup that stopped for 3 days (unless we do it for them), refunds nobody made in 72 h. */
+export function studioFlags(s: { status: string; doneForYou: boolean; stepAt: Date | null; overdueRefunds: number }, now: Date): StudioFlag[] {
+  const flags: StudioFlag[] = [];
+  if (s.status === "draft" && !s.doneForYou && s.stepAt && stuckDays(s.stepAt, now) >= 3) flags.push("stuck");
+  if (s.overdueRefunds > 0) flags.push("refunds");
+  return flags;
+}
+export const stuckDays = (stepAt: Date, now: Date) => Math.floor((now.getTime() - stepAt.getTime()) / DAY);
+
+type Row = { name: string; flags: StudioFlag[] };
+export const byAttention = (a: Row, b: Row) =>
+  Number(b.flags.length > 0) - Number(a.flags.length > 0) || a.name.localeCompare(b.name, "fr");
+
+export type CodeStatus = "used" | "claimed" | "expired" | "free";
+export function codeStatus(c: { claimed: boolean; studioSlug: string | null; expiresAt: Date }, now: Date): CodeStatus {
+  return c.studioSlug ? "used" : c.claimed ? "claimed" : c.expiresAt <= now ? "expired" : "free";
+}

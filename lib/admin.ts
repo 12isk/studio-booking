@@ -31,3 +31,34 @@ export function adminNext(next: unknown): string {
   const path = typeof next === "string" ? safeRedirectPath(next, appUrl()) : "/admin";
   return /^\/(admin|d)\//.test(path) ? path : "/admin";
 }
+
+const date = (s: string | null) => (s ? new Date(s) : null);
+
+export async function listAdminStudios() {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.rpc("admin_studios");
+  if (error) throw new Error(`admin studios: ${error.message}`);
+  return data.map((s) => ({
+    id: s.id, slug: s.slug, name: s.name, status: s.status, doneForYou: s.done_for_you, contactEmail: s.contact_email, ownerEmails: s.owner_emails,
+    step: s.onboarding_step, stepAt: date(s.onboarding_step_at), createdAt: new Date(s.created_at), wentLiveAt: date(s.went_live_at),
+    lastBookingAt: date(s.last_booking_at), upcoming: s.upcoming, overdueRefunds: s.overdue_refunds,
+  }));
+}
+export type AdminStudio = Awaited<ReturnType<typeof listAdminStudios>>[number];
+
+export async function adminLog(studioId: string) {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.rpc("admin_log_entries", { p_studio: studioId });
+  if (error) throw new Error(`admin log: ${error.message}`);
+  return data;
+}
+
+export async function listCodes() {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.rpc("admin_codes");
+  if (error) throw new Error(`admin codes: ${error.message}`);
+  return data.map((c) => ({
+    id: c.id, code: c.code, note: c.note, claimed: c.claimed, studioSlug: c.studio_slug,
+    createdAt: new Date(c.created_at), expiresAt: new Date(c.expires_at),
+  }));
+}

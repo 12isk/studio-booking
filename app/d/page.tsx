@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Building2 } from "lucide-react";
+import { Building2, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { redirect } from "next/navigation";
@@ -10,6 +10,7 @@ import { StudioTable } from "@/components/studio-table";
 import { primaryBtn } from "@/components/form-bits";
 import { listMyStudios } from "@/lib/my-studios";
 import { env } from "@/lib/env";
+import { adminState } from "@/lib/admin";
 
 export default function DashboardHome() {
   return (
@@ -18,6 +19,7 @@ export default function DashboardHome() {
         <nav>
           <p className="px-2 pb-2 text-[12px] text-ink-3">{fr.shell.studios}</p>
           <NavLink href="/d" exact icon={<Building2 size={16} strokeWidth={1.5} />}>{fr.dashboard.title}</NavLink>
+          <Suspense fallback={null}><AdminLink /></Suspense>
         </nav>
       }
     >
@@ -32,6 +34,13 @@ export default function DashboardHome() {
       </main>
     </AppShell>
   );
+}
+
+async function AdminLink() {
+  const supabase = await createSessionClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || (await adminState(supabase)) === "none") return null;
+  return <NavLink href="/admin" icon={<ShieldCheck size={16} strokeWidth={1.5} />}>{fr.admin.title}</NavLink>;
 }
 
 async function StudioList() {

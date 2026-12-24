@@ -6,7 +6,7 @@ import type { MyStudio } from "@/lib/my-studios";
 
 type StudioRow = MyStudio;
 
-function StatusLabel({ status }: { status: StudioRow["status"] }) {
+export function StatusLabel({ status }: { status: StudioRow["status"] }) {
   return (
     <span className="inline-flex items-center gap-2 text-[13px] text-ink-2">
       {status === "live" ? (
