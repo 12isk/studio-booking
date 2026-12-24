@@ -18,7 +18,8 @@ import { addDays, clock, dayLabel, durationLabel, offeringPrice } from "@/lib/fo
 import { formatMoney, type Currency } from "@/lib/money";
 import { coverPublicUrl } from "@/lib/studio-page";
 import { env } from "@/lib/env";
-import { StudioHeader } from "@/components/studio-header";
+import { LookupLink, StudioHeader } from "@/components/studio-header";
+import { bookingOpen, type PublicStudio } from "@/lib/tenant";
 import { DetailsForm } from "./details-form";
 
 export async function generateMetadata({ params }: PageProps<"/s/[host]/reserver">): Promise<Metadata> {
@@ -44,6 +45,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
   const host = decodeHostParam((await params).host);
   const cat = host ? await loadCatalog(host) : null;
   if (!cat) notFound();
+  if (!bookingOpen(cat.studio)) return <Closed studio={cat.studio} />;
   const sp = await searchParams;
   await connection(); // availability depends on the current time: always render per request
   const { studio, rooms, offerings, addons, hours } = cat;
@@ -210,6 +212,29 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
         );
       })()}
     </main>
+    </div>
+  );
+}
+
+/** A suspended studio: no steps, how to reach the studio, and the way to an existing booking. */
+function Closed({ studio }: { studio: PublicStudio }) {
+  const dict = getDictionary(studio.locale === "en" ? "en" : "fr");
+  const contact = "underline underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink-2";
+  return (
+    <div className="flex min-h-dvh flex-col bg-stone text-ink">
+      <StudioMotion />
+      <StudioHeader studio={studio} />
+      <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pt-10 pb-16 md:pt-16">
+        <h1 className="rise text-[32px] font-normal leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">{dict.closed.title}</h1>
+        {(studio.contact_phone || studio.contact_email) && (
+          <div className="mt-6 space-y-2 text-[16px]">
+            <p className="text-ink-2">{dict.closed.contact}</p>
+            {studio.contact_phone && <p><a href={`tel:${studio.contact_phone}`} className={`timecode ${contact}`}>{studio.contact_phone}</a></p>}
+            {studio.contact_email && <p><a href={`mailto:${studio.contact_email}`} className={`break-all ${contact}`}>{studio.contact_email}</a></p>}
+          </div>
+        )}
+        <LookupLink className="mt-8 inline-flex h-12 px-6 text-[14px]">{dict.closed.myBookings}</LookupLink>
+      </main>
     </div>
   );
 }

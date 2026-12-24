@@ -25,7 +25,7 @@ export const HoldInput = z.object({
 export type HoldInput = z.infer<typeof HoldInput>;
 
 export type HoldError =
-  | "invalid" | "phone" | "offering" | "duration" | "slot" | "pricing" | "slot_taken" | "unavailable" | "limit";
+  | "invalid" | "phone" | "offering" | "duration" | "slot" | "pricing" | "slot_taken" | "unavailable" | "limit" | "closed";
 
 export type HoldPlan = {
   row: {
@@ -95,6 +95,9 @@ export function planHold(input: HoldInput, ctx: HoldContext): { ok: true; plan: 
 
 /** Postgres exclusion_violation: someone took the slot between the page load and the click. */
 export const isSlotTaken = (error: { code?: string } | null) => error?.code === "23P01";
+
+/** Trigger bookings_studio_open: the studio was suspended while the guest was booking. */
+export const isStudioClosed = (error: { message?: string } | null) => error?.message === "studio_closed";
 
 /** Anti-hoarding: one active hold per phone or email per studio, and at most HOLDS_PER_HOUR new holds an hour. */
 export const HOLDS_PER_HOUR = 4;

@@ -24,7 +24,10 @@ export type PublicRoom = { id: string; name: string; description: string | null;
 /** Cache tag for a host. Settings saves call revalidateTag(hostTag(host), "max") for each of the studio's hosts. */
 export const hostTag = (host: string) => `host:${host}`;
 
-/** RLS only returns live studios to the anon role, so drafts and suspended studios resolve to null. */
+/** A suspended studio keeps its page, but nobody can book online (the database refuses it too: studio_closed). */
+export const bookingOpen = (studio: { status: string }) => studio.status !== "suspended";
+
+/** RLS shows the anon role live studios and suspended ones that were live before, so drafts resolve to null. */
 export async function getStudioByHost(host: string): Promise<PublicStudio | null> {
   "use cache";
   cacheTag(hostTag(host));

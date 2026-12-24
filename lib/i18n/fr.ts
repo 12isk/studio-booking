@@ -167,7 +167,7 @@ export const fr = {
       invalid: "Vérifiez les champs du formulaire.", phone: "Numéro de téléphone invalide.",
       offering: "Cette prestation n'est pas disponible dans cette salle.", duration: "Durée non disponible.",
       slot: "Ce créneau n'est plus disponible.", pricing: "Montant trop faible pour un paiement en ligne.",
-      slot_taken: "Quelqu'un vient de réserver ce créneau. Choisissez-en un autre.", unavailable: "Réservation indisponible pour le moment.",
+      slot_taken: "Quelqu'un vient de réserver ce créneau. Choisissez-en un autre.", unavailable: "Réservation indisponible pour le moment.", closed: "Les réservations en ligne viennent de fermer. Votre demande n'a pas été enregistrée.",
     },
   },
   weekdays: { 1: "Lundi", 2: "Mardi", 3: "Mercredi", 4: "Jeudi", 5: "Vendredi", 6: "Samedi", 7: "Dimanche" },
@@ -407,7 +407,6 @@ export const fr = {
   },
   closed: {
     label: "Réservation en ligne fermée", title: "Les réservations en ligne sont fermées pour le moment.", contact: "Contactez le studio pour réserver.", myBookings: "Mes réservations",
-    justClosed: "Les réservations en ligne viennent de fermer. Votre demande n'a pas été enregistrée.",
     dashboard: "Réservation en ligne suspendue. Vos réservations existantes restent valables. Contactez-nous pour la rouvrir.",
   },
   email: {

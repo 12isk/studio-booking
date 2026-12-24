@@ -1,6 +1,7 @@
 "use server";
+import { bookingOpen } from "@/lib/tenant";
 import { requestStudioHost, requestStudioOrigin } from "@/lib/request-host";
-import { HoldInput, holdLimitReached, isSlotTaken, planHold, recentHoldsFilter, type HoldError } from "@/lib/booking";
+import { HoldInput, holdLimitReached, isSlotTaken, isStudioClosed, planHold, recentHoldsFilter, type HoldError } from "@/lib/booking";
 import { loadBusy, loadCatalog, loadPaymentAccounts } from "@/lib/public-booking";
 import { activeAccount, holdMinutesFor, providerFor } from "@/lib/payments";
 import { stripeMode } from "@/lib/payments/stripe-client";
@@ -34,6 +35,7 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
   const host = await requestStudioHost();
   const cat = await loadCatalog(host);
   if (!cat) return { status: "error", error: "unavailable" };
+  if (!bookingOpen(cat.studio)) return { status: "error", error: "closed" };
 
   // No usable payment account (or only the demo placeholder): take no hold at all.
   const account = activeAccount(await loadPaymentAccounts(host, cat.studio.id), stripeMode());
@@ -65,6 +67,7 @@ export async function createHold(_: HoldState, form: FormData): Promise<HoldStat
 
   const { data: booking, error } = await admin.from("bookings").insert(row).select("id, reference").single();
   if (isSlotTaken(error)) return { status: "error", error: "slot_taken" };
+  if (isStudioClosed(error)) return { status: "error", error: "closed" };
   if (error || !booking) {
     console.error("createHold insert failed", error);
     return { status: "error", error: "unavailable" };

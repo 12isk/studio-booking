@@ -13,7 +13,7 @@ import { StudioMotion } from "@/components/studio-motion";
 import { BookLink, LookupLink, StudioHeader } from "@/components/studio-header";
 import type { PublicOffering } from "@/lib/catalog";
 import type { OpeningWindow } from "@/lib/slots";
-import type { PublicRoom, PublicStudio } from "@/lib/tenant";
+import { bookingOpen, type PublicRoom, type PublicStudio } from "@/lib/tenant";
 
 // Editorial layout (PlasmaOne reference): stone canvas, hairlines, one black action,
 // a large quiet headline, a figures strip, then numbered sections. The cover photo fades
@@ -25,6 +25,7 @@ export function StudioHome({ studio, rooms, offerings, hours, still = false }: {
   const locale = studio.locale === "en" ? "en" : "fr";
   const t = getDictionary(locale);
   const currency = studio.currency as Currency;
+  const open = bookingOpen(studio);
   const studioHours = hours.filter((h) => h.roomId === null);
   const cheapest = offerings.length ? Math.min(...offerings.map((o) => o.priceMinor)) : null;
   const cover = studio.cover_path ? coverPublicUrl(env.supabaseUrl, studio.cover_path) : null;
@@ -33,13 +34,17 @@ export function StudioHome({ studio, rooms, offerings, hours, still = false }: {
   return (
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
       {!still && <StudioMotion />}
-      <StudioHeader studio={studio} book={t.studio.book} lookup={t.lookup.link} />
+      <StudioHeader studio={studio} book={open ? t.studio.book : undefined} lookup={t.lookup.link} />
 
       <main className="flex-1">
         <section data-hero aria-labelledby="studio-name" className="mx-auto flex max-w-[1080px] flex-col items-center px-5 pt-16 text-center md:px-10 md:pt-24">
-          <div className="rise" style={{ "--i": 0 } as CSSProperties}><Suspense fallback={<p className="h-7" />}>
-            <OpenNow hours={studioHours} timeZone={studio.timezone} t={t.studio} />
-          </Suspense></div>
+          <div className="rise" style={{ "--i": 0 } as CSSProperties}>
+            {open ? (
+              <Suspense fallback={<p className="h-7" />}><OpenNow hours={studioHours} timeZone={studio.timezone} t={t.studio} /></Suspense>
+            ) : (
+              <p className="inline-flex h-7 items-center rounded-full border border-black/[0.08] px-3 text-[12px] text-ink-2">{t.closed.label}</p>
+            )}
+          </div>
           <h1 id="studio-name" style={{ "--i": 1 } as CSSProperties} className="rise mt-6 max-w-[14ch] text-[44px] font-normal leading-[1.02] tracking-[-0.035em] [text-wrap:balance] md:text-[76px]">
             {studio.name}
           </h1>
@@ -47,8 +52,8 @@ export function StudioHome({ studio, rooms, offerings, hours, still = false }: {
             <p style={{ "--i": 2 } as CSSProperties} className="rise mt-5 max-w-[34ch] text-[18px] leading-snug tracking-[-0.01em] text-ink-2 [text-wrap:balance] md:text-[22px]">{studio.tagline}</p>
           )}
           <div className="rise mt-9 flex flex-wrap items-center justify-center gap-2" style={{ "--i": 3 } as CSSProperties}>
-            <BookLink className="h-12 px-6 text-[14px]">{t.studio.bookCta}</BookLink>
-            <LookupLink className="inline-flex h-12 px-6 text-[14px] sm:hidden">{t.lookup.link}</LookupLink>
+            {open && <BookLink className="h-12 px-6 text-[14px]">{t.studio.bookCta}</BookLink>}
+            <LookupLink className={`inline-flex h-12 px-6 text-[14px] ${open ? "sm:hidden" : ""}`}>{t.lookup.link}</LookupLink>
           </div>
 
           <dl style={{ "--i": 4 } as CSSProperties} className="rise mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] tracking-[-0.01em]">
@@ -129,12 +134,12 @@ export function StudioHome({ studio, rooms, offerings, hours, still = false }: {
           </dl>
         </Chapter>
 
-        <section data-reveal className="mx-auto flex max-w-[1080px] flex-col items-center px-5 py-20 text-center md:px-10 md:py-28">
+        {open && <section data-reveal className="mx-auto flex max-w-[1080px] flex-col items-center px-5 py-20 text-center md:px-10 md:py-28">
           <h2 className="max-w-[18ch] text-[32px] font-normal leading-[1.08] tracking-[-0.03em] [text-wrap:balance] md:text-[44px]">
             {t.studio.bookCta}
           </h2>
           <BookLink className="mt-8 h-12 px-6 text-[14px]">{t.studio.book}</BookLink>
-        </section>
+        </section>}
       </main>
 
       <footer className="border-t border-black/[0.08]">

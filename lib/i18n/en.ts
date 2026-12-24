@@ -168,7 +168,7 @@ export const en: Dictionary = {
       invalid: "Check the form fields.", phone: "Invalid phone number.",
       offering: "This service isn't available in this room.", duration: "Length not available.",
       slot: "This slot is no longer available.", pricing: "Amount too low for an online payment.",
-      slot_taken: "Someone just booked this slot. Pick another one.", unavailable: "Booking is unavailable right now.",
+      slot_taken: "Someone just booked this slot. Pick another one.", unavailable: "Booking is unavailable right now.", closed: "Online booking has just closed. Your request was not saved.",
     },
   },
   weekdays: { 1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday", 6: "Saturday", 7: "Sunday" },
@@ -408,7 +408,6 @@ export const en: Dictionary = {
   },
   closed: {
     label: "Online booking closed", title: "Online booking is closed for now.", contact: "Contact the studio to book.", myBookings: "My bookings",
-    justClosed: "Online booking has just closed. Your request was not saved.",
     dashboard: "Online booking is suspended. Your existing bookings remain valid. Contact us to reopen it.",
   },
   email: {

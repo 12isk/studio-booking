@@ -1,6 +1,6 @@
 import "server-only";
 import { createAnonClient } from "@/lib/supabase/anon";
-import { getStudioByHost, getRooms, type PublicStudio } from "@/lib/tenant";
+import { bookingOpen, getStudioByHost, getRooms, type PublicStudio } from "@/lib/tenant";
 import { getAddons, getHours, getOfferings } from "@/lib/catalog";
 import { busyFromRpc, dayWindow, sessionMinutes, slotsFor } from "@/lib/availability";
 import { bookable } from "@/lib/offerings";
@@ -32,7 +32,7 @@ export async function loadBusy(studio: PublicStudio, roomId: string, date: strin
 
 export async function loadSlots(host: string, q: { offeringId: string; roomId: string; date: string; minutes?: number }) {
   const cat = await loadCatalog(host);
-  if (!cat) return null;
+  if (!cat || !bookingOpen(cat.studio)) return null;
   const offering = cat.offerings.find((o) => o.id === q.offeringId);
   // Unknown offering or room is a bad request (404), not a fully booked day.
   if (!offering || !cat.rooms.some((r) => r.id === q.roomId)) return null;
