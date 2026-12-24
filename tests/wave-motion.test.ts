@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newPace, stepShape, timeFrame, tuneGrains, type Shape } from "@/lib/wave/motion";
+import { newPace, stepShape, timeFrame, tuneGrains, type Shape, waveDrift } from "@/lib/wave/motion";
 
 const run = (s: Shape, d: number[], seconds: number, fps = 60) => {
   for (let i = 0; i < Math.round(seconds * fps); i++) s = stepShape(s, d, 1 / fps);
@@ -65,5 +65,28 @@ describe("tuneGrains", () => {
     let g = { count: 1000, cuts: 0, first: 0 };
     for (const avg of [0.1, 0.05, 0.045, 0.04, 0.035, 0.03, 0.03, 0.03]) g = tuneGrains(g, 1000, avg);
     expect(g.count).toBeGreaterThanOrEqual(350);
+  });
+});
+
+describe("waveDrift", () => {
+  const stops = [800, 1600, 2600];
+  const at = (y: number) => waveDrift(stops, y, 0.24, 0.22);
+  it("starts low on the first screen", () => expect(at(0)).toBe(0.24));
+  it("moves up with the text, but at less than half its speed", () => {
+    for (const [a, b] of [[0, 799], [801, 1599], [1601, 2599]]) {
+      const speed = ((at(a) - at(b)) * 800) / (b - a); // on an 800px screen
+      expect(speed).toBeGreaterThan(0.25);
+      expect(speed).toBeLessThan(0.5);
+    }
+  });
+  it("goes back down only where a section is centred and its picture hides the wave", () => {
+    for (const s of stops) {
+      expect(at(s - 0.001)).toBeCloseTo(-0.22, 3);
+      expect(at(s)).toBeCloseTo(0.22, 3);
+    }
+  });
+  it("stays put after the last picture and when nothing is measured yet", () => {
+    expect(at(9000)).toBe(0.22);
+    expect(waveDrift([0, 0], 0, 0.24, 0.22)).toBe(0.22);
   });
 });

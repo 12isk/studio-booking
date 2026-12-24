@@ -32,6 +32,22 @@ export function stepShape(s: Shape, distances: number[], dt: number, still = fal
   return w < 0.015 && zone !== s.zone ? { zone, w, v: 0 } : { zone: s.zone, w, v };
 }
 
+/**
+ * The parallax between the text and the wave: how far the wave sits from the middle of the screen (in screen
+ * heights, down is positive). It travels up behind the text, slower, and goes back down where a section is
+ * centred: there every grain is in the section's picture, so nobody sees it.
+ * @param stops the scroll positions that centre each picture, in page order
+ * @param start its place on the first screen
+ * @param reach how far it travels either side of the middle
+ */
+export function waveDrift(stops: number[], y: number, start: number, reach: number): number {
+  const next = stops.findIndex((s) => y < s);
+  if (next < 0) return reach;
+  const from = next ? stops[next - 1] : 0;
+  const top = next ? reach : start;
+  return top - ((top + reach) * (y - from)) / (stops[next] - from);
+}
+
 /** average: set on the last frame of each window, null otherwise. */
 export type Pace = { sum: number; frames: number; started: boolean; average: number | null };
 export const newPace = (): Pace => ({ sum: 0, frames: 0, started: false, average: null });

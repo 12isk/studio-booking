@@ -1,6 +1,6 @@
 // The landing page's particle wave: plain WebGL 1. The vertex shader works out where every grain goes; this
 // file only sends it a few numbers per frame. The rules (which shape, how fast, how many grains) are in motion.ts.
-import { newPace, smoothstep, stepShape, timeFrame, tuneGrains, type Grains, type Shape } from "./motion";
+import { newPace, smoothstep, stepShape, timeFrame, tuneGrains, waveDrift, type Grains, type Shape } from "./motion";
 import { palettes, type Mode } from "./palettes";
 
 export type WaveEngine = { setMode(mode: Mode): void; destroy(): void };
@@ -98,6 +98,8 @@ void main(){ float d=length(gl_PointCoord-.5); float k=min(1.,al*1.35)*(1.-smoot
 const UNIFORMS = ["view", "R", "zone", "w", "glow", "calm", "light", "t", "energy", "dpr", "narrow", "H", "ptr", "tap", "C"] as const;
 /** Bar heights, 10:00 to 22:00: tall when booked, matching the sample list beside them. */
 const HOURS = [0.72, 0.9, 0.66, 0.1, 0.6, 0.84, 0.74, 0.56, 0.1, 0.8, 1, 0.92, 0.7];
+/** How far the wave travels behind the text, in screen heights (waveDrift). */
+const REACH = 0.22;
 /** Within this many pixels of the page's end, the last shape completes even if it can't reach the middle. */
 const END = 60;
 
@@ -161,6 +163,7 @@ export function createWave(canvas: HTMLCanvasElement, boxes: HTMLElement[], o: {
   let now = goal;
   let shape: Shape = { zone: 1, w: 0, v: 0 };
   let grains: Grains = { count: full, cuts: 0, first: 0 };
+  let drift: number | null = null;
   let hero = 1, calm = 1, energy = 0, t = 4, lastY = window.scrollY;
   const mouse = { x: -999, y: -999, toX: -999, toY: -999, on: 0, speed: 0, inside: false };
   const tap = { x: 0, y: 0, age: 9 };
@@ -185,11 +188,14 @@ export function createWave(canvas: HTMLCanvasElement, boxes: HTMLElement[], o: {
     if (window.scrollY + H >= document.documentElement.scrollHeight - END) distances[distances.length - 1] = 0;
     shape = stepShape(shape, distances, dt, still);
 
-    // The wave sits low on the first screen, then moves to the middle and calms down.
+    // The wave is at its biggest on the first screen, then calms down.
     hero += (1 - smoothstep(0.05, 0.8, window.scrollY / H) - hero) * ease(3.2);
     calm += ((shape.zone === 4 ? 1 - 0.88 * shape.w : 1 - 0.4 * shape.w) - calm) * ease(3.2);
     const tall = H * (narrow ? 0.44 + 0.1 * hero : 0.52 + 0.16 * hero);
-    const middle = H * (0.5 + (narrow ? 0.27 : 0.24) * hero);
+    const low = narrow ? 0.27 : 0.24;
+    const place = still ? low * hero : waveDrift(rects.map((r) => window.scrollY + r.top + r.height / 2 - H / 2), window.scrollY, low, REACH);
+    drift = drift === null ? place : drift + (place - drift) * ease(9);
+    const middle = H * (0.5 + drift);
 
     const scrolled = Math.abs(window.scrollY - lastY) / Math.max(dt, 0.008);
     lastY = window.scrollY;
