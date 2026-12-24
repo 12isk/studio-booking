@@ -33,3 +33,19 @@ export type CodeStatus = "used" | "claimed" | "expired" | "free";
 export function codeStatus(c: { claimed: boolean; studioSlug: string | null; expiresAt: Date }, now: Date): CodeStatus {
   return c.studioSlug ? "used" : c.claimed ? "claimed" : c.expiresAt <= now ? "expired" : "free";
 }
+
+/** The passkey button shows only on the way to the admin, so studio owners never see it. */
+export const showsPasskey = (next: string | undefined) => !!next && /^\/admin(?:[/?]|$)/.test(next);
+
+/** Same rule as is_platform_admin(): one passkey added before the oldest authenticator app (perhaps with the password
+ *  alone), and none opens the admin without the code. */
+export const passkeyTooOld = (passkeys: string[], factors: string[]) => {
+  const oldest = Math.min(...factors.map((f) => Date.parse(f)));
+  return passkeys.some((p) => Date.parse(p) <= oldest);
+};
+
+/** The person closed the browser's passkey prompt (Supabase wraps the browser's error in `cause`). */
+export function passkeyCancelled(error: object): boolean {
+  const { code, cause } = error as { code?: string; cause?: { name?: string } };
+  return code === "ERROR_CEREMONY_ABORTED" || cause?.name === "NotAllowedError";
+}
