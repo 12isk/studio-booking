@@ -373,6 +373,7 @@ export const en: Dictionary = {
     list: {
       empty: "No studios yet.", studio: "Studio", status: "Status", created: "Created", lastBooking: "Last booking", upcoming: "Upcoming", attention: "Needs attention",
       none: "None", stuck: "Stuck for {n} days", refundOne: "1 overdue refund", refundMany: "{n} overdue refunds",
+      price: "Subscription", unpaid: "Subscription unpaid", closedUnpaid: "Closed for non-payment",
     },
     detail: {
       openDashboard: "Open the dashboard", openSite: "View the site", owners: "Owners", noOwner: "None", contact: "Contact email", missing: "Not set",
@@ -385,10 +386,12 @@ export const en: Dictionary = {
       errors: {
         invalid: "Give a reason of 3 to 300 characters.", not_live: "This studio is not live.", not_suspended: "This studio is not suspended.",
         payments_not_connected: "Can't reopen: no payment method is active for this studio.",
-        setup_incomplete: "Can't reopen: a room, a service or opening hours are missing.", failed: "That didn't work. Try again.",
+        setup_incomplete: "Can't reopen: a room, a service or opening hours are missing.",
+        unpaid: "Closed for non-payment: record the payment or change the subscription date.", failed: "That didn't work. Try again.",
       },
       log: "Log", logEmpty: "Nothing yet.", formerAdmin: "former admin",
-      actions: { visit: "Dashboard visit", suspend: "Suspended", reopen: "Reopened", create_code: "Code created", cancel_code: "Code cancelled" },
+      actions: { visit: "Dashboard visit", suspend: "Suspended", reopen: "Reopened", create_code: "Code created", cancel_code: "Code cancelled",
+        set_price: "Price changed", mark_paid: "Payment recorded", auto_suspend: "Closed for non-payment", auto_reopen: "Reopened after payment" }, automatic: "automatic",
     },
     codesPage: {
       intro: "A code lets someone create one studio. It is valid for 30 days.", note: "Note (for you)", noteHint: "For example, the studio's name.", create: "Create a code",
@@ -405,6 +408,28 @@ export const en: Dictionary = {
       old: "One of your passkeys is older than your authenticator app, so the 6-digit code is still asked. Remove that passkey, then add it again.",
       needsCode: "To add or remove a passkey, confirm your 6-digit code first.", enterCode: "Enter the code", failed: "That didn't work. Try again.",
       signIn: "Continue with a passkey", signInFailed: "The passkey didn't work. Use your password.",
+    },
+  },
+  billing: {
+    title: "Subscription", ownerOnly: "Only the owner sees the subscription.", free: "Free", freeHint: "You have nothing to pay for now.",
+    price: "Price", perMonth: "{amount} / month", next: "Next payment", late: "Due since {date}", history: "Payments", noHistory: "No payment yet.", paidUntil: "Paid until {date}",
+    methods: { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Bank transfer", cash: "Cash", card: "Card" },
+    how: "How to pay", reference: "Give {slug} as the reference. Your payment shows here once confirmed.", contact: "Contact us to pay.", payLink: "Pay",
+    noticeLate: "Subscription unpaid. Without a payment, online booking will close from {date}.",
+    noticeClosed: "Online booking is closed: subscription unpaid. Your existing bookings remain valid.", noticeLink: "See my subscription",
+    admin: {
+      notYet: "Available once the studio is online.", byCard: "Paid by card. To change the price, first cancel the subscription in Stripe.",
+      edit: "Change the price", amount: "Amount per month ({currency})", amountHint: "Leave empty for a free studio.", due: "Next payment", save: "Save",
+      pay: "Mark as paid", months: "Number of months", method: "Payment method", ref: "Reference (optional)", total: "Total: {amount}", confirm: "Record the payment",
+      done: {
+        saved: "Price saved.", paid: "Payment recorded.", reopened: "Saved. The studio is open again.",
+        still_closed: "Saved, but the studio can't reopen: check its payment method, rooms and opening hours.",
+      },
+      errors: {
+        invalid: "Check the amount, the date and the number of months.", date_past: "That date has passed.", not_opened_yet: "This studio has never been online.",
+        pays_by_card: "This studio pays by card: first cancel the subscription in Stripe.", no_price: "This studio has no price.",
+        already_recorded: "This payment is already recorded, or the date has changed. Check the new date.", failed: "That didn't work. Try again.",
+      },
     },
   },
   closed: {

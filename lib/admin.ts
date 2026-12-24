@@ -4,7 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { adminDoor } from "@/lib/admin-rules";
+import { BILLING_COLUMNS, toBilling } from "@/lib/billing";
 import { appUrl } from "@/lib/env";
+import type { Currency } from "@/lib/money";
 import { safeRedirectPath } from "@/lib/redirect";
 import { createSessionClient } from "@/lib/supabase/server";
 
@@ -36,9 +38,18 @@ const date = (s: string | null) => (s ? new Date(s) : null);
 
 export async function listAdminStudios() {
   const { supabase } = await requireAdmin();
-  const { data, error } = await supabase.rpc("admin_studios");
-  if (error) throw new Error(`admin studios: ${error.message}`);
+  const [{ data, error }, money, subs] = await Promise.all([
+    supabase.rpc("admin_studios"),
+    supabase.from("studios").select("id, currency, timezone"),
+    supabase.from("subscriptions").select(`studio_id, ${BILLING_COLUMNS}`),
+  ]);
+  const failed = error ?? money.error ?? subs.error;
+  if (failed || !data) throw new Error(`admin studios: ${failed?.message}`);
+  const moneyOf = new Map(money.data?.map((m) => [m.id, m]));
+  const billingOf = new Map(subs.data?.map((b) => [b.studio_id, b]));
   return data.map((s) => ({
+    currency: (moneyOf.get(s.id)?.currency ?? "EUR") as Currency, timezone: moneyOf.get(s.id)?.timezone ?? "Europe/Paris",
+    billing: toBilling(billingOf.get(s.id) ?? null),
     id: s.id, slug: s.slug, name: s.name, status: s.status, doneForYou: s.done_for_you, contactEmail: s.contact_email, ownerEmails: s.owner_emails,
     step: s.onboarding_step, stepAt: date(s.onboarding_step_at), createdAt: new Date(s.created_at), wentLiveAt: date(s.went_live_at),
     lastBookingAt: date(s.last_booking_at), upcoming: s.upcoming, overdueRefunds: s.overdue_refunds,

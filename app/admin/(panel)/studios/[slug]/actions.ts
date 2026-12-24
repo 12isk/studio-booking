@@ -5,7 +5,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { expireStudioHosts } from "@/lib/studio-cache";
 
-const REFUSALS = ["not_live", "not_suspended", "payments_not_connected", "setup_incomplete"] as const;
+const REFUSALS = ["not_live", "not_suspended", "payments_not_connected", "setup_incomplete", "unpaid"] as const;
 type Refusal = (typeof REFUSALS)[number] | "invalid" | "failed";
 export type StatusState = { done?: "suspended" | "reopened"; error?: Refusal; at?: number };
 

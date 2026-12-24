@@ -19,8 +19,10 @@ describe("showsCodeForm", () => {
 const now = new Date("2027-01-10T12:00:00Z");
 const ago = (h: number) => new Date(now.getTime() - h * 3_600_000);
 
+const free = { priceMinor: null, due: null, card: false, autoSuspended: false };
+
 describe("studioFlags", () => {
-  const s = (o: object) => ({ status: "draft", doneForYou: false, stepAt: ago(73), overdueRefunds: 0, ...o });
+  const s = (o: object) => ({ status: "draft", doneForYou: false, stepAt: ago(73), overdueRefunds: 0, billing: free, ...o });
   it.each([
     ["a draft that stopped 73 h ago", s({}), ["stuck"]],
     ["one that moved 71 h ago", s({ stepAt: ago(71) }), []],
@@ -29,6 +31,9 @@ describe("studioFlags", () => {
     ["one from before steps were dated", s({ stepAt: null }), []],
     ["a late refund", s({ status: "live", overdueRefunds: 1 }), ["refunds"]],
     ["both", s({ overdueRefunds: 2 }), ["stuck", "refunds"]],
+    ["a late subscription", s({ status: "live", billing: { ...free, priceMinor: 15000, due: ago(1) } }), ["unpaid"]],
+    ["one closed for it", s({ status: "suspended", billing: { ...free, priceMinor: 15000, due: ago(900), autoSuspended: true } }), ["unpaid"]],
+    ["one due in 3 days", s({ status: "live", billing: { ...free, priceMinor: 15000, due: ago(-72) } }), []],
   ])("%s", (_, studio, flags) => expect(studioFlags(studio, now)).toEqual(flags));
 });
 

@@ -1,3 +1,5 @@
+import { billingState, type Billing } from "@/lib/billing-rules";
+
 // Pure rules of the platform admin. The database decides who is an admin (is_platform_admin); these only say what to show.
 
 export type AdminDoor = "signin" | "notFound" | "verify" | "open";
@@ -14,13 +16,14 @@ export const showsCodeForm = (state: string, aal: string | null, asked: boolean)
   state === "needs_code" || (state === "ok" && asked && aal !== "aal2");
 
 const DAY = 86_400_000;
-export type StudioFlag = "stuck" | "refunds";
+export type StudioFlag = "stuck" | "refunds" | "unpaid";
 
-/** What needs a look: a setup that stopped for 3 days (unless we do it for them), refunds nobody made in 72 h. */
-export function studioFlags(s: { status: string; doneForYou: boolean; stepAt: Date | null; overdueRefunds: number }, now: Date): StudioFlag[] {
+/** What needs a look: a setup that stopped for 3 days (unless we do it for them), refunds nobody made in 72 h, an unpaid subscription. */
+export function studioFlags(s: { status: string; doneForYou: boolean; stepAt: Date | null; overdueRefunds: number; billing: Billing }, now: Date): StudioFlag[] {
   const flags: StudioFlag[] = [];
   if (s.status === "draft" && !s.doneForYou && s.stepAt && stuckDays(s.stepAt, now) >= 3) flags.push("stuck");
   if (s.overdueRefunds > 0) flags.push("refunds");
+  if (["late", "closed"].includes(billingState(s.billing, now))) flags.push("unpaid");
   return flags;
 }
 export const stuckDays = (stepAt: Date, now: Date) => Math.floor((now.getTime() - stepAt.getTime()) / DAY);

@@ -31,6 +31,10 @@ export function deadlineLabel(instant: Date, now: Date, timeZone: string, locale
   return day === localDay(now) ? clock(instant, timeZone) : `${dayLabel(day, locale)}, ${clock(instant, timeZone)}`;
 }
 
+/** The local day of an instant, "19 janvier 2027". */
+export const dateLabel = (instant: Date, timeZone: string, locale: "fr" | "en" = "fr") =>
+  new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { timeZone, day: "numeric", month: "long", year: "numeric" }).format(instant);
+
 export function dayLabel(date: string, locale: "fr" | "en", style: "short" | "long" = "short") {
   const [y, m, d] = date.split("-").map(Number);
   return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {

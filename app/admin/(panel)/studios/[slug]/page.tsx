@@ -9,6 +9,7 @@ import { adminLog, listAdminStudios } from "@/lib/admin";
 import { studioUrl } from "@/lib/env";
 import { fr } from "@/lib/i18n/fr";
 import { atTime, onDay } from "../../format";
+import { Billing } from "./billing";
 import { StatusForm } from "./status-form";
 
 const t = fr.admin.detail;
@@ -32,6 +33,12 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
       <dd className="min-w-0 break-words text-[14px]">{children}</dd>
     </div>
   );
+}
+
+/** A price change with no detail made the studio free. */
+function LogDetail({ action, detail }: { action: string; detail: string | null }) {
+  const text = detail ?? (action === "set_price" ? fr.billing.free : null);
+  return text && <span className="text-ink-2"> · {text}</span>;
 }
 
 async function Studio({ params }: { params: Promise<{ slug: string }> }) {
@@ -69,6 +76,8 @@ async function Studio({ params }: { params: Promise<{ slug: string }> }) {
         <Fact label={t.refunds}>{num(s.overdueRefunds)}</Fact>
       </dl>
 
+      <Billing studio={s} />
+
       {s.status !== "draft" && <StatusForm slug={s.slug} status={s.status} />}
 
       <section>
@@ -77,8 +86,8 @@ async function Studio({ params }: { params: Promise<{ slug: string }> }) {
           <ul className="divide-y divide-line rounded-xl border border-line">
             {log.map((l, i) => (
               <li key={i} className="px-4 py-3">
-                <p className="text-[14px]">{lookup(t.actions, l.action)}{l.detail && <span className="text-ink-2"> · {l.detail}</span>}</p>
-                <p className="mt-0.5 text-[13px] text-ink-3"><span className="timecode">{atTime(new Date(l.created_at))}</span> · {l.admin_email ?? t.formerAdmin}</p>
+                <p className="text-[14px]">{lookup(t.actions, l.action)}<LogDetail action={l.action} detail={l.detail} /></p>
+                <p className="mt-0.5 text-[13px] text-ink-3"><span className="timecode">{atTime(new Date(l.created_at))}</span> · {l.admin_email ?? (l.action.startsWith("auto_") ? t.automatic : t.formerAdmin)}</p>
               </li>
             ))}
           </ul>

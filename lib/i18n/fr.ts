@@ -372,6 +372,7 @@ export const fr = {
     list: {
       empty: "Aucun studio pour l'instant.", studio: "Studio", status: "Statut", created: "Créé le", lastBooking: "Dernière réservation", upcoming: "À venir", attention: "À surveiller",
       none: "Aucune", stuck: "Bloqué depuis {n} jours", refundOne: "1 remboursement en retard", refundMany: "{n} remboursements en retard",
+      price: "Abonnement", unpaid: "Abonnement impayé", closedUnpaid: "Fermé pour impayé",
     },
     detail: {
       openDashboard: "Ouvrir le tableau de bord", openSite: "Voir le site", owners: "Propriétaires", noOwner: "Aucun", contact: "E-mail de contact", missing: "Non renseigné",
@@ -384,10 +385,12 @@ export const fr = {
       errors: {
         invalid: "Indiquez une raison de 3 à 300 caractères.", not_live: "Ce studio n'est pas en ligne.", not_suspended: "Ce studio n'est pas suspendu.",
         payments_not_connected: "Impossible de rouvrir : aucun moyen de paiement n'est actif pour ce studio.",
-        setup_incomplete: "Impossible de rouvrir : il manque une salle, une prestation ou des horaires.", failed: "L'action a échoué. Réessayez.",
+        setup_incomplete: "Impossible de rouvrir : il manque une salle, une prestation ou des horaires.",
+        unpaid: "Fermé pour impayé : enregistrez le paiement ou changez la date de l'abonnement.", failed: "L'action a échoué. Réessayez.",
       },
       log: "Journal", logEmpty: "Rien pour l'instant.", formerAdmin: "ancien administrateur",
-      actions: { visit: "Visite du tableau de bord", suspend: "Suspension", reopen: "Réouverture", create_code: "Code créé", cancel_code: "Code annulé" },
+      actions: { visit: "Visite du tableau de bord", suspend: "Suspension", reopen: "Réouverture", create_code: "Code créé", cancel_code: "Code annulé",
+        set_price: "Tarif modifié", mark_paid: "Paiement enregistré", auto_suspend: "Fermé pour impayé", auto_reopen: "Rouvert après paiement" }, automatic: "automatique",
     },
     codesPage: {
       intro: "Un code permet de créer un studio. Il est valable 30 jours.", note: "Note (pour vous)", noteHint: "Par exemple le nom du studio.", create: "Créer un code",
@@ -404,6 +407,28 @@ export const fr = {
       old: "Une de vos clés est plus ancienne que votre application de codes : le code à 6 chiffres reste demandé. Supprimez cette clé, puis ajoutez-la de nouveau.",
       needsCode: "Pour ajouter ou supprimer une clé, confirmez d'abord votre code à 6 chiffres.", enterCode: "Saisir le code", failed: "L'action a échoué. Réessayez.",
       signIn: "Continuer avec une clé d'accès", signInFailed: "La clé d'accès n'a pas fonctionné. Utilisez votre mot de passe.",
+    },
+  },
+  billing: {
+    title: "Abonnement", ownerOnly: "Seul le propriétaire voit l'abonnement.", free: "Gratuit", freeHint: "Vous n'avez rien à payer pour l'instant.",
+    price: "Tarif", perMonth: "{amount} / mois", next: "Prochain paiement", late: "À régler depuis le {date}", history: "Paiements", noHistory: "Aucun paiement pour l'instant.", paidUntil: "Payé jusqu'au {date}",
+    methods: { wave: "Wave", orange_money: "Orange Money", mtn_momo: "MTN MoMo", moov_money: "Moov Money", bank_transfer: "Virement", cash: "Espèces", card: "Carte bancaire" },
+    how: "Comment payer", reference: "Indiquez {slug} en référence. Votre paiement apparaît ici une fois confirmé.", contact: "Contactez-nous pour payer.", payLink: "Payer",
+    noticeLate: "Abonnement impayé. Sans paiement, la réservation en ligne fermera à partir du {date}.",
+    noticeClosed: "Réservation en ligne fermée : abonnement impayé. Vos réservations existantes restent valables.", noticeLink: "Voir mon abonnement",
+    admin: {
+      notYet: "Disponible une fois le studio en ligne.", byCard: "Payé par carte. Pour changer le tarif, annulez d'abord l'abonnement dans Stripe.",
+      edit: "Modifier le tarif", amount: "Montant par mois ({currency})", amountHint: "Laissez vide pour un studio gratuit.", due: "Prochain paiement", save: "Enregistrer",
+      pay: "Marquer comme payé", months: "Nombre de mois", method: "Moyen de paiement", ref: "Référence (facultatif)", total: "Total : {amount}", confirm: "Enregistrer le paiement",
+      done: {
+        saved: "Tarif enregistré.", paid: "Paiement enregistré.", reopened: "Enregistré. Le studio est rouvert.",
+        still_closed: "Enregistré, mais le studio ne peut pas rouvrir : vérifiez son moyen de paiement, ses salles et ses horaires.",
+      },
+      errors: {
+        invalid: "Vérifiez le montant, la date et le nombre de mois.", date_past: "La date est déjà passée.", not_opened_yet: "Ce studio n'a jamais été en ligne.",
+        pays_by_card: "Ce studio paie par carte : annulez d'abord l'abonnement dans Stripe.", no_price: "Ce studio n'a pas de tarif.",
+        already_recorded: "Ce paiement est déjà enregistré, ou la date a changé. Vérifiez la nouvelle date.", failed: "L'action a échoué. Réessayez.",
+      },
     },
   },
   closed: {
