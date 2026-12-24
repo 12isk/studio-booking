@@ -64,13 +64,13 @@ it("isStudioClosed knows the database's refusal", () => {
 describe("booking on a suspended studio", () => {
   it("is refused before anything else is read", async () => {
     status = "suspended";
-    expect(await book()).toEqual({ status: "error", error: "closed" });
+    expect(await book()).toMatchObject({ status: "error", error: "closed" });
     expect(loadPaymentAccounts).not.toHaveBeenCalled();
     expect(db.calls).toEqual([]);
   });
   it("is refused by the database when the page was still cached as open, and asks for no money", async () => {
     insert = { error: { code: "P0001", message: "studio_closed" } };
-    expect(await book()).toEqual({ status: "error", error: "closed" });
+    expect(await book()).toMatchObject({ status: "error", error: "closed" });
     expect(db.calls.map((c) => c.table)).not.toContain("payments");
   });
 });

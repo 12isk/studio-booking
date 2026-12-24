@@ -15,15 +15,32 @@ import { deadlineLabel } from "@/lib/format";
 import { appUrl } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n";
 
+/** What the guest typed, sent back with a refusal: a form sent before the JavaScript is ready reloads the page. */
+type Typed = { name: string; phone: string; email: string; note: string; addonIds: string[] };
 export type HoldState =
   | { status: "idle" }
-  | { status: "error"; error: HoldError }
+  | { status: "error"; error: HoldError; typed: Typed }
   | {
       status: "held"; reference: string; start: string; end: string; expiresAt: string;
       totalMinor: number; depositMinor: number; currency: Currency; deposit: DepositStart; returnPath: string; emailed: boolean;
     };
 
+type Refused = { status: "error"; error: HoldError };
+
 export async function createHold(_: HoldState, form: FormData): Promise<HoldState> {
+  const result = await hold(form);
+  if (result.status !== "error") return result;
+  const text = (v: FormDataEntryValue | null) => (typeof v === "string" ? v : "");
+  return {
+    ...result,
+    typed: {
+      name: text(form.get("name")), phone: text(form.get("phone")), email: text(form.get("email")), note: text(form.get("note")),
+      addonIds: form.getAll("addonIds").map(text),
+    },
+  };
+}
+
+async function hold(form: FormData): Promise<Refused | Extract<HoldState, { status: "held" }>> {
   const parsed = HoldInput.safeParse({
     roomId: form.get("roomId"), offeringId: form.get("offeringId"), date: form.get("date"), start: form.get("start"),
     minutes: form.get("minutes") || undefined, addonIds: form.getAll("addonIds"),

@@ -31,7 +31,8 @@ const heading = "mb-3 text-[14px] text-ink-3";
 
 export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, timeZone, changeLinks }: Props) {
   const [state, action, pending] = useActionState<HoldState, FormData>(createHold, { status: "idle" });
-  const [picked, setPicked] = useState<string[]>([]);
+  const typed = state.status === "error" ? state.typed : undefined;
+  const [picked, setPicked] = useState<string[]>(typed?.addonIds ?? []);
   const checkoutUrl = state.status === "held" && state.deposit.kind === "redirect" ? state.deposit.redirectUrl : null;
   const returnPath = state.status === "held" ? state.returnPath : null;
   useEffect(() => { if (checkoutUrl && returnPath) leaveForCheckout(window, returnPath, checkoutUrl); }, [checkoutUrl, returnPath]);
@@ -86,7 +87,7 @@ export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, t
   const due = deposit(total, pricing.depositPercent, pricing.currency);
 
   return (
-    <form action={action} className="mt-8">
+    <form action={action} onReset={(e) => e.preventDefault()} className="mt-8">
       {Object.entries(hidden).map(([k, v]) => v !== undefined && <input key={k} type="hidden" name={k} value={String(v)} />)}
 
       <div className="ticket-in">
@@ -111,7 +112,7 @@ export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, t
             {pricing.addons.map((a) => (
               <label key={a.id} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 text-[14px] transition-colors duration-150 ease-studio hover:bg-raised">
                 <input
-                  type="checkbox" name="addonIds" value={a.id} className="size-4 accent-[var(--brand-line)]"
+                  type="checkbox" name="addonIds" value={a.id} defaultChecked={typed?.addonIds.includes(a.id)} className="size-4 accent-[var(--brand-line)]"
                   onChange={(e) => setPicked((p) => (e.target.checked ? [...p, a.id] : p.filter((x) => x !== a.id)))}
                 />
                 <span className="flex-1">{a.name}</span>
@@ -126,19 +127,19 @@ export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, t
         <legend className={heading}>{t.details}</legend>
         <div>
           <label htmlFor="name" className={label}>{t.name}</label>
-          <input id="name" name="name" required minLength={2} maxLength={80} autoComplete="name" className={input} />
+          <input id="name" name="name" required minLength={2} maxLength={80} defaultValue={typed?.name} autoComplete="name" className={input} />
         </div>
         <div>
           <label htmlFor="phone" className={label}>{t.phone}</label>
-          <input id="phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" className={input} />
+          <input id="phone" name="phone" type="tel" defaultValue={typed?.phone} required autoComplete="tel" inputMode="tel" className={input} />
         </div>
         <div>
           <label htmlFor="email" className={label}>{t.email}</label>
-          <input id="email" name="email" type="email" required autoComplete="email" className={input} />
+          <input id="email" name="email" type="email" defaultValue={typed?.email} required autoComplete="email" className={input} />
         </div>
         <div>
           <label htmlFor="note" className={label}>{t.note}</label>
-          <textarea id="note" name="note" rows={3} maxLength={500} className={`${input} h-auto py-2`} />
+          <textarea id="note" name="note" rows={3} maxLength={500} defaultValue={typed?.note} className={`${input} h-auto py-2`} />
         </div>
       </fieldset>
 
