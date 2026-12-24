@@ -1,6 +1,6 @@
 // The landing page's particle wave: plain WebGL 1. The vertex shader works out where every grain goes; this
 // file only sends it a few numbers per frame. The rules (which shape, how fast, how many grains) are in motion.ts.
-import { newPace, smoothstep, stepShape, timeFrame, tuneGrains, waveDrift, type Grains, type Shape } from "./motion";
+import { followDrift, newPace, smoothstep, stepShape, timeFrame, tuneGrains, waveDrift, type Grains, type Shape } from "./motion";
 import { palettes, type Mode } from "./palettes";
 
 export type WaveEngine = { setMode(mode: Mode): void; destroy(): void };
@@ -194,7 +194,7 @@ export function createWave(canvas: HTMLCanvasElement, boxes: HTMLElement[], o: {
     const tall = H * (narrow ? 0.44 + 0.1 * hero : 0.52 + 0.16 * hero);
     const low = narrow ? 0.27 : 0.24;
     const place = still ? low * hero : waveDrift(rects.map((r) => window.scrollY + r.top + r.height / 2 - H / 2), window.scrollY, low, REACH);
-    drift = drift === null ? place : drift + (place - drift) * ease(9);
+    drift = drift === null || still ? place : followDrift(drift, place, (window.scrollY - lastY) / H, shape.w, dt);
     const middle = H * (0.5 + drift);
 
     const scrolled = Math.abs(window.scrollY - lastY) / Math.max(dt, 0.008);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newPace, stepShape, timeFrame, tuneGrains, type Shape, waveDrift } from "@/lib/wave/motion";
+import { newPace, stepShape, timeFrame, tuneGrains, type Shape, waveDrift, followDrift } from "@/lib/wave/motion";
 
 const run = (s: Shape, d: number[], seconds: number, fps = 60) => {
   for (let i = 0; i < Math.round(seconds * fps); i++) s = stepShape(s, d, 1 / fps);
@@ -88,5 +88,38 @@ describe("waveDrift", () => {
   it("stays put after the last picture and when nothing is measured yet", () => {
     expect(at(9000)).toBe(0.22);
     expect(waveDrift([0, 0], 0, 0.24, 0.22)).toBe(0.22);
+  });
+});
+
+describe("the wave while scrolling through the whole page", () => {
+  const H = 900, stops = [900, 1900, 2900, 3900], end = 4000, dt = 1 / 60;
+  /** Scrolls at a steady speed (px/s) and returns what a visitor sees of the wave's own movement, in pixels. */
+  const ride = (speed: number) => {
+    let s: Shape = { zone: 1, w: 0, v: 0 };
+    const down = speed > 0, path = Array.from({ length: Math.floor(end / (Math.abs(speed) * dt)) }, (_, i) => i * Math.abs(speed) * dt);
+    const ys = down ? path : path.map((y) => end - y);
+    let drift = waveDrift(stops, ys[0], 0.24, 0.22), against = 0, along = 0;
+    ys.forEach((y, i) => {
+      s = stepShape(s, stops.map((p) => Math.abs(p - y) / H), dt);
+      const next = followDrift(drift, waveDrift(stops, y, 0.24, 0.22), i ? (y - ys[i - 1]) / H : 0, s.w, dt);
+      const seen = (next - drift) * H * (1 - s.w) * (down ? 1 : -1);
+      against = Math.max(against, seen);
+      along = Math.min(along, seen);
+      drift = next;
+    });
+    return { against, along: -along, drift };
+  };
+  it.each([300, 600, 1200, 2500, 5000, 9000])("never jumps against the scroll at %i px/s", (speed) => {
+    for (const dir of [1, -1]) {
+      expect(ride(speed * dir).against).toBeLessThan(2.5);
+      expect(ride(speed * dir).along).toBeLessThan(speed * dt * 0.75);
+    }
+  });
+  it("still travels with a normal scroll, and goes back to its place inside a picture", () => {
+    expect(ride(600).along).toBeGreaterThan(2);
+    let drift = -0.22;
+    for (let i = 0; i < 90; i++) drift = followDrift(drift, 0.22, 0, 1, dt);
+    expect(drift).toBeCloseTo(0.22, 2);
+    expect(followDrift(-0.22, 0.22, 0, 0.5, dt)).toBe(-0.22);
   });
 });

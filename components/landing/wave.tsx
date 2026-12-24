@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { WaveEngine } from "@/lib/wave/engine";
+import { smoothstep } from "@/lib/wave/motion";
 import { MODE_EVENT, type Mode } from "@/lib/wave/palettes";
 
 // The canvas behind the landing page. The engine and the smooth scrolling are separate files, loaded after the
@@ -30,8 +31,16 @@ export function Wave() {
       const [{ createWave }, lenis] = loaded;
       // Before the engine, so the page has moved by the time the grains look for their places.
       if (lenis) {
-        const scroll = new lenis.default({ lerp: 0.085, anchors: true, autoRaf: true });
-        stopScroll = () => scroll.destroy();
+        // lerp: a wheel tick settles in about a quarter of a second. Lower feels like lag.
+        // The contact button crosses the whole page: a slow start and end, or it reads as a jump.
+        const scroll = new lenis.default({ lerp: 0.16, anchors: { duration: 1.2, easing: (x) => smoothstep(0, 1, x) } });
+        // Its own loop, started before the engine's: each frame moves the page first, then draws the wave there.
+        // (autoRaf starts and stops its loop, so it could run second and leave the wave a frame behind the text.)
+        let frame = requestAnimationFrame(function tick(time) {
+          scroll.raf(time);
+          frame = requestAnimationFrame(tick);
+        });
+        stopScroll = () => { cancelAnimationFrame(frame); scroll.destroy(); };
       }
       const start = () => {
         engine?.destroy();

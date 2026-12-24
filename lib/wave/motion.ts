@@ -34,8 +34,8 @@ export function stepShape(s: Shape, distances: number[], dt: number, still = fal
 
 /**
  * The parallax between the text and the wave: how far the wave sits from the middle of the screen (in screen
- * heights, down is positive). It travels up behind the text, slower, and goes back down where a section is
- * centred: there every grain is in the section's picture, so nobody sees it.
+ * heights, down is positive). It travels up behind the text, slower, and starts again from below where a section
+ * is centred. That is where it should be; followDrift takes it there without a visible jump.
  * @param stops the scroll positions that centre each picture, in page order
  * @param start its place on the first screen
  * @param reach how far it travels either side of the middle
@@ -46,6 +46,23 @@ export function waveDrift(stops: number[], y: number, start: number, reach: numb
   const from = next ? stops[next - 1] : 0;
   const top = next ? reach : start;
   return top - ((top + reach) * (y - from)) / (stops[next] - from);
+}
+
+/** The most the visible wave moves, as a share of the scroll. */
+const SHARE = 0.7;
+
+/**
+ * Takes the wave towards its place. While its grains can be seen it only moves with the scroll (up when scrolling
+ * down); it goes back to its start only while they are in a section's picture. Scroll past a section too fast for
+ * its picture to form, and the wave simply waits where it is.
+ * @param scrolled this frame's scroll, in screen heights
+ * @param w how far the picture has formed (Shape.w)
+ */
+export function followDrift(drift: number, place: number, scrolled: number, w: number, dt: number): number {
+  const gap = place - drift;
+  const hidden = smoothstep(0.93, 1, w) * Math.min(1, dt * 9);
+  const along = gap * scrolled < 0 ? Math.min(1, (Math.abs(scrolled) * SHARE) / Math.abs(gap)) : 0;
+  return drift + gap * Math.max(hidden, along);
 }
 
 /** average: set on the last frame of each window, null otherwise. */
