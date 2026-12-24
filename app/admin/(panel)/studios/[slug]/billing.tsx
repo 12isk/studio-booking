@@ -18,6 +18,7 @@ export async function Billing({ studio: s }: { studio: AdminStudio }) {
   const payments = await readPayments(supabase, s.id);
   const now = new Date();
   const state = billingState(b, now);
+  const overdue = b.due !== null && b.due <= now && state !== "ok";
   const day = b.due && dateLabel(b.due, s.timezone);
   return (
     <section className="space-y-4">
@@ -28,10 +29,11 @@ export async function Billing({ studio: s }: { studio: AdminStudio }) {
             <>
               <span className="timecode text-ink">{fill(t.perMonth, { amount: formatMoney(b.priceMinor, s.currency) })}</span>
               {" · "}
-              {state === "late" || state === "closed" ? <span className="text-rec-ink">{fill(t.late, { date: day! })}</span> : `${t.next} : ${day}`}
+              {overdue ? <span className="text-rec-ink">{fill(t.late, { date: day! })}</span> : `${t.next} : ${day}`}
             </>
           )}
         </p>
+        {state === "blocked" && <p className="mt-1.5 text-[14px] text-rec-ink">{t.admin.blocked}</p>}
         {b.card && <p className="mt-1.5 text-[14px] text-ink-2">{t.admin.byCard}</p>}
       </div>
       {s.wentLiveAt && !b.card && (

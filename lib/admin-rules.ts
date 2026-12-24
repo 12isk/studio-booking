@@ -16,14 +16,16 @@ export const showsCodeForm = (state: string, aal: string | null, asked: boolean)
   state === "needs_code" || (state === "ok" && asked && aal !== "aal2");
 
 const DAY = 86_400_000;
-export type StudioFlag = "stuck" | "refunds" | "unpaid";
+export type StudioFlag = "stuck" | "refunds" | "unpaid" | "blocked";
 
 /** What needs a look: a setup that stopped for 3 days (unless we do it for them), refunds nobody made in 72 h, an unpaid subscription. */
 export function studioFlags(s: { status: string; doneForYou: boolean; stepAt: Date | null; overdueRefunds: number; billing: Billing }, now: Date): StudioFlag[] {
   const flags: StudioFlag[] = [];
   if (s.status === "draft" && !s.doneForYou && s.stepAt && stuckDays(s.stepAt, now) >= 3) flags.push("stuck");
   if (s.overdueRefunds > 0) flags.push("refunds");
-  if (["late", "closed"].includes(billingState(s.billing, now))) flags.push("unpaid");
+  const billing = billingState(s.billing, now);
+  if (billing === "late" || billing === "closed") flags.push("unpaid");
+  if (billing === "blocked") flags.push("blocked");
   return flags;
 }
 export const stuckDays = (stepAt: Date, now: Date) => Math.floor((now.getTime() - stepAt.getTime()) / DAY);

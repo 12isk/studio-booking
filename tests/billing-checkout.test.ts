@@ -89,9 +89,14 @@ describe("openCheckout", () => {
     await open();
     expect(sessions.create.mock.calls[0][0]).toMatchObject({ customer: "cus_1" });
     expect(sessions.create.mock.calls[0][0]).not.toHaveProperty("customer_email");
-    row = { ...row, stripe_livemode: true };
+    row = { ...row, stripe_livemode: false }; vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_x");
     await open();
     expect(sessions.create.mock.calls[1][0]).toMatchObject({ customer_email: "ada@example.invalid" });
+  });
+  it("a test key opens nothing for a studio that paid for real", async () => {
+    row = { ...row, stripe_customer_id: "cus_1", stripe_livemode: true };
+    await expect(open()).rejects.toThrow("live_customer_exists");
+    expect(sessions.create).not.toHaveBeenCalled();
   });
   it.each([["XOF", () => { currency = "XOF"; }], ["no price", () => { row.price_minor = null; }]])("refused: %s", async (_, change) => {
     change();

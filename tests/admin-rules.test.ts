@@ -33,6 +33,7 @@ describe("studioFlags", () => {
     ["both", s({ overdueRefunds: 2 }), ["stuck", "refunds"]],
     ["a late subscription", s({ status: "live", billing: { ...free, priceMinor: 15000, due: ago(1) } }), ["unpaid"]],
     ["one closed for it", s({ status: "suspended", billing: { ...free, priceMinor: 15000, due: ago(900), autoSuspended: true } }), ["unpaid"]],
+    ["one that paid but can't reopen", s({ status: "suspended", billing: { ...free, priceMinor: 15000, due: ago(-400), autoSuspended: true } }), ["blocked"]],
     ["one due in 3 days", s({ status: "live", billing: { ...free, priceMinor: 15000, due: ago(-72) } }), []],
   ])("%s", (_, studio, flags) => expect(studioFlags(studio, now)).toEqual(flags));
 });

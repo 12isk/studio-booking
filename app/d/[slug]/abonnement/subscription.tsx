@@ -21,6 +21,7 @@ export async function Subscription({ slug }: { slug: string }) {
   const [b, payments] = await Promise.all([readBilling(supabase, studio.id), readPayments(supabase, studio.id)]);
   const now = new Date();
   const state = billingState(b, now);
+  const overdue = b.due !== null && b.due <= now && state !== "ok";
   const byCard = studio.currency === "EUR" && stripeMode() !== null;
   const first = b.due && trialEnd(b.due, now);
   const day = b.due && dateLabel(b.due, studio.timezone);
@@ -35,7 +36,7 @@ export async function Subscription({ slug }: { slug: string }) {
         ) : (
           <>
             <h2 className="timecode text-[20px]">{fill(t.perMonth, { amount: formatMoney(b.priceMinor, studio.currency as Currency) })}</h2>
-            {state === "late" || state === "closed"
+            {overdue
               ? <p className="mt-1.5 text-[14px] text-rec-ink">{fill(t.late, { date: day! })}</p>
               : <p className="mt-1.5 text-[14px] text-ink-2">{`${t.next} : ${day}`}</p>}
           </>

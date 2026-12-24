@@ -53,7 +53,7 @@ export async function runBilling(
       }
     }
   }
-  await reopen(admin);
+  await reopen(admin, refreshCard);
   return count;
 }
 
@@ -119,10 +119,13 @@ async function mail(admin: AdminClient, studio: Studio, row: Row, stage: Exclude
 }
 
 /** A studio that paid but couldn't go live again (no payment account, no room) reopens once that is fixed. */
-async function reopen(admin: AdminClient) {
-  const { data, error } = await admin.from("subscriptions").select("studio_id").not("auto_suspended_at", "is", null);
+async function reopen(admin: AdminClient, refreshCard?: RefreshCard) {
+  const { data, error } = await admin.from("subscriptions").select(`studio_id, ${BILLING_COLUMNS}`).not("auto_suspended_at", "is", null);
   if (error) throw error;
-  for (const { studio_id } of data ?? []) {
+  for (const row of data ?? []) {
+    const { studio_id } = row;
+    // Stripe may have been paid without us hearing of it. If it can't answer, what we know still counts.
+    if (refreshCard && toBilling(row).card) await refreshCard(admin, studio_id).catch((e) => console.error(`billing card ${studio_id}`, e));
     const { data: answer, error: failed } = await admin.rpc("billing_try_reopen", { p_studio: studio_id });
     if (failed) console.error(`billing reopen ${studio_id}`, failed);
     if (answer !== "reopened") continue;

@@ -27,6 +27,7 @@ export default function AdminPage() {
 function flagText(flag: StudioFlag, s: AdminStudio, now: Date) {
   if (flag === "stuck") return fill(t.stuck, { n: String(stuckDays(s.stepAt!, now)) });
   if (flag === "unpaid") return s.billing.autoSuspended ? t.closedUnpaid : t.unpaid;
+  if (flag === "blocked") return t.blocked;
   return s.overdueRefunds === 1 ? t.refundOne : fill(t.refundMany, { n: String(s.overdueRefunds) });
 }
 

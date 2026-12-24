@@ -373,7 +373,7 @@ export const en: Dictionary = {
     list: {
       empty: "No studios yet.", studio: "Studio", status: "Status", created: "Created", lastBooking: "Last booking", upcoming: "Upcoming", attention: "Needs attention",
       none: "None", stuck: "Stuck for {n} days", refundOne: "1 overdue refund", refundMany: "{n} overdue refunds",
-      price: "Subscription", unpaid: "Subscription unpaid", closedUnpaid: "Closed for non-payment",
+      price: "Subscription", unpaid: "Subscription unpaid", closedUnpaid: "Closed for non-payment", blocked: "Can't reopen",
     },
     detail: {
       openDashboard: "Open the dashboard", openSite: "View the site", owners: "Owners", noOwner: "None", contact: "Contact email", missing: "Not set",
@@ -417,6 +417,7 @@ export const en: Dictionary = {
     how: "How to pay", reference: "Give {slug} as the reference. Your payment shows here once confirmed.", contact: "Contact us to pay.", payLink: "Pay",
     noticeLate: "Subscription unpaid. Without a payment, online booking will close from {date}.",
     noticeClosed: "Online booking is closed: subscription unpaid. Your existing bookings remain valid.", noticeLink: "See my subscription",
+    noticeBlocked: "Online booking can't reopen yet: check your payment method, rooms and opening hours.",
     mail: {
       cta: "See my subscription", outro: "If you have just paid, ignore this email.", outroReply: "A question, or you have just paid? Reply to this email.",
       soon: { subject: "Your subscription renews on {date}", text: "{amount} to pay by {date} for {studio}." },
@@ -429,11 +430,16 @@ export const en: Dictionary = {
       product: "Studio Booking subscription, {studio}", pay: "Pay by card", first: "First payment on {date}.", paying: "Paid by card",
       manage: "Manage the card or cancel", error: "Stripe couldn't open. Try again.", support: "Only the owner can pay by card.",
     },
+    stuck: {
+      title: "A studio has paid but is still closed", text: "{studio} paid its subscription by card but can't reopen: a payment method, a room or opening hours are missing.",
+      cta: "See the studio", outro: "It reopens by itself once this is fixed.",
+    },
     double: {
       title: "Second subscription cancelled", text: "{studio} already had a subscription ({kept}). The second one ({extra}) is cancelled. If it was paid, refund it in Stripe.",
       cta: "Open in Stripe", outro: "The first subscription continues.",
     },
     admin: {
+      blocked: "Can't reopen: check its payment method, rooms and opening hours.",
       notYet: "Available once the studio is online.", byCard: "Paid by card. To change the price, first cancel the subscription in Stripe.",
       edit: "Change the price", amount: "Amount per month ({currency})", amountHint: "Leave empty for a free studio.", due: "Next payment", save: "Save",
       pay: "Mark as paid", months: "Number of months", method: "Payment method", ref: "Reference (optional)", total: "Total: {amount}", confirm: "Record the payment",

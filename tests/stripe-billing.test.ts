@@ -34,7 +34,7 @@ const sub = (o: object = {}) => ({
   id: "sub_1", status: "active", customer: "cus_1", livemode: false, metadata: { studio_id: S1 },
   items: { data: [{ current_period_end: at(NEXT) }] }, ...o,
 });
-let stored: { stripe_subscription_id: string | null; stripe_livemode: boolean | null } | null;
+let stored: { stripe_subscription_id: string | null; stripe_livemode: boolean | null; current_period_end?: string } | null;
 let answer: string;
 let event: Reply;
 const respond = (c: Call): Reply => {
@@ -127,13 +127,31 @@ describe("which subscription", () => {
   });
   it.each([
     ["the stored one is over", async (id: string) => sub({ id, status: id === "sub_2" ? "canceled" : "active" }), false],
-    ["the stored one was made with the other key", async (id: string) => sub({ id }), true],
+    ["it is live and the stored one was a test", async (id: string) => sub({ id, livemode: true }), false],
   ])("takes its place when %s", async (_, retrieve, live) => {
     stored = { stripe_subscription_id: "sub_2", stripe_livemode: live };
     api.subscriptions.retrieve.mockImplementation(retrieve);
     await sync();
     expect(api.subscriptions.cancel).not.toHaveBeenCalled();
     expect(writes()[0]).toMatchObject({ p_subscription: "sub_1" });
+  });
+  it.each(["sub_2", null])("a test subscription never touches a studio that paid for real (stored: %s)", async (id) => {
+    stored = { stripe_subscription_id: id, stripe_livemode: true };
+    await sync();
+    expect(writes()).toEqual([]);
+    expect(api.subscriptions.cancel).not.toHaveBeenCalled();
+  });
+  it("paid but can't reopen: I am told once, when the paid date moves", async () => {
+    answer = "still_closed"; stored = { ...stored!, current_period_end: "2026-12-19T00:00:00+00:00" };
+    await sync();
+    const mail = vi.mocked(deliver).mock.calls[0][0];
+    expect(mail.to).toBe("me@example.invalid");
+    expect(mail.content.text).toContain("Élan");
+    expect(mail.content.text).toContain("https://app.test/admin/studios/elan");
+    vi.mocked(deliver).mockClear();
+    stored = { ...stored, current_period_end: "2027-01-19T00:00:00+00:00" };
+    await sync();
+    expect(deliver).not.toHaveBeenCalled();
   });
   it("reopened by the payment: the public pages refresh", async () => {
     answer = "reopened";

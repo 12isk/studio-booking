@@ -37,6 +37,13 @@ describe("the notice", () => {
     status = "suspended"; billing = { ...billing, due: days(-20), autoSuspended: true };
     expect(await notice()).toContain(fr.billing.noticeClosed);
   });
+  it("paid but can't reopen: says what to check, not that it is unpaid", async () => {
+    status = "suspended"; billing = { ...billing, due: days(20), autoSuspended: true };
+    expect(await notice()).toContain(fr.billing.noticeBlocked);
+    expect(await notice()).not.toContain("impayé");
+    expect(await page()).toContain(fr.billing.next);
+    expect(await page()).not.toContain("À régler depuis");
+  });
   it("suspended by the admin: never blames the subscription", async () => {
     status = "suspended"; billing.due = days(-2);
     expect(await notice()).toContain(fr.closed.dashboard);

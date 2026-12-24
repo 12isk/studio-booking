@@ -1,7 +1,7 @@
 import "server-only";
 import type Stripe from "stripe";
 import { BILLING_COLUMNS, toBilling } from "@/lib/billing";
-import { trialEnd } from "@/lib/billing-rules";
+import { closesOn, trialEnd } from "@/lib/billing-rules";
 import type { AdminClient } from "@/lib/booking-email";
 import { deliver } from "@/lib/email/deliver";
 import { renderLinkEmail } from "@/lib/email/templates";
@@ -24,9 +24,10 @@ export async function syncSubscription(admin: AdminClient, subscriptionId: strin
   const studioId = sub.metadata.studio_id;
   if (!studioId || sub.status === "incomplete") return;
 
-  const { data: row, error } = await admin.from("subscriptions").select("stripe_subscription_id, stripe_livemode").eq("studio_id", studioId).maybeSingle();
+  const { data: row, error } = await admin.from("subscriptions").select("stripe_subscription_id, stripe_livemode, current_period_end").eq("studio_id", studioId).maybeSingle();
   if (error) throw error;
   if (!row) { console.error(`subscription ${sub.id}: no studio ${studioId}`); return; }
+  if (row.stripe_livemode && !sub.livemode) return; // test money never counts for a studio that paid for real
   const stored = row.stripe_livemode === sub.livemode ? row.stripe_subscription_id : null;
   const over = OVER.includes(sub.status);
   if (over && stored !== sub.id) return;
@@ -46,27 +47,33 @@ export async function syncSubscription(admin: AdminClient, subscriptionId: strin
     })),
   });
   if (failed) throw failed;
-  if (answer === "reopened") {
-    const { data: studio } = await admin.from("studios").select("slug").eq("id", studioId).maybeSingle();
-    if (studio) await revalidateStudioHosts(studioId, studio.slug, admin);
+  if (answer !== "reopened" && answer !== "still_closed") return;
+  const { data: studio } = await admin.from("studios").select("slug, name").eq("id", studioId).maybeSingle();
+  if (!studio) return;
+  if (answer === "reopened") return revalidateStudioHosts(studioId, studio.slug, admin);
+  // Paid, yet still closed. Told once: only when this sync moved the date.
+  if (until * 1000 > Date.parse(row.current_period_end ?? "1970-01-01") && closesOn(new Date(until * 1000)) > new Date()) {
+    const t = fr.billing.stuck;
+    await tellPlatform(`billing-stuck:${studioId}:${until}`, {
+      heading: t.title, subject: t.title, intro: fill(t.text, { studio: studio.name }), cta: t.cta, url: `${appUrl()}/admin/studios/${studio.slug}`, outro: t.outro,
+    });
   }
+}
+
+async function tellPlatform(idempotencyKey: string, content: Parameters<typeof renderLinkEmail>[0]) {
+  const to = process.env.PLATFORM_EMAIL_ALERT;
+  if (to) await deliver({ fromName: fr.app.name, to, idempotencyKey, content: renderLinkEmail(content) });
 }
 
 /** Two tabs, two subscriptions: the first stays. Told before cancelling, since what the second charged is refunded by hand. */
 async function cancelSecond(admin: AdminClient, stripe: Stripe, studioId: string, extra: string, kept: string) {
   const { data: studio } = await admin.from("studios").select("name").eq("id", studioId).maybeSingle();
-  const to = process.env.PLATFORM_EMAIL_ALERT;
   const t = fr.billing.double;
   console.error(`second subscription ${extra} for studio ${studioId}, kept ${kept}`);
-  if (to) {
-    await deliver({
-      fromName: fr.app.name, to, idempotencyKey: `billing-double:${extra}`,
-      content: renderLinkEmail({
-        heading: t.title, subject: t.title, intro: fill(t.text, { studio: studio?.name ?? studioId, extra, kept }), cta: t.cta,
-        url: `https://dashboard.stripe.com/${stripeMode() === "live" ? "" : "test/"}subscriptions/${extra}`, outro: t.outro,
-      }),
-    });
-  }
+  await tellPlatform(`billing-double:${extra}`, {
+    heading: t.title, subject: t.title, intro: fill(t.text, { studio: studio?.name ?? studioId, extra, kept }), cta: t.cta,
+    url: `https://dashboard.stripe.com/${stripeMode() === "live" ? "" : "test/"}subscriptions/${extra}`, outro: t.outro,
+  });
   await stripe.subscriptions.cancel(extra);
 }
 
@@ -92,6 +99,7 @@ export async function openCheckout(admin: AdminClient, s: { studioId: string; sl
   if (error) throw error;
   let row = await read();
   if (studio?.currency !== "EUR" || !row?.price_minor) throw new Error("not_for_card");
+  if (row.stripe_livemode && stripeMode() === "test") throw new Error("live_customer_exists");
   if (toBilling(row).card) return pageUrl(s.slug);
 
   const old = row.stripe_checkout_id;

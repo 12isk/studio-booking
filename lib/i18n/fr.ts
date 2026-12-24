@@ -372,7 +372,7 @@ export const fr = {
     list: {
       empty: "Aucun studio pour l'instant.", studio: "Studio", status: "Statut", created: "Créé le", lastBooking: "Dernière réservation", upcoming: "À venir", attention: "À surveiller",
       none: "Aucune", stuck: "Bloqué depuis {n} jours", refundOne: "1 remboursement en retard", refundMany: "{n} remboursements en retard",
-      price: "Abonnement", unpaid: "Abonnement impayé", closedUnpaid: "Fermé pour impayé",
+      price: "Abonnement", unpaid: "Abonnement impayé", closedUnpaid: "Fermé pour impayé", blocked: "Ne peut pas rouvrir",
     },
     detail: {
       openDashboard: "Ouvrir le tableau de bord", openSite: "Voir le site", owners: "Propriétaires", noOwner: "Aucun", contact: "E-mail de contact", missing: "Non renseigné",
@@ -416,6 +416,7 @@ export const fr = {
     how: "Comment payer", reference: "Indiquez {slug} en référence. Votre paiement apparaît ici une fois confirmé.", contact: "Contactez-nous pour payer.", payLink: "Payer",
     noticeLate: "Abonnement impayé. Sans paiement, la réservation en ligne fermera à partir du {date}.",
     noticeClosed: "Réservation en ligne fermée : abonnement impayé. Vos réservations existantes restent valables.", noticeLink: "Voir mon abonnement",
+    noticeBlocked: "La réservation en ligne ne peut pas encore rouvrir : vérifiez votre moyen de paiement, vos salles et vos horaires.",
     mail: {
       cta: "Voir mon abonnement", outro: "Si vous venez de payer, ignorez cet e-mail.", outroReply: "Une question, ou vous venez de payer ? Répondez à cet e-mail.",
       soon: { subject: "Votre abonnement se renouvelle le {date}", text: "{amount} à régler d'ici le {date} pour {studio}." },
@@ -428,11 +429,16 @@ export const fr = {
       product: "Abonnement Studio Booking, {studio}", pay: "Payer par carte", first: "Premier paiement le {date}.", paying: "Payé par carte",
       manage: "Gérer la carte ou annuler", error: "Stripe n'a pas pu s'ouvrir. Réessayez.", support: "Seul le propriétaire peut payer par carte.",
     },
+    stuck: {
+      title: "Un studio a payé mais reste fermé", text: "{studio} a payé son abonnement par carte, mais ne peut pas rouvrir : il manque un moyen de paiement, une salle ou des horaires.",
+      cta: "Voir le studio", outro: "Il rouvre tout seul une fois le problème réglé.",
+    },
     double: {
       title: "Deuxième abonnement annulé", text: "{studio} avait déjà un abonnement ({kept}). Le deuxième ({extra}) est annulé. S'il a été payé, remboursez-le dans Stripe.",
       cta: "Ouvrir dans Stripe", outro: "Le premier abonnement continue.",
     },
     admin: {
+      blocked: "Ne peut pas rouvrir : vérifiez son moyen de paiement, ses salles et ses horaires.",
       notYet: "Disponible une fois le studio en ligne.", byCard: "Payé par carte. Pour changer le tarif, annulez d'abord l'abonnement dans Stripe.",
       edit: "Modifier le tarif", amount: "Montant par mois ({currency})", amountHint: "Laissez vide pour un studio gratuit.", due: "Prochain paiement", save: "Enregistrer",
       pay: "Marquer comme payé", months: "Nombre de mois", method: "Moyen de paiement", ref: "Référence (facultatif)", total: "Total : {amount}", confirm: "Enregistrer le paiement",

@@ -93,4 +93,5 @@ Card payments (France), first in the Stripe sandbox, then again in live mode, al
 - [ ] Settings → Billing → Subscriptions and emails: retry failed payments, then **cancel the subscription**. Turn on receipt emails.
 - [ ] Developers → Webhooks: endpoint `https://studio.12isk.xyz/api/webhooks/stripe-billing`, events from **your account**: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`. Put its secret on Vercel as `STRIPE_BILLING_WEBHOOK_SECRET`, then redeploy.
 - [ ] Localhost needs no webhook for a first payment (the way back from Stripe copies it). For renewals: `stripe listen --events checkout.session.completed,customer.subscription.updated,customer.subscription.deleted,invoice.paid --forward-to localhost:3000/api/webhooks/stripe-billing`, and its secret in `.env.local`.
+- [ ] Before swapping to live keys: cancel every sandbox subscription, or the admin can no longer set that studio's price.
 - [ ] Before the first live French studio: the platform's Stripe account is activated, and an accountant has answered about VAT and invoices.

@@ -137,6 +137,17 @@ describe("reopening", () => {
     expect(rpcs("billing_try_reopen")).toEqual([{ p_studio: "s1" }]);
     expect(revalidateStudioHosts).toHaveBeenCalledWith("s1", "elan", expect.anything());
   });
+  it("by card: asks Stripe first, so a lost webhook doesn't keep a paying studio closed", async () => {
+    closed = [sub({ ...card, auto_suspended_at: iso(-3) })]; reopen = "open";
+    const refresh = vi.fn(async () => { expect(rpcs("billing_try_reopen")).toEqual([]); });
+    await run(refresh);
+    expect(refresh).toHaveBeenCalledWith(expect.anything(), "s1");
+  });
+  it("Stripe can't answer for one: the next is still tried", async () => {
+    closed = [sub({ ...card, auto_suspended_at: iso(-3) }), sub({ studio_id: "s2", auto_suspended_at: iso(-3) })];
+    await run(async () => { throw new Error("down"); });
+    expect(rpcs("billing_try_reopen")).toContainEqual({ p_studio: "s2" });
+  });
   it("still closed: nothing to refresh", async () => {
     reopen = "still_closed";
     await run();

@@ -27,6 +27,9 @@ describe("billingState and dueStage", () => {
     ["on the day, warned about an older date", 0, b(), sent(3, -30 * D, at(-30 * D)), "late", 2],
     ["free", 40 * D, b({ priceMinor: null }), sent(3, 7 * D), "free", 0],
     ["closed for non-payment", 40 * D, b({ autoSuspended: true }), sent(4, 14 * D), "closed", 0],
+    ["closed, then paid, but it can't reopen", -20 * D, b({ autoSuspended: true }), sent(4, 14 * D), "blocked", 0],
+    ["closed, 13 days late after a new date", 13 * D, b({ autoSuspended: true }), nothing, "blocked", 0],
+    ["closed, then made free, but it can't reopen", 40 * D, b({ autoSuspended: true, priceMinor: null }), nothing, "blocked", 0],
   ] as const)("%s", (_, offset, billing, last, state, stage) => {
     expect(billingState(billing, at(offset))).toBe(state);
     expect(dueStage(billing, last, at(offset))).toBe(stage);

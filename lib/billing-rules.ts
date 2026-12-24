@@ -5,7 +5,7 @@ import { localDateOf } from "@/lib/time";
 // Pure rules of the studio's subscription. Everything comes from one date: the day it has paid up to.
 
 export type Billing = { priceMinor: number | null; due: Date | null; card: boolean; autoSuspended: boolean };
-export type BillingState = "free" | "ok" | "soon" | "late" | "closed";
+export type BillingState = "free" | "ok" | "soon" | "late" | "closed" | "blocked";
 /** The last reminder sent, and the due date it was about. */
 export type Sent = { stage: number; for: Date | null; at: Date | null };
 /** 1: 5 days before, 2: due, 3: the warning 7 days after, 4: close. */
@@ -24,7 +24,8 @@ export const closesFrom = (due: Date, now: Date, warningDays = 0) =>
 const lateFrom = (b: Billing) => (b.card ? DAY : 0);
 
 export function billingState(b: Billing, now: Date): BillingState {
-  if (b.autoSuspended) return "closed";
+  // Blocked: nothing keeps it closed for money any more, but it can't reopen (no payment account, no room, no hours).
+  if (b.autoSuspended) return b.priceMinor !== null && b.due && closesOn(b.due) <= now ? "closed" : "blocked";
   if (b.priceMinor === null || !b.due) return "free";
   const age = now.getTime() - b.due.getTime();
   return age >= lateFrom(b) ? "late" : !b.card && age >= -5 * DAY ? "soon" : "ok";

@@ -22,6 +22,7 @@ export async function BillingNotice({ slug }: { slug: string }) {
     });
     const state = b && billingState(b, now);
     if (state === "closed") return <Bar slug={slug}>{t.noticeClosed}</Bar>;
+    if (state === "blocked") return <Bar>{t.noticeBlocked}</Bar>;
     if (state === "late" && !suspended) {
       return <Bar slug={slug}>{fill(t.noticeLate, { date: dateLabel(closesFrom(b!.due!, now), studio.timezone) })}</Bar>;
     }
