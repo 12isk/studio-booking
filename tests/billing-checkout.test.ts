@@ -20,7 +20,7 @@ vi.mock("@/lib/payments/stripe-client", async (original) => ({
   stripeClient: () => ({ checkout: { sessions }, billingPortal: { sessions: portal }, subscriptions, invoices: { list: async () => ({ data: [] }) } }),
 }));
 const { trialEnd } = await import("@/lib/billing-rules");
-const { openCheckout } = await import("@/lib/payments/stripe-billing");
+const { closeCheckout, openCheckout } = await import("@/lib/payments/stripe-billing");
 const { manageCard, payByCard } = await import("@/app/d/[slug]/abonnement/actions");
 const { GET } = await import("@/app/d/[slug]/abonnement/retour/route");
 type Admin = Parameters<typeof openCheckout>[0];
@@ -136,6 +136,38 @@ describe("openCheckout", () => {
     claimed = [];
     await expect(open()).rejects.toThrow("checkout_raced");
     expect(sessions.expire).toHaveBeenCalledWith("cs_test_new");
+  });
+});
+
+describe("closeCheckout, before the admin records something", () => {
+  const close = () => closeCheckout(db.client as unknown as Admin, S1);
+  const synced = () => db.calls.some((c) => c.table === "rpc:billing_card_sync");
+  it("closes the page still open", async () => {
+    row.stripe_checkout_id = "cs_test_old"; sessions.retrieve.mockResolvedValue({ status: "open" });
+    await close();
+    expect(sessions.expire).toHaveBeenCalledWith("cs_test_old");
+    expect(synced()).toBe(false);
+  });
+  it.each([null, "cs_live_old"])("nothing to ask Stripe (%s)", async (id) => {
+    row.stripe_checkout_id = id;
+    await close();
+    expect(sessions.retrieve).not.toHaveBeenCalled();
+  });
+  it("already paid there: copied first", async () => {
+    row.stripe_checkout_id = "cs_test_old"; sessions.retrieve.mockResolvedValue({ status: "complete", subscription: "sub_1" });
+    await close();
+    expect(sessions.expire).not.toHaveBeenCalled();
+    expect(synced()).toBe(true);
+  });
+  it("paid at the very moment we close it: copied too", async () => {
+    row.stripe_checkout_id = "cs_test_old"; sessions.expire.mockRejectedValue(new Error("not open"));
+    sessions.retrieve.mockResolvedValueOnce({ status: "open" }).mockResolvedValueOnce({ status: "complete", subscription: "sub_1" });
+    await close();
+    expect(synced()).toBe(true);
+  });
+  it("still open: says so", async () => {
+    row.stripe_checkout_id = "cs_test_old"; sessions.expire.mockRejectedValue(new Error("down")); sessions.retrieve.mockResolvedValue({ status: "open" });
+    await expect(close()).rejects.toThrow("down");
   });
 });
 

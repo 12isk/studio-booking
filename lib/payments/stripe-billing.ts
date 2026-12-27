@@ -62,7 +62,7 @@ export async function syncSubscription(admin: AdminClient, subscriptionId: strin
 
 async function tellPlatform(idempotencyKey: string, content: Parameters<typeof renderLinkEmail>[0]) {
   const to = process.env.PLATFORM_EMAIL_ALERT;
-  if (to) await deliver({ fromName: fr.app.name, to, idempotencyKey, content: renderLinkEmail(content) });
+  return to ? deliver({ fromName: fr.app.name, to, idempotencyKey, content: renderLinkEmail(content) }) : "skipped";
 }
 
 /** Two tabs, two subscriptions: the first stays. Told before cancelling, since what the second charged is refunded by hand. */
@@ -70,10 +70,12 @@ async function cancelSecond(admin: AdminClient, stripe: Stripe, studioId: string
   const { data: studio } = await admin.from("studios").select("name").eq("id", studioId).maybeSingle();
   const t = fr.billing.double;
   console.error(`second subscription ${extra} for studio ${studioId}, kept ${kept}`);
-  await tellPlatform(`billing-double:${extra}`, {
+  const told = await tellPlatform(`billing-double:${extra}`, {
     heading: t.title, subject: t.title, intro: fill(t.text, { studio: studio?.name ?? studioId, extra, kept }), cta: t.cta,
     url: `https://dashboard.stripe.com/${stripeMode() === "live" ? "" : "test/"}subscriptions/${extra}`, outro: t.outro,
   });
+  // Nobody knows there may be money to give back: keep it, and let Stripe send the event again.
+  if (told !== "sent") throw new Error("second_subscription_alert_not_sent");
   await stripe.subscriptions.cancel(extra);
 }
 
@@ -82,6 +84,26 @@ export async function refreshCard(admin: AdminClient, studioId: string): Promise
   const { data, error } = await admin.from("subscriptions").select("stripe_subscription_id, stripe_livemode").eq("studio_id", studioId).maybeSingle();
   if (error) throw error;
   if (data?.stripe_subscription_id && data.stripe_livemode === (stripeMode() === "live")) await syncSubscription(admin, data.stripe_subscription_id);
+}
+
+/** Before the admin records a payment or changes the price: the payment page the owner may have open is closed, so it can't
+ *  charge the old price or the same month twice. Already paid there: that is copied first, and the database then refuses. */
+export async function closeCheckout(admin: AdminClient, studioId: string): Promise<void> {
+  const { data, error } = await admin.from("subscriptions").select("stripe_checkout_id").eq("studio_id", studioId).maybeSingle();
+  if (error) throw error;
+  const id = data?.stripe_checkout_id;
+  if (!id?.startsWith(`cs_${stripeMode()}_`)) return;
+  const { sessions } = stripeClient().checkout;
+  let session = await sessions.retrieve(id);
+  if (session.status === "open") {
+    try {
+      await sessions.expire(id);
+    } catch (e) {
+      session = await sessions.retrieve(id); // paid, or run out, in between
+      if (session.status === "open") throw e;
+    }
+  }
+  if (session.status === "complete" && session.subscription) await syncSubscription(admin, idOf(session.subscription));
 }
 
 const CHECKOUT_MS = 3600_000;

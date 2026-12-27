@@ -5,6 +5,8 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { parsePrice } from "@/lib/billing-rules";
 import type { Currency } from "@/lib/money";
+import { closeCheckout } from "@/lib/payments/stripe-billing";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { expireStudioHosts } from "@/lib/studio-cache";
 
 const REFUSALS = ["invalid", "date_past", "not_opened_yet", "pays_by_card", "no_price", "already_recorded"] as const;
@@ -40,6 +42,9 @@ async function finish(
   return { done: r.data === "reopened" || r.data === "still_closed" ? r.data : ok, at: Date.now() };
 }
 
+/** False: Stripe couldn't tell whether the owner is paying right now, so nothing is recorded. */
+const noOpenCheckout = (studioId: string) => closeCheckout(createAdminClient(), studioId).then(() => true, (e) => { console.error("close checkout", e); return false; });
+
 /** Blank price = free. */
 export async function setPrice(slug: string, _: BillingFormState, form: FormData): Promise<BillingFormState> {
   const { supabase, studio } = await studioOf(slug);
@@ -47,6 +52,7 @@ export async function setPrice(slug: string, _: BillingFormState, form: FormData
   const price = text ? parsePrice(text, studio.currency as Currency) : null;
   const due = text ? z.iso.date().safeParse(form.get("due")) : null;
   if (text && (price === null || !due?.success)) return { error: "invalid", typed: typedIn(form), at: Date.now() };
+  if (!(await noOpenCheckout(studio.id))) return { error: "failed", typed: typedIn(form), at: Date.now() };
   const r = await supabase.rpc("admin_set_subscription", { p_studio: studio.id, p_price_minor: price, p_due: due?.data ?? null });
   return finish(slug, studio.id, "saved", r, form);
 }
@@ -55,6 +61,7 @@ export async function markPaid(slug: string, _: BillingFormState, form: FormData
   const { supabase, studio } = await studioOf(slug);
   const p = Payment.safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "invalid", typed: typedIn(form), at: Date.now() };
+  if (!(await noOpenCheckout(studio.id))) return { error: "failed", typed: typedIn(form), at: Date.now() };
   const r = await supabase.rpc("admin_mark_paid", {
     p_studio: studio.id, p_due: p.data.due, p_months: p.data.months, p_method: p.data.method, p_reference: p.data.reference || null,
   });

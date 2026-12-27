@@ -125,6 +125,13 @@ describe("which subscription", () => {
     expect(mail.to).toBe("me@example.invalid");
     for (const part of ["Élan", "sub_1", "sub_2"]) expect(mail.content.text).toContain(part);
   });
+  it.each(["failed", "skipped"] as const)("nobody told (%s): it is not cancelled, and Stripe will ask again", async (result) => {
+    stored = { stripe_subscription_id: "sub_2", stripe_livemode: false };
+    api.subscriptions.retrieve.mockImplementation(async (id: string) => sub({ id }));
+    vi.mocked(deliver).mockResolvedValueOnce(result);
+    await expect(sync()).rejects.toThrow("second_subscription_alert_not_sent");
+    expect(api.subscriptions.cancel).not.toHaveBeenCalled();
+  });
   it.each([
     ["the stored one is over", async (id: string) => sub({ id, status: id === "sub_2" ? "canceled" : "active" }), false],
     ["it is live and the stored one was a test", async (id: string) => sub({ id, livemode: true }), false],

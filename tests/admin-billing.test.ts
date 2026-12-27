@@ -11,6 +11,9 @@ vi.mock("@/lib/admin", () => ({
   requireAdmin: async () => { if (!allowed) throw new Error("NOT_FOUND"); return { supabase: db.client, userId: "u1" }; },
 }));
 vi.mock("@/lib/studio-cache", () => ({ expireStudioHosts: vi.fn() }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
+vi.mock("@/lib/payments/stripe-billing", () => ({ closeCheckout: vi.fn(async () => {}) }));
+const { closeCheckout } = await import("@/lib/payments/stripe-billing");
 const { revalidatePath } = await import("next/cache");
 const { expireStudioHosts } = await import("@/lib/studio-cache");
 const { markPaid, setPrice } = await import("@/app/admin/(panel)/studios/[slug]/billing-actions");
@@ -31,6 +34,19 @@ it("nothing happens for someone who isn't an admin", async () => {
   await expect(setPrice("elan", {}, form({ price: "15000", due: "2027-01-19" }))).rejects.toThrow("NOT_FOUND");
   await expect(markPaid("elan", {}, paid())).rejects.toThrow("NOT_FOUND");
   expect(db.calls).toEqual([]);
+});
+
+describe("a payment page the owner has open", () => {
+  it.each([["price", () => setPrice("elan", {}, form({ price: "15000", due: "2027-01-19" }))], ["payment", () => markPaid("elan", {}, paid())]])(
+    "is closed before the %s is written; if Stripe can't, nothing is", async (_, act) => {
+      vi.mocked(closeCheckout).mockImplementationOnce(async () => { expect(rpcs()).toEqual([]); });
+      expect(await act()).toHaveProperty("done");
+      expect(closeCheckout).toHaveBeenCalledWith({}, "s1");
+      db.calls.length = 0;
+      vi.mocked(closeCheckout).mockRejectedValueOnce(new Error("down"));
+      expect(await act()).toMatchObject({ error: "failed" });
+      expect(rpcs()).toEqual([]);
+    });
 });
 
 describe("setting the price", () => {
