@@ -56,7 +56,9 @@ function Block({ block }: { block: LegalBlock }) {
 const LINK = /\[([^\]]+)\]\(((?:\/|https:\/\/|mailto:)[^)\s]*)\)/g;
 export const legalLink = "text-ink underline decoration-ink-3 underline-offset-4 transition-colors duration-150 ease-studio hover:decoration-ink";
 
-function withLinks(text: string): ReactNode[] {
+function withLinks(raw: string): ReactNode[] {
+  // French puts a space before these marks: keep it from breaking the line.
+  const text = raw.replace(/ (?=[:;?!])/g, "\u00a0");
   const out: ReactNode[] = [];
   let from = 0;
   for (const m of text.matchAll(LINK)) {

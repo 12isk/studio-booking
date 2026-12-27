@@ -143,6 +143,7 @@ describe("the page", () => {
   it("numbers its chapters and turns [text](address) into links", () => {
     expect(render("Voir [ici](/mes-reservations).")).toMatch(/01.*<a[^>]*href="\/mes-reservations"[^>]*>ici<\/a>\./);
   });
+  it("a French colon never starts a line", () => expect(render("Voir : [ici](/x) ?")).toMatch(/Voir\u00a0: <a.*<\/a>\u00a0\?/));
   it("only safe addresses become links", () => expect(render("[x](javascript:alert)")).not.toContain("<a"));
   it("is a page of text: no cards, no shadows", () => expect(source("components/legal-page.tsx")).not.toMatch(/bg-surface|shadow|rounded-(xl|2xl)/));
 });
