@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
 import { LegalPage } from "@/components/legal-page";
+import { SiteFooter } from "@/components/site-footer";
+import { env } from "@/lib/env";
+import { studioFooter } from "@/lib/footer";
 import { StudioHeader } from "@/components/studio-header";
 import { decodeHostParam } from "@/lib/host";
 import { getDictionary } from "@/lib/i18n";
@@ -19,6 +22,7 @@ export async function StudioLegal({ params, make }: { params: Promise<{ host: st
     <div className="flex min-h-dvh flex-col bg-stone text-ink">
       <StudioHeader studio={studio} book={bookingOpen(studio) ? t.studio.book : undefined} />
       <LegalPage doc={make(await studioFacts(host, studio), locale)} locale={locale} />
+      <SiteFooter {...studioFooter(studio, env.supabaseUrl)} />
     </div>
   );
 }

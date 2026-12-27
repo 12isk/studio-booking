@@ -242,7 +242,7 @@ export const en: Dictionary = {
     endText: "Leave your details and we'll send you a code to create your studio.",
     passLabel: "Session pass", passRoom: "Studio A", passDate: "Saturday", passTime: "19:00 – 23:00", passGuest: "Dirtycrooner",
     passDeposit: "Deposit", passAmount: "15,000 XOF", passMethod: "Paid with Wave", passRef: "R-4K7Q",
-    lightMode: "Light mode", sample: "Sample bookings.", footer: "Online booking for recording studios",
+    lightMode: "Light mode", sample: "Sample bookings.", footer: "Online booking for recording studios", footerStudios: "Studios",
     contact: {
       button: "Contact us", studio: "Studio name", city: "City", email: "Email", phone: "Phone (optional)", message: "Message (optional)",
       send: "Send my request", sending: "Sending…", privacy: "We only use your details to reply to you.",

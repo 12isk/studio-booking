@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/site-footer";
+import { platformFooter } from "@/lib/footer";
+import { PLATFORM_LEGAL } from "@/lib/legal/platform";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { fr } from "@/lib/i18n/fr";
 import type { LegalDoc } from "@/lib/i18n/legal/types";
@@ -14,6 +17,7 @@ export function PlatformLegal({ doc }: { doc: LegalDoc }) {
         <ThemeSwitch />
       </header>
       <LegalPage doc={doc} locale="fr" />
+      <SiteFooter {...platformFooter(PLATFORM_LEGAL !== null)} />
     </div>
   );
 }

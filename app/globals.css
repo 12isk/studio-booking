@@ -215,6 +215,8 @@ html[data-fading] *, html[data-fading] *::before, html[data-fading] *::after { t
     box-shadow: 0 0 16px 16px var(--back);
   }
 }
+/* The footer has a picture and links: a solid ground, over the wave. */
+.landing .landing-footer { position: relative; background: var(--ground); }
 /* Places kept for the wave's pictures mean nothing without it. */
 .landing[data-wave="off"] .wave-only { display: none; }
 .landing[data-wave="off"] .landing-duo { grid-template-columns: minmax(0, 1fr); }

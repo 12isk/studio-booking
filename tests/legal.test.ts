@@ -160,10 +160,12 @@ describe("the page", () => {
 
 describe("guests and owners can find them", () => {
   it.each([
-    ["components/studio-home.tsx", ["/mentions-legales", "/confidentialite"]],
+    ["lib/footer.ts", ["/mentions-legales", "/confidentialite"]],
+    ["components/studio-home.tsx", ["studioFooter("]],
+    ["components/studio-legal.tsx", ["studioFooter("]],
     ["app/s/[host]/reserver/details-form.tsx", ["/confidentialite"]],
     ["app/s/[host]/mes-reservations/page.tsx", ["/confidentialite"]],
-    ["app/page.tsx", ["/confidentialite", "PLATFORM_LEGAL &&"]],
+    ["app/page.tsx", ["platformFooter(PLATFORM_LEGAL !== null"]],
     ["components/landing/contact.tsx", ["/confidentialite"]],
     ["app/inscription/page.tsx", ["/confidentialite", "PLATFORM_LEGAL &&"]],
   ])("%s", (file, links) => { for (const l of links) expect(source(file)).toContain(l); });

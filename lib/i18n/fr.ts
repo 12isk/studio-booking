@@ -241,7 +241,7 @@ export const fr = {
     endText: "Laissez-nous vos coordonnées : nous vous envoyons un code pour créer votre studio.",
     passLabel: "Pass de session", passRoom: "Studio A", passDate: "Samedi", passTime: "19:00 – 23:00", passGuest: "Dirtycrooner",
     passDeposit: "Acompte", passAmount: "15 000 F CFA", passMethod: "Payé par Wave", passRef: "R-4K7Q",
-    lightMode: "Mode clair", sample: "Réservations d'exemple.", footer: "Réservation en ligne pour studios d'enregistrement",
+    lightMode: "Mode clair", sample: "Réservations d'exemple.", footer: "Réservation en ligne pour studios d'enregistrement", footerStudios: "Studios",
     contact: {
       button: "Nous contacter", studio: "Nom du studio", city: "Ville", email: "E-mail", phone: "Téléphone (facultatif)", message: "Message (facultatif)",
       send: "Envoyer ma demande", sending: "Envoi…", privacy: "Vos coordonnées servent uniquement à vous répondre.",

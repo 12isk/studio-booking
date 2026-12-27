@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import { connection } from "next/server";
@@ -9,6 +8,8 @@ import { groupHours, hhmm, offeringPrice, openState } from "@/lib/format";
 import { formatMoney, type Currency } from "@/lib/money";
 import { coverPublicUrl } from "@/lib/studio-page";
 import { env } from "@/lib/env";
+import { studioFooter } from "@/lib/footer";
+import { SiteFooter } from "@/components/site-footer";
 import { StudioMotion } from "@/components/studio-motion";
 import { BookLink, LookupLink, StudioHeader } from "@/components/studio-header";
 import type { PublicOffering } from "@/lib/catalog";
@@ -142,20 +143,7 @@ export function StudioHome({ studio, rooms, offerings, hours, still = false }: {
         </section>}
       </main>
 
-      <footer className="border-t border-black/[0.08]">
-        <div className="mx-auto flex max-w-[1080px] flex-col gap-3 px-5 py-8 text-[14px] text-ink-2 md:flex-row md:items-center md:px-10">
-          <div className="flex flex-col gap-1 md:flex-row md:gap-6">
-            {studio.address && <span>{studio.address}</span>}
-            {studio.contact_phone && <a href={`tel:${studio.contact_phone}`} className="timecode hover:text-ink">{studio.contact_phone}</a>}
-            {studio.contact_email && <a href={`mailto:${studio.contact_email}`} className="hover:text-ink">{studio.contact_email}</a>}
-          </div>
-          <Link href="/mes-reservations" className="underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline md:ml-auto">{t.lookup.link}</Link>
-        </div>
-        <div className="mx-auto flex max-w-[1080px] flex-wrap gap-x-6 px-5 pb-8 text-[14px] text-ink-3 md:px-10">
-          <Link href="/mentions-legales" className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline">{t.legal.notice}</Link>
-          <Link href="/confidentialite" className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline">{t.legal.privacy}</Link>
-        </div>
-      </footer>
+      <SiteFooter {...studioFooter(studio, env.supabaseUrl)} />
     </div>
   );
 }
