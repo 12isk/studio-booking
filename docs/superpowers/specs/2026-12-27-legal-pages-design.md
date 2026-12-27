@@ -17,7 +17,7 @@ Approved in chat 2026-12-27. The look stays editorial.
 - Left out on purpose: the 14-day withdrawal right for guests. Whether a studio session is exempt is for the lawyer.
 
 ## Look
-Same language as the studio page: stone canvas, one large quiet title, a lead paragraph, then numbered chapters with the heading in the left column and hairlines between them. No cards, no boxes, no icons.
+Redone 2026-12-27 from two references the user sent (Zajno, AirWeb): a huge title, a black and white picture, the lead as one large statement, three figures between hairlines, then numbered chapters with small mono labels. The pictures (`public/legal/`) are our own Blender renders, so there is no licence to follow. No cards, no icons.
 
 ## Approaches
 1. **Text in code, facts from the database (chosen).** One reviewed text for everyone, versioned in git.

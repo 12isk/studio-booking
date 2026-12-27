@@ -11,7 +11,7 @@ export function studioNotice(s: StudioFacts, locale: Locale): LegalDoc {
   const ci = s.country === "CI";
   if (locale === "en") {
     return {
-      title: "Legal notice", lead: "Who runs this site, and who hosts it.",
+      title: "Legal notice", lead: "Who runs this site, and who hosts it.", pictures: ["mic"],
       sections: [
         { title: "Publisher", blocks: [facts([
           ["Studio", s.name], ["Legal name", s.legalName], ["Legal form", s.legalForm], [ci ? "RCCM number" : "SIRET number", s.legalNumber],
@@ -30,7 +30,7 @@ export function studioNotice(s: StudioFacts, locale: Locale): LegalDoc {
     };
   }
   return {
-    title: "Mentions légales", lead: "Qui édite ce site, et qui l'héberge.",
+    title: "Mentions légales", lead: "Qui édite ce site, et qui l'héberge.", pictures: ["mic"],
     sections: [
       { title: "Éditeur", blocks: [facts([
         ["Studio", s.name], ["Nom légal", s.legalName], ["Forme juridique", s.legalForm], [ci ? "Numéro RCCM" : "Numéro SIRET", s.legalNumber],
@@ -53,7 +53,8 @@ export function studioPrivacy(s: StudioFacts, locale: Locale): LegalDoc {
   const ci = s.country === "CI";
   if (locale === "en") {
     return {
-      title: "Privacy", lead: "Your name, phone and email are used to handle your booking. Nothing else, and they are never sold.",
+      title: "Privacy", lead: "Your name, phone and email are used to handle your booking. Nothing else, and they are never sold.", pictures: ["speaker", "cable"],
+      figures: [[String(R.guestYears), "years after the session, your details are erased"], [String(R.emailMonths), "months for the list of emails sent"], [String(R.codeHours), "hours for the codes to find a booking"]],
       sections: [
         { title: "Who is responsible", blocks: [
           "The studio decides how your data is used. Studio Booking handles it on the studio's behalf, to run this site.",
@@ -96,7 +97,8 @@ export function studioPrivacy(s: StudioFacts, locale: Locale): LegalDoc {
     };
   }
   return {
-    title: "Confidentialité", lead: "Votre nom, votre téléphone et votre e-mail servent à gérer votre réservation. Rien d'autre, et ils ne sont jamais vendus.",
+    title: "Confidentialité", lead: "Votre nom, votre téléphone et votre e-mail servent à gérer votre réservation. Rien d'autre, et ils ne sont jamais vendus.", pictures: ["speaker", "cable"],
+    figures: [[String(R.guestYears), "ans après la séance, vos coordonnées sont effacées"], [String(R.emailMonths), "mois pour la liste des messages envoyés"], [String(R.codeHours), "heures pour les codes de recherche"]],
     sections: [
       { title: "Qui est responsable", blocks: [
         "Le studio décide de l'usage de vos données. Studio Booking les traite pour son compte, afin de faire fonctionner ce site.",

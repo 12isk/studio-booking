@@ -17,7 +17,7 @@ const identityFacts = (p: PlatformIdentity) => facts([
 
 export function platformNotice(p: PlatformIdentity): LegalDoc {
   return {
-    title: "Mentions légales", lead: "Qui édite Studio Booking, et qui l'héberge.",
+    title: "Mentions légales", lead: "Qui édite Studio Booking, et qui l'héberge.", pictures: ["mic"],
     sections: [
       { title: "Éditeur", blocks: [identityFacts(p), facts([["Responsable de la publication", p.director]])] },
       { title: "Hébergement", blocks: [facts([["Hébergeur", HOST]])] },
@@ -33,7 +33,8 @@ export function platformNotice(p: PlatformIdentity): LegalDoc {
 
 export function platformPrivacy(p: PlatformIdentity | null): LegalDoc {
   return {
-    title: "Confidentialité", lead: "Ce que Studio Booking sait de vous, pourquoi, et pendant combien de temps.",
+    title: "Confidentialité", lead: "Ce que Studio Booking sait de vous, pourquoi, et pendant combien de temps.", pictures: ["speaker", "cable"],
+    figures: [["12", "mois au plus pour une demande de contact"], [String(R.invitationDays), "jours pour une invitation expirée"], ["1", "mois au plus pour vous répondre"]],
     sections: [
       { title: "Qui est responsable", blocks: [
         p ? identityFacts(p) : "Studio Booking est un service en cours de lancement, qui n'est pas encore exploité par une société immatriculée. Son identité complète figurera ici dès l'immatriculation. Pour toute question sur vos données, écrivez-nous avec le [formulaire de contact](/#contact).",
@@ -80,7 +81,8 @@ export function platformPrivacy(p: PlatformIdentity | null): LegalDoc {
 /** Draft: a lawyer reads it before PLATFORM_LEGAL is filled in, which publishes it. */
 export function platformTerms(p: PlatformIdentity): LegalDoc {
   return {
-    title: "Conditions d'utilisation", lead: "Le contrat entre Studio Booking et les studios qui l'utilisent.",
+    title: "Conditions d'utilisation", lead: "Le contrat entre Studio Booking et les studios qui l'utilisent.", pictures: ["faders", "mic"],
+    figures: [["0", "commission sur vos réservations"], ["14", "jours de retard avant une fermeture"], ["2", "mois de préavis au plus pour partir"]],
     sections: [
       { title: "Le service", blocks: [
         `${p.name} fournit Studio Booking aux professionnels : un site de réservation à l'image du studio, un calendrier, la gestion des acomptes et l'envoi d'e-mails.`,

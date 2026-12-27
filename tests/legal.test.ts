@@ -139,12 +139,22 @@ describe("the dashboard notice", () => {
 });
 
 describe("the page", () => {
-  const render = (p: string) => renderToStaticMarkup(createElement(LegalPage, { doc: { title: "T", lead: "L", sections: [{ title: "S", blocks: [p] }] }, locale: "fr" }));
+  const render = (p: string) => renderToStaticMarkup(createElement(LegalPage, { doc: { title: "T", lead: "L", pictures: ["mic"], sections: [{ title: "S", blocks: [p] }] }, locale: "fr" }));
   it("numbers its chapters and turns [text](address) into links", () => {
     expect(render("Voir [ici](/mes-reservations).")).toMatch(/01.*<a[^>]*href="\/mes-reservations"[^>]*>ici<\/a>\./);
   });
   it("a French colon never starts a line", () => expect(render("Voir : [ici](/x) ?")).toMatch(/Voir\u00a0: <a.*<\/a>\u00a0\?/));
   it("only safe addresses become links", () => expect(render("[x](javascript:alert)")).not.toContain("<a"));
+  it("has its pictures, and shows the second one only on long pages", () => {
+    for (const doc of [studioNotice(studio, "fr"), studioPrivacy(studio, "fr"), studioPrivacy(studio, "en"), platformPrivacy(null)]) {
+      for (const p of doc.pictures) expect(readdirSync("public/legal")).toContain(`${p}.jpg`);
+      const html = renderToStaticMarkup(createElement(LegalPage, { doc, locale: "fr" }));
+      expect(html.match(/<img/g)).toHaveLength(doc.pictures.length);
+    }
+  });
+  it("the figures are the real delays", () => {
+    for (const l of ["fr", "en"] as const) expect(studioPrivacy(studio, l).figures!.map((f) => f[0])).toEqual([RETENTION.guestYears, RETENTION.emailMonths, RETENTION.codeHours].map(String));
+  });
   it("is a page of text: no cards, no shadows", () => expect(source("components/legal-page.tsx")).not.toMatch(/bg-surface|shadow|rounded-(xl|2xl)/));
 });
 
