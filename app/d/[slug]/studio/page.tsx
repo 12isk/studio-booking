@@ -32,7 +32,7 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
   if (ctx.role !== "owner") return <p className="text-[14px] text-ink-2">{t.ownerOnly}</p>;
   const supabase = await createSessionClient();
   const [{ data }, { data: rooms }, { data: legal, error: legalError }] = await Promise.all([
-    supabase.from("studios").select("logo_path, primary_color, brand_color_2, brand_angle, tagline, contact_email, cover_path, gallery_paths").eq("id", ctx.studio.id).single(),
+    supabase.from("studios").select("logo_path, primary_color, brand_color_2, brand_angle, locale, tagline, contact_email, cover_path, gallery_paths").eq("id", ctx.studio.id).single(),
     supabase.from("rooms").select("id, name, photo_path").eq("studio_id", ctx.studio.id).eq("is_active", true).order("sort"),
     supabase.from("studios").select("legal_name, legal_form, legal_number, legal_address, legal_director").eq("id", ctx.studio.id).single(),
   ]);
@@ -47,6 +47,7 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
       <StudioPageForm
         slug={slug}
         studioId={ctx.studio.id}
+        locale={data?.locale === "en" ? "en" : "fr"}
         tagline={data?.tagline ?? ""}
         contactEmail={data?.contact_email ?? ""}
         coverPath={data?.cover_path ?? ""}

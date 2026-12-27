@@ -25,6 +25,8 @@ export const StudioPageInput = (studioId: string) => z.object({
     z.literal("").transform(() => null),
     z.email().max(120),
   ])).optional(),
+  // The language guests see. A missing field leaves it unchanged.
+  locale: z.enum(["fr", "en"]).optional(),
   coverPath: z.union([
     z.literal("").transform(() => null),
     z.string().regex(new RegExp(`^${studioId}/cover-[A-Za-z0-9-]{1,64}\\.(jpg|png|webp)$`)),

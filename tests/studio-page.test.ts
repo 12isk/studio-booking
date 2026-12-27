@@ -12,6 +12,11 @@ describe("StudioPageInput", () => {
   it("caps the tagline at 140 characters", () => {
     expect(parse({ tagline: "a".repeat(141), coverPath: "" }).success).toBe(false);
   });
+  it("takes the page's language, and leaves it alone when missing", () => {
+    expect(parse({ tagline: "", coverPath: "", locale: "en" }).data?.locale).toBe("en");
+    expect(parse({ tagline: "", coverPath: "" }).data?.locale).toBeUndefined();
+    expect(parse({ tagline: "", coverPath: "", locale: "de" }).success).toBe(false);
+  });
   it("accepts a cover only in the studio's own folder", () => {
     expect(parse({ tagline: "", coverPath: `${STUDIO}/cover-abc.webp` }).success).toBe(true);
     expect(parse({ tagline: "", coverPath: "other-studio/cover.webp" }).success).toBe(false);

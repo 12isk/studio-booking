@@ -16,6 +16,7 @@ export async function saveStudioPage(slug: string, _: StudioPageState, form: For
   const parsed = StudioPageInput(ctx.studio.id).safeParse({
     tagline: form.get("tagline") ?? "",
     contactEmail: form.get("contactEmail") ?? undefined,
+    locale: form.get("locale") ?? undefined,
     coverPath: form.get("coverPath") ?? "",
     gallery: form.getAll("gallery"),
     rooms: roomIds.map((id, i) => ({ id, photoPath: roomPhotos[i] ?? "" })),
@@ -31,7 +32,7 @@ export async function saveStudioPage(slug: string, _: StudioPageState, form: For
   if (parsed.data.rooms.some((r) => !known.has(r.id))) return { status: "error", message: "invalid" };
 
   const { error } = await supabase.from("studios")
-    .update({ tagline: parsed.data.tagline, contact_email: parsed.data.contactEmail, cover_path: parsed.data.coverPath, gallery_paths: parsed.data.gallery })
+    .update({ locale: parsed.data.locale, tagline: parsed.data.tagline, contact_email: parsed.data.contactEmail, cover_path: parsed.data.coverPath, gallery_paths: parsed.data.gallery })
     .eq("id", ctx.studio.id);
   if (error) { console.error("studio page", error); return { status: "error", message: "failed" }; }
 
