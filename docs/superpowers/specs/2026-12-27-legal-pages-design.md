@@ -11,6 +11,11 @@ Approved in chat 2026-12-27. The look stays editorial.
 - Daily cleanup in SQL: guest details 3 years after the session (amounts stay), email log 12 months, lookup codes 24 hours, unanswered invitations 30 days after they expire.
 - Links: studio footer, under the booking form (no checkbox), « Mes réservations », landing footer and contact form, sign-up.
 
+## EU law (added 2026-12-27, asked by the user)
+- Every privacy page: the GDPR by name, legal bases, one month to answer, US transfers (standard contractual clauses or the EU-US framework), the authority of the guest's own EU country. Ivorian studios: only "when the GDPR applies".
+- Platform notice and terms (still 404): Digital Services Act (contact point, reporting, reasons for a removal), Data Act (switching), GDPR article 28, optional EU representative.
+- Left out on purpose: the 14-day withdrawal right for guests. Whether a studio session is exempt is for the lawyer.
+
 ## Look
 Same language as the studio page: stone canvas, one large quiet title, a lead paragraph, then numbered chapters with the heading in the left column and hairlines between them. No cards, no boxes, no icons.
 

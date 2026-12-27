@@ -101,6 +101,9 @@ Card payments (France), first in the Stripe sandbox, then again in live mode, al
 - [ ] A lawyer reads the texts (`lib/i18n/legal/`): both privacy pages, the studio notice, and above all the terms, which include the data processing part.
 - [ ] Ask ARTCI whether this processing must be declared or authorised: Ivorian guests' data is stored in Paris.
 - [ ] Ask the lawyer whether French studios must name a consumer mediator. The studio notice has no field for it.
+- [ ] Ask the lawyer about EU law: does a guest have 14 days to withdraw from a booking, or is a session on a fixed date exempt (directive 2011/83/EU, article 16)? The pages say nothing about it yet.
+- [ ] Ask the lawyer how the Digital Services Act and the Data Act apply to a service this small, and whether the terms' switching promises fit.
+- [ ] If the company is registered outside the EU: name a representative in the EU (GDPR article 27, DSA article 13) and add it as `euRepresentative` in `lib/legal/platform.ts`.
 - [ ] Check that the data processing agreements of Supabase, Vercel, Resend and Stripe are accepted on your accounts, and Vercel's postal address in `lib/i18n/legal/types.ts`.
 - [ ] Contact requests arrive in your inbox: delete them after 12 months at most. The privacy page says so and nothing does it for you.
 - [ ] Akan Music fills in « Mentions légales » at `/d/demo-abidjan/studio`.

@@ -9,6 +9,9 @@ export const LEGAL_UPDATED = "2026-12-27";
 /** Rows without a value are left out. */
 export const facts = (rows: [string, string | null][]) => ({ facts: rows.filter((r): r is [string, string] => Boolean(r[1])) });
 
+/** The data protection authority of each EU country. */
+export const EU_AUTHORITIES = "https://www.edpb.europa.eu/about-edpb/about-edpb/members_en";
+
 /** The site's host, as French law asks for it. Check it on vercel.com/legal when the text is reviewed. */
 export const HOST = "Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis";
 export const HOST_EN = HOST.replace("États-Unis", "United States");

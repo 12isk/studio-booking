@@ -45,6 +45,29 @@ describe("a studio's pages", () => {
   });
 });
 
+describe("EU law", () => {
+  const ci = { ...studio, country: "CI" };
+  const identity = { name: "Exemple SARL", form: "SARL", number: "CI-ABJ-1", address: "Abidjan", director: "Awa Test", email: "contact@example.test", law: "ivoirien" as const };
+  it.each([["fr", /2016\/679/, /clauses contractuelles types/, /un mois/], ["en", /2016\/679/, /standard contractual clauses/, /one month/]] as const)("every studio's privacy page covers it (%s)", (locale, ...parts) => {
+    for (const s of [studio, ci]) for (const part of parts) expect(all(studioPrivacy(s, locale))).toMatch(part);
+  });
+  it("a guest can turn to the authority of their own EU country", () => {
+    for (const s of [studio, ci]) expect(all(studioPrivacy(s, "fr"))).toContain("https://www.edpb.europa.eu");
+    expect(all(platformPrivacy(null))).toContain("https://www.edpb.europa.eu");
+  });
+  it("the platform names its EU representative only when it has one", () => {
+    expect(all(platformPrivacy(identity))).not.toContain("Représentant");
+    expect(all(platformPrivacy({ ...identity, euRepresentative: "Rep SAS, Paris" }))).toContain("Rep SAS, Paris");
+    expect(all(platformNotice({ ...identity, euRepresentative: "Rep SAS, Paris" }))).toContain("Rep SAS, Paris");
+  });
+  it("the notice says how to report content, the terms cover content and switching", () => {
+    expect(all(platformNotice(identity))).toMatch(/2022\/2065/);
+    expect(all(platformTerms(identity))).toMatch(/2022\/2065/);
+    expect(all(platformTerms(identity))).toMatch(/2023\/2854/);
+    expect(all(platformTerms(identity))).toMatch(/article 28/);
+  });
+});
+
 describe("the text promises what the cleanup does", () => {
   const file = readdirSync("supabase/migrations").find((f) => f.includes("v16_legal"))!;
   const sql = source(`supabase/migrations/${file}`);
