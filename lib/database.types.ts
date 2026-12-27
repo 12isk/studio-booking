@@ -333,6 +333,8 @@ export type Database = {
       admin_mark_paid: {
         Args: { p_studio: string; p_due: string; p_months: number; p_method: string; p_reference: string | null }; Returns: string
       }
+      admin_add_domain: { Args: { p_studio: string; p_hostname: string }; Returns: undefined }
+      admin_remove_domain: { Args: { p_studio: string; p_hostname: string }; Returns: undefined }
       admin_reopen_studio: { Args: { p_studio: string }; Returns: undefined }
       admin_set_subscription: { Args: { p_studio: string; p_price_minor: number | null; p_due: string | null }; Returns: string }
       billing_card_sync: {

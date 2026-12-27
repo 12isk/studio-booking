@@ -9,6 +9,7 @@ describe("the button that makes a decision final is red", () => {
     ["app/admin/(panel)/codes/forms.tsx", "t.cancelConfirm"],
     ["app/admin/(panel)/securite/passkeys.tsx", "t.removeConfirm"],
     ["app/admin/(panel)/studios/[slug]/status-form.tsx", "t.suspendConfirm"],
+    ["app/admin/(panel)/studios/[slug]/domain-form.tsx", "t.removeConfirm"],
     ["app/d/[slug]/acomptes/page.tsx", "t.releaseConfirm"],
     ["app/d/[slug]/agenda/page.tsx", "t.regenerateConfirm"],
     ["app/d/[slug]/equipe/forms.tsx", "you ? t.leave : t.remove"],

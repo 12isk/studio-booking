@@ -64,6 +64,14 @@ export async function adminLog(studioId: string) {
   return data;
 }
 
+/** The studio's own addresses, working or not. */
+export async function studioDomains(studioId: string) {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.from("studio_domains").select("hostname, verified_at").eq("studio_id", studioId).order("created_at");
+  if (error) throw new Error(`admin domains: ${error.message}`);
+  return data.map((d) => ({ hostname: d.hostname, works: d.verified_at !== null }));
+}
+
 export async function listCodes() {
   const { supabase } = await requireAdmin();
   const { data, error } = await supabase.rpc("admin_codes");

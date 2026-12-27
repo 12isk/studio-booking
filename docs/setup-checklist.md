@@ -108,3 +108,9 @@ Card payments (France), first in the Stripe sandbox, then again in live mode, al
 - [ ] Contact requests arrive in your inbox: delete them after 12 months at most. The privacy page says so and nothing does it for you.
 - [ ] Akan Music fills in « Mentions légales » at `/d/demo-abidjan/studio`.
 - [ ] Once registered: fill in `PLATFORM_LEGAL` in `lib/legal/platform.ts`. That publishes the notice and the terms.
+
+## 10. A studio's own domain
+
+- [ ] In `/admin`, open the studio and add the address under « Domaine du studio ».
+- [ ] Add the same address to the Vercel project `studio-booking`, page Domains, and send the studio the DNS record Vercel shows.
+- [ ] When the DNS is in place, press « Vérifier ». The page opens at that address only after this check passes.

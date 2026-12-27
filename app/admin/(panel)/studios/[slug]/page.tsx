@@ -5,11 +5,12 @@ import { ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { primaryBtn } from "@/components/form-bits";
 import { StatusLabel } from "@/components/studio-table";
-import { adminLog, listAdminStudios } from "@/lib/admin";
+import { adminLog, listAdminStudios, studioDomains } from "@/lib/admin";
 import { studioUrl } from "@/lib/env";
 import { fr } from "@/lib/i18n/fr";
 import { atTime, onDay } from "../../format";
 import { Billing } from "./billing";
+import { DomainForm } from "./domain-form";
 import { StatusForm } from "./status-form";
 
 const t = fr.admin.detail;
@@ -45,7 +46,7 @@ async function Studio({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const s = (await listAdminStudios()).find((x) => x.slug === slug);
   if (!s) notFound();
-  const log = await adminLog(s.id);
+  const [log, domains] = await Promise.all([adminLog(s.id), studioDomains(s.id)]);
   const num = (n: ReactNode) => <span className="timecode">{n}</span>;
   return (
     <div className="space-y-10">
@@ -77,6 +78,12 @@ async function Studio({ params }: { params: Promise<{ slug: string }> }) {
       </dl>
 
       <Billing studio={s} />
+
+      <section>
+        <h3 className="mb-1 text-[14px] font-medium">{fr.admin.domain.title}</h3>
+        <p className="mb-4 max-w-[560px] text-[14px] leading-relaxed text-ink-2">{fr.admin.domain.hint}</p>
+        <DomainForm slug={s.slug} domains={domains} />
+      </section>
 
       {s.status !== "draft" && <StatusForm slug={s.slug} status={s.status} />}
 
