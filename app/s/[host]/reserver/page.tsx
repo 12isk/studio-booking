@@ -187,6 +187,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
         return (
           <DetailsForm
             t={t}
+            legal={getDictionary(locale).legal}
             locale={locale}
             holdMinutes={holdMinutes}
             timeZone={studio.timezone}

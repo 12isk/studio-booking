@@ -95,3 +95,13 @@ Card payments (France), first in the Stripe sandbox, then again in live mode, al
 - [ ] Localhost needs no webhook for a first payment (the way back from Stripe copies it). For renewals: `stripe listen --events checkout.session.completed,customer.subscription.updated,customer.subscription.deleted,invoice.paid --forward-to localhost:3000/api/webhooks/stripe-billing`, and its secret in `.env.local`.
 - [ ] Before swapping to live keys: cancel every sandbox subscription, or the admin can no longer set that studio's price.
 - [ ] Before the first live French studio: the platform's Stripe account is activated, and an accountant has answered about VAT and invoices.
+
+## 9. Legal pages
+
+- [ ] A lawyer reads the texts (`lib/i18n/legal/`): both privacy pages, the studio notice, and above all the terms, which include the data processing part.
+- [ ] Ask ARTCI whether this processing must be declared or authorised: Ivorian guests' data is stored in Paris.
+- [ ] Ask the lawyer whether French studios must name a consumer mediator. The studio notice has no field for it.
+- [ ] Check that the data processing agreements of Supabase, Vercel, Resend and Stripe are accepted on your accounts, and Vercel's postal address in `lib/i18n/legal/types.ts`.
+- [ ] Contact requests arrive in your inbox: delete them after 12 months at most. The privacy page says so and nothing does it for you.
+- [ ] Akan Music fills in « Mentions légales » at `/d/demo-abidjan/studio`.
+- [ ] Once registered: fill in `PLATFORM_LEGAL` in `lib/legal/platform.ts`. That publishes the notice and the terms.

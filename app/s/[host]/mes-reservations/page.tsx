@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { decodeHostParam } from "@/lib/host";
@@ -101,6 +102,7 @@ async function MyBookings({ params, searchParams }: { params: Promise<{ host: st
             </section>
           </>
         )}
+        <p className="mt-6"><Link href="/confidentialite" className={`inline-flex min-h-11 items-center ${textLink}`}>{dict.legal.privacy}</Link></p>
       </main>
     </div>
   );

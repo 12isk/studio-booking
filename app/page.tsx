@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { whatsappLink } from "@/lib/contact";
 import { fr } from "@/lib/i18n/fr";
+import { PLATFORM_LEGAL } from "@/lib/legal/platform";
 import { MODE_KEY, palettes } from "@/lib/wave/palettes";
 import { Logo } from "@/components/logo";
 import { SessionPass } from "@/components/session-pass";
@@ -17,6 +18,7 @@ const wrap = "mx-auto w-full max-w-[1240px] px-[max(5vw,16px)]";
 const section = "scene py-[clamp(120px,21vh,230px)]";
 const duo = "landing-duo grid items-center gap-[clamp(40px,7vw,100px)] min-[820px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]";
 const h2 = "wave-blend text-[clamp(32px,4.2vw,52px)] font-medium leading-[1.06] tracking-[-0.03em] text-balance";
+const footLink = "inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline sm:min-h-0";
 
 const colours = {
   "--dark-ground": palettes.dark.bg, "--dark-cta": palettes.dark.stops[0], "--dark-cta-hover": palettes.dark.stops[1],
@@ -124,7 +126,12 @@ export default function Home() {
       <footer className="wave-blend border-t border-line text-[14px] text-ink-2">
         <div className={`${wrap} flex flex-col gap-1 pt-[22px] pb-10 sm:flex-row sm:justify-between sm:gap-6`}>
           <span>{t.footer}. {t.sample}</span>
-          <span className="timecode">© 2026</span>
+          <span className="flex flex-wrap items-center gap-x-5">
+            {PLATFORM_LEGAL && <Link href="/mentions-legales" className={footLink}>{fr.legal.notice}</Link>}
+            {PLATFORM_LEGAL && <Link href="/conditions" className={footLink}>{fr.legal.terms}</Link>}
+            <Link href="/confidentialite" className={footLink}>{fr.legal.privacy}</Link>
+            <span className="timecode">© 2026</span>
+          </span>
         </div>
       </footer>
     </div>

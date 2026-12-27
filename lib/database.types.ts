@@ -213,6 +213,7 @@ export type Database = {
           slot_step_minutes: number; slug: string; status: Database["public"]["Enums"]["studio_status"]
           timezone: string; went_live_at: string | null; digest_sent_on: string | null
           onboarding_step_at: string | null; onboarding_reminders: number
+          legal_name: string | null; legal_form: string | null; legal_number: string | null; legal_address: string | null; legal_director: string | null
         }
         Insert: {
           accent_color?: string; address?: string | null; booking_mode?: Database["public"]["Enums"]["booking_mode"]
@@ -224,6 +225,7 @@ export type Database = {
           slot_step_minutes?: number; slug: string; status?: Database["public"]["Enums"]["studio_status"]
           timezone: string; went_live_at?: string | null; digest_sent_on?: string | null
           onboarding_step_at?: string | null; onboarding_reminders?: number
+          legal_name?: string | null; legal_form?: string | null; legal_number?: string | null; legal_address?: string | null; legal_director?: string | null
         }
         Update: Partial<Database["public"]["Tables"]["studios"]["Insert"]>
         Relationships: []

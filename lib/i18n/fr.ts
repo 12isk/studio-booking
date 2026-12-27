@@ -172,6 +172,16 @@ export const fr = {
     },
   },
   weekdays: { 1: "Lundi", 2: "Mardi", 3: "Mercredi", 4: "Jeudi", 5: "Vendredi", 6: "Samedi", 7: "Dimanche" },
+  legal: { notice: "Mentions légales", privacy: "Confidentialité", terms: "Conditions d'utilisation", updated: "Mis à jour le", booking: "Vos coordonnées servent uniquement à gérer cette réservation." },
+  legalSettings: {
+    title: "Mentions légales", hint: "La loi demande d'indiquer qui se trouve derrière un site. Ces informations sont publiques, en bas de votre page.",
+    legalName: "Nom légal", legalNameHint: "Le nom de l'entreprise, ou vos prénom et nom si vous travaillez en votre nom.",
+    legalForm: "Forme juridique", legalFormHint: "Par exemple : SARL, SAS, entreprise individuelle, micro-entreprise.",
+    siret: "Numéro SIRET", rccm: "Numéro RCCM", legalAddress: "Adresse du siège",
+    director: "Responsable de la publication", directorHint: "La personne qui répond du contenu du site. Le plus souvent, le gérant.",
+    notice: "Vos mentions légales sont incomplètes : ajoutez le nom légal, le numéro d'immatriculation et l'adresse.", noticeLink: "Compléter",
+    errors: { invalid: "Un des textes est trop long.", failed: "Enregistrement impossible.", ownerOnly: "Seul le propriétaire peut modifier ces informations." },
+  },
   studioPage: {
     title: "Page du studio", hint: "Ce que vos clients voient en premier sur votre page de réservation.",
     tagline: "Accroche", taglineHint: "Une phrase sous le nom du studio. 140 caractères max.",

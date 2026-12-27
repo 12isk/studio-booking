@@ -151,6 +151,10 @@ export function StudioHome({ studio, rooms, offerings, hours, still = false }: {
           </div>
           <Link href="/mes-reservations" className="underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline md:ml-auto">{t.lookup.link}</Link>
         </div>
+        <div className="mx-auto flex max-w-[1080px] flex-wrap gap-x-6 px-5 pb-8 text-[14px] text-ink-3 md:px-10">
+          <Link href="/mentions-legales" className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline">{t.legal.notice}</Link>
+          <Link href="/confidentialite" className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline">{t.legal.privacy}</Link>
+        </div>
       </footer>
     </div>
   );

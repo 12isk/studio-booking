@@ -2,7 +2,7 @@
 import { useActionState, useId } from "react";
 import Link from "next/link";
 import { contact, type ContactState } from "@/app/contact-action";
-import type { Dictionary } from "@/lib/i18n/fr";
+import { fr, type Dictionary } from "@/lib/i18n/fr";
 
 const pill = "inline-flex min-h-[50px] items-center justify-center rounded-full bg-[var(--cta)] px-6 text-[16px] font-medium text-[#08110c] transition-[background-color,scale] duration-300 ease-studio hover:bg-[var(--cta-hover)] active:scale-[0.98] disabled:opacity-60";
 // 16px text: anything smaller makes iPhones zoom in on the field.
@@ -45,7 +45,7 @@ export function ContactForm({ t, whatsapp }: { t: Dictionary["landing"]["contact
           <div aria-hidden="true" className="absolute -left-[9999px]"><input name="website" tabIndex={-1} autoComplete="off" /></div>
           {state.result && <p role="alert" className="text-[15px] font-medium">{t.errors[state.result]}</p>}
           <button disabled={pending} className={`${pill} w-full cursor-pointer`}>{pending ? t.sending : t.send}</button>
-          <p className="text-[14px] leading-[1.5] text-ink-2">{t.privacy}</p>
+          <p className="text-[14px] leading-[1.5] text-ink-2">{t.privacy} <Link href="/confidentialite" className="underline underline-offset-4 hover:text-ink">{fr.legal.privacy}</Link></p>
         </form>
       )}
       <div className="mt-4 flex flex-wrap gap-x-6 border-t border-line pt-2 text-[15px]">

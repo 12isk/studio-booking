@@ -15,6 +15,7 @@ import type { ManualInstruction } from "@/lib/payments/manual";
 
 type Props = {
   t: Dictionary["booking"];
+  legal: Dictionary["legal"];
   locale: "fr" | "en";
   hidden: { roomId: string; offeringId: string; date: string; start: string; minutes?: number };
   ticket: { room: string; sub: string; date: string; time: string };
@@ -29,7 +30,7 @@ const input =
 const label = "mb-1.5 block text-[14px] text-ink-2";
 const heading = "mb-3 text-[14px] text-ink-3";
 
-export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, timeZone, changeLinks }: Props) {
+export function DetailsForm({ t, legal, locale, hidden, ticket, pricing, holdMinutes, timeZone, changeLinks }: Props) {
   const [state, action, pending] = useActionState<HoldState, FormData>(createHold, { status: "idle" });
   const typed = state.status === "error" ? state.typed : undefined;
   const [picked, setPicked] = useState<string[]>(typed?.addonIds ?? []);
@@ -150,6 +151,11 @@ export function DetailsForm({ t, locale, hidden, ticket, pricing, holdMinutes, t
       >
         {t.submit}
       </button>
+      {/* A new tab: what the guest typed stays. */}
+      <p className="mt-4 text-[14px] text-ink-3">
+        {legal.booking}{" "}
+        <a href="/confidentialite" target="_blank" className="inline-flex min-h-11 items-center underline underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink">{legal.privacy}</a>
+      </p>
     </form>
   );
 }

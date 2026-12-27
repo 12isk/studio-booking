@@ -173,6 +173,16 @@ export const en: Dictionary = {
     },
   },
   weekdays: { 1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday", 6: "Saturday", 7: "Sunday" },
+  legal: { notice: "Legal notice", privacy: "Privacy", terms: "Terms of use", updated: "Updated", booking: "Your details are only used to handle this booking." },
+  legalSettings: {
+    title: "Legal notice", hint: "The law asks a site to say who is behind it. These details are public, at the bottom of your page.",
+    legalName: "Legal name", legalNameHint: "The company's name, or your first and last name if you work under your own name.",
+    legalForm: "Legal form", legalFormHint: "For example: limited company, sole trader.",
+    siret: "SIRET number", rccm: "RCCM number", legalAddress: "Registered address",
+    director: "Responsible for the site", directorHint: "The person who answers for the site's content. Most often the manager.",
+    notice: "Your legal notice is incomplete: add the legal name, registration number and address.", noticeLink: "Complete it",
+    errors: { invalid: "One of the texts is too long.", failed: "Could not save.", ownerOnly: "Only the owner can edit these details." },
+  },
   studioPage: {
     title: "Studio page", hint: "What your clients see first on your booking page.",
     tagline: "Tagline", taglineHint: "One sentence under the studio name. 140 characters max.",

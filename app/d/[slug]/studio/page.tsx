@@ -9,6 +9,7 @@ import { brandOf } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
 import { BrandingForm } from "./branding-form";
 import { StudioPageForm } from "./form";
+import { LegalForm } from "./legal-form";
 
 const t = fr.studioPage;
 
@@ -30,10 +31,12 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
   const ctx = await getStudioContext(slug);
   if (ctx.role !== "owner") return <p className="text-[14px] text-ink-2">{t.ownerOnly}</p>;
   const supabase = await createSessionClient();
-  const [{ data }, { data: rooms }] = await Promise.all([
+  const [{ data }, { data: rooms }, { data: legal, error: legalError }] = await Promise.all([
     supabase.from("studios").select("logo_path, primary_color, brand_color_2, brand_angle, tagline, contact_email, cover_path, gallery_paths").eq("id", ctx.studio.id).single(),
     supabase.from("rooms").select("id, name, photo_path").eq("studio_id", ctx.studio.id).eq("is_active", true).order("sort"),
+    supabase.from("studios").select("legal_name, legal_form, legal_number, legal_address, legal_director").eq("id", ctx.studio.id).single(),
   ]);
+  if (legalError) throw legalError; // an empty form would erase the details on save
   return (
     <div className="max-w-[640px] space-y-10">
       <BrandingForm
@@ -52,6 +55,11 @@ async function Settings({ params }: { params: Promise<{ slug: string }> }) {
         rooms={(rooms ?? []).map((r) => ({ id: r.id, name: r.name, path: r.photo_path ?? "", url: r.photo_path ? coverPublicUrl(env.supabaseUrl, r.photo_path) : null }))}
         publicUrl={studioUrl(slug)}
       />
+      <div className="border-t border-line" />
+      <LegalForm slug={slug} country={ctx.studio.country} values={{
+        legalName: legal?.legal_name ?? "", legalForm: legal?.legal_form ?? "", legalNumber: legal?.legal_number ?? "",
+        legalAddress: legal?.legal_address ?? "", director: legal?.legal_director ?? "",
+      }} />
     </div>
   );
 }

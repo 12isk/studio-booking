@@ -12,6 +12,7 @@ import { countRefundTasks } from "@/lib/refund-queue";
 import { brandOf, dashboardBrandCss } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
 import { BillingNotice } from "./abonnement/notice";
+import { LegalNotice } from "./studio/legal-notice";
 
 const t = fr.cal;
 
@@ -30,6 +31,7 @@ async function StudioNotices({ params }: { params: Promise<{ slug: string }> }) 
     <div className="overflow-hidden rounded-t-[15px] empty:hidden">
       <AdminBar params={params} />
       <BillingNotice slug={slug} />
+      <LegalNotice slug={slug} />
     </div>
   );
 }
