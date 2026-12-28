@@ -33,7 +33,7 @@ export function ManualBookingForm(props: {
   const computedMajor = String(computedMinor / MINOR_PER_UNIT[currency]);
 
   return (
-    <form action={action} className="grid grid-cols-2 gap-4">
+    <form action={action} onReset={(e) => e.preventDefault()} className="grid grid-cols-2 gap-4">
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
 
       {addons.length > 0 && (

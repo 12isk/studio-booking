@@ -76,7 +76,7 @@ export function StudioPageForm(props: { slug: string; studioId: string; locale: 
   const move = (i: number) => setGallery((g) => { const n = [...g]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; });
 
   return (
-    <form action={action} className="grid max-w-[640px] gap-6">
+    <form action={action} onReset={(e) => e.preventDefault()} className="grid max-w-[640px] gap-6">
       <input type="hidden" name="coverPath" value={cover.path} />
 
       <div>
