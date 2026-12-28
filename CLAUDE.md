@@ -78,6 +78,7 @@ lib/
   supabase/            anon, server (session), browser, admin (service role)
   i18n/                fr.ts (default), en.ts
 supabase/migrations/   applied to project mvkwmutuwdlaefspuguq (eu-west-3)
+supabase/load/         load tests: throwaway database, query timings (README there); app side in scripts/load-*.mjs. Never against live
 tests/                 vitest unit tests
 ```
 
@@ -86,6 +87,8 @@ tests/                 vitest unit tests
 - Read `AGENTS.md` and `node_modules/next/dist/docs/` before using a Next API; this version differs from older training data.
 - `cacheComponents` is on: request data (cookies, params) must sit inside `<Suspense>`; cached reads use `"use cache"` + `cacheTag` + `cacheLife`.
 - Any action that changes what a public studio page shows (settings save, go-live) must call `revalidateTag(hostTag(host), "max")` for each of the studio's hosts, or the page stays stale for a few minutes.
+- Public reads keep `cacheLife("minutes")`: a save clears a tag only on the server instance that ran it, so the one minute limits how long the others show an old price.
+- Functions run in Paris (`vercel.json`, `cdg1`), next to the database. Never remove it: the default is Washington.
 - `npm run typecheck` runs `next typegen` first so `PageProps`/`LayoutProps` route types exist.
 - `notFound()` inside a streamed Suspense boundary renders the 404 page with HTTP 200. Fine for now; revisit for SEO when the studio page is built.
 
@@ -130,6 +133,7 @@ Per-week detail (booking flow, manual deposits, requests/cancellations, lookup +
 
 ## Pending
 
+- Load tests, indexes (`v18_load_indexes`) and Paris region live 2026-12-28. Numbers: `docs/superpowers/specs/2026-12-28-load-indexes-caching-design.md`. `X-Vercel-Id` on `/api/availability` must read `cdg1::cdg1`. Not load tested through the app: dashboard, sign-in, holds, guest lookup.
 - Live 2026-12-18: https://studio.12isk.xyz (Vercel project `studio-booking`, team isksprojs, prj_XeXJ48ENGZePH8FtLMrydATYNy1J, deploys from GitHub main). Cloudflare CNAME `studio` → Vercel, DNS only. `NEXT_PUBLIC_ROOT_DOMAIN=studio.12isk.xyz` (app at the root; studios at `<slug>.studio.12isk.xyz`, one Cloudflare CNAME + Vercel domain each until a wildcard). app-tick verified: 200 with the JSON summary. Partner site live at https://demo-abidjan.studio.12isk.xyz (page, /reserver, /mes-reservations 200 over HTTPS). Resend DNS records exist for `studio.12isk.xyz` (send.studio, resend._domainkey.studio), so `EMAIL_FROM` = `reservations@studio.12isk.xyz`, a bare address: `lib/email/send.ts` sends as `<studio name> <EMAIL_FROM>`, and a value that already has a name gives Resend 422 Invalid `from` (hit 2026-12-18). Supabase Auth URLs set; lookup emails and the code login work live.
 - Week 4 gate ticked 2026-12-19 at the user's request. Still open (step 5 of `docs/setup-checklist.md`): real Wave/OM numbers (guests see the demo number today), contact email, first real paid booking. Rehearsed 2026-12-19 with test booking 4C666530, 2 h reminder included; the 24 h one on 95CCD6CF (due 15:30 UTC that day) is still to check in `email_log`. Test bookings 4C666530, 95CCD6CF, 5D665FC1, C3BB6875: delete only once the user confirms.
 - Week 5 (Stripe) built, deployed 2026-12-19 and tested in the sandbox on `sandbox-paris` (test studio in the live DB): onboarding, card payment, Back, expiry, 100 % and 50 % refunds. Webhooks tested the same day with `stripe listen` (command in `docs/setup-checklist.md`): a guest who pays and closes the tab is confirmed, refund events arrive, a duplicate event changes nothing. Vercel already has `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `PLATFORM_EMAIL_ALERT`; the sandbox has a webhook endpoint for `https://studio.12isk.xyz/api/webhooks/stripe`. Its secret is not the one `stripe listen` prints: Vercel needs the endpoint's, `.env.local` the CLI's. Before the first live French studio: activate the platform on Stripe, then swap both Vercel keys for live ones (live endpoint, `docs/setup-checklist.md`).

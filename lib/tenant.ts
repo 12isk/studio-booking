@@ -21,7 +21,9 @@ export type PublicStudio = {
 
 export type PublicRoom = { id: string; name: string; description: string | null; photo_path: string | null };
 
-/** Cache tag for a host. Settings saves call revalidateTag(hostTag(host), "max") for each of the studio's hosts. */
+/** Cache tag for a host. Settings saves call revalidateTag(hostTag(host), "max") for each of the studio's hosts.
+ *  Keep cacheLife("minutes") on these reads: a save clears the tag only on the server instance that ran it, so the one
+ *  minute is what stops the other instances from showing (and charging) an old price. */
 export const hostTag = (host: string) => `host:${host}`;
 
 /** A suspended studio keeps its page, but nobody can book online (the database refuses it too: studio_closed). */
