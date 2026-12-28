@@ -1,0 +1,280 @@
+{
+  "title": "Studio Booking, market analysis",
+  "lang": "en",
+  "background": "white",
+  "footer": [
+    "Studio Booking",
+    "Market analysis, December 2026"
+  ],
+  "slides": [
+    {
+      "layout": "cover",
+      "title": "Studio Booking",
+      "subtitle": "Market analysis, France and Côte d'Ivoire",
+      "image": null,
+      "notes": "Desk research from public sources, December 2026. Every figure carries its source in these notes; figures we calculated show their formula."
+    },
+    {
+      "layout": "contents",
+      "items": [
+        "Verdict",
+        "Market size",
+        "Payments",
+        "Competition",
+        "Next steps"
+      ]
+    },
+    {
+      "layout": "divider",
+      "number": "01",
+      "title": "Verdict"
+    },
+    {
+      "layout": "statement",
+      "caption": "Verdict",
+      "text": "France alone is a thin base: 50 paying studios is 8% of its recording studios.",
+      "size": "H2",
+      "notes": "50 / 636 = 7.9%. 636 recording studios in France in 2019 (Centre national de la musique, via Statista). The 50-studio goal comes from the PRD (at least 50 within 6 months). The plan therefore depends on Abidjan and on rooms beyond recording studios (rehearsal, podcast)."
+    },
+    {
+      "layout": "divider",
+      "number": "02",
+      "title": "Market size"
+    },
+    {
+      "layout": "columns",
+      "caption": "Market size",
+      "title": "French studio counts run from 636 to\n7,692, so scope comes first",
+      "items": [
+        {
+          "title": "636 recording studios",
+          "text": "Centre national de la musique, 2019. The closest count to our buyer: rooms that record music."
+        },
+        {
+          "title": "4,765 businesses",
+          "text": "INSEE, 2016, NAF code 59.20: sound recording and music publishing, labels included."
+        },
+        {
+          "title": "7,692 businesses",
+          "text": "IBISWorld, 2025, same sector. Wider still, and a market research estimate."
+        }
+      ],
+      "notes": "Sources: statista.com/statistics/1193790 (CNM data, 636 in 2019); insee.fr/fr/statistiques/4497510 (4,765 firms, 2016); ibisworld.com France 'Sound Recording & Music Publishing' (7,692 firms, 2025). Rehearsal rooms and podcast studios are not in the 636 and have no count yet."
+    },
+    {
+      "layout": "stats",
+      "caption": "Market size",
+      "title": "If every French studio paid, we would earn €221,000 to €450,000 a year",
+      "stats": [
+        {
+          "label": "Ceiling, 636 studios at €29 to €59 a month",
+          "value": "€221k–€450k"
+        },
+        {
+          "label": "Goal, 50 studios at €29 to €59 a month",
+          "value": "€17k–€35k"
+        },
+        {
+          "label": "Share of French studios needed for the goal",
+          "value": "8%"
+        }
+      ],
+      "notes": "Estimates. Ceiling = 636 x €29 x 12 = €221,328 and 636 x €59 x 12 = €450,288. Goal = 50 x €29 x 12 = €17,400 and 50 x €59 x 12 = €35,400. Share = 50 / 636 = 7.9%. Prices €29 to €59 are the PRD's hypotheses, not decisions. Setup fees (€300 to €600) are excluded."
+    },
+    {
+      "layout": "stats",
+      "caption": "Market size",
+      "title": "Côte d'Ivoire is growing and\nmobile-first, but its studios\nare uncounted",
+      "stats": [
+        {
+          "label": "Recorded music revenue, Sub-Saharan Africa, 2025",
+          "value": "$120M",
+          "trend": "up"
+        },
+        {
+          "label": "Growth of that revenue vs 2024",
+          "value": "+15.2%",
+          "trend": "up"
+        },
+        {
+          "label": "Internet users, end of 2025 (40.7% of people)",
+          "value": "13.4M"
+        },
+        {
+          "label": "Recording studios in Abidjan",
+          "value": "?"
+        }
+      ],
+      "notes": "IFPI via allAfrica (regional, not Côte d'Ivoire alone). DataReportal Digital 2026: Côte d'Ivoire. No public count of Abidjan studios was found; next source to check: the Ministry of Culture's Annuaire des statistiques culturelles 2024 (culture.gouv.ci) and BURIDA."
+    },
+    {
+      "layout": "divider",
+      "number": "03",
+      "title": "Payments"
+    },
+    {
+      "layout": "stats",
+      "caption": "Payments",
+      "title": "Mobile money costs studios 1% to 1.5% a payment, cards up to 3.5%",
+      "stats": [
+        {
+          "label": "Share of the 250M UMOA e-money accounts in Côte d'Ivoire, 2024",
+          "value": "About 1/3"
+        },
+        {
+          "label": "Wave merchant fee",
+          "value": "About 1%"
+        },
+        {
+          "label": "Orange Money merchant fee",
+          "value": "1.5%"
+        },
+        {
+          "label": "Cards through an aggregator such as CinetPay",
+          "value": "2.5–3.5%"
+        }
+      ],
+      "notes": "Accounts: allAfrica, February 2026. Fees: Kolonell blog comparisons, 2026. Kolonell sells payment integrations and the rates are estimates that fall with volume; confirm CinetPay's contract rates before quoting them to studios."
+    },
+    {
+      "layout": "columns",
+      "caption": "Payments",
+      "title": "Abidjan waits on CinetPay: not built yet, refunds unconfirmed",
+      "items": [
+        {
+          "title": "Not built",
+          "text": "The provider interface is ready, but the CinetPay adapter waits for a partner with a registered company."
+        },
+        {
+          "title": "Refunds unknown",
+          "text": "If the refund API cannot reverse a payment, each refund becomes a manual task for the owner."
+        },
+        {
+          "title": "Slow approval",
+          "text": "Each studio opens its own CinetPay account, and approval can take weeks."
+        },
+        {
+          "title": "Placeholder numbers",
+          "text": "The partner studio still shows a demo Wave and Orange Money number to guests."
+        }
+      ],
+      "notes": "From the project's own records: CLAUDE.md (providerFor throws provider_not_implemented for cinetpay; manual_required refunds) and the PRD risk table."
+    },
+    {
+      "layout": "divider",
+      "number": "04",
+      "title": "Competition"
+    },
+    {
+      "layout": "columns",
+      "caption": "Competition",
+      "title": "Generic tools cost $5 to $16 a\nmonth, so our €29 to €59 must\nbuy studio features",
+      "items": [
+        {
+          "title": "Setmore",
+          "text": "Free for up to 4 users; Pro at $5 per user a month, billed yearly. Priced per staff calendar."
+        },
+        {
+          "title": "SimplyBook.me",
+          "text": "From $11.50 a month billed yearly; Premium at $49.90. Priced by booking volume."
+        },
+        {
+          "title": "Acuity Scheduling",
+          "text": "From $16 a month billed yearly, one calendar. No free tier."
+        },
+        {
+          "title": "Giggster, Peerspace",
+          "text": "Marketplaces with Paris studio listings. Giggster keeps 19% of each booking."
+        }
+      ],
+      "notes": "Prices from Capterra, G2 and Rework comparison pages, 2026; check each vendor's page before quoting. Giggster's 19% comes from a host's listing text on giggster.com. No studio-specific booking tool with public French pricing was found."
+    },
+    {
+      "layout": "stats",
+      "caption": "Competition",
+      "title": "Our fee beats Giggster's 19% once a\nstudio books €153 to €311 a\nmonth online",
+      "stats": [
+        {
+          "label": "Giggster commission per booking",
+          "value": "19%"
+        },
+        {
+          "label": "Break-even monthly bookings at €29",
+          "value": "€153"
+        },
+        {
+          "label": "Break-even monthly bookings at €59",
+          "value": "€311"
+        }
+      ],
+      "notes": "Estimate. Break-even = subscription / 0.19: €29 / 0.19 = €152.6; €59 / 0.19 = €310.5. One Paris podcast studio on Giggster lists €100 an hour, so two to four hours a month reach break-even. Studios keep 100% of deposits on our platform (PRD)."
+    },
+    {
+      "layout": "columns",
+      "caption": "Competition",
+      "title": "Our case rests on what generic tools lack, and interviews must confirm it",
+      "items": [
+        {
+          "title": "Rooms and blocks",
+          "text": "Rooms, buffers between sessions and 4 or 8 hour lockouts, set per studio."
+        },
+        {
+          "title": "No double booking",
+          "text": "A database rule refuses any overlap on the same room."
+        },
+        {
+          "title": "Deposit to the studio",
+          "text": "Paid into the studio's own Stripe or CinetPay account, with no fee taken by us."
+        },
+        {
+          "title": "Mobile money",
+          "text": "Wave and Orange Money next to cards, for Ivorian guests."
+        },
+        {
+          "title": "Branded site",
+          "text": "Each studio gets its own address and colours, in French first."
+        }
+      ],
+      "notes": "The PRD lists 'generic tools don't model rooms, engineers, buffers or deposits well' as an assumption. Some schedulers take deposits through Stripe; check SimplyBook.me and Acuity before using this as a claim."
+    },
+    {
+      "layout": "divider",
+      "number": "05",
+      "title": "Next steps"
+    },
+    {
+      "layout": "columns",
+      "caption": "Next steps",
+      "title": "Four checks turn this desk research into a pricing and market decision",
+      "items": [
+        {
+          "title": "Count Abidjan studios",
+          "text": "Read the Ministry of Culture's 2024 cultural statistics and ask BURIDA; list studios by hand if needed."
+        },
+        {
+          "title": "Run 5 to 8 interviews",
+          "text": "Current tools, weekly bookings, no-shows and hours spent on bookings, in Paris and Abidjan."
+        },
+        {
+          "title": "Size the wider rooms",
+          "text": "Count rehearsal rooms and podcast studios in France to see if they lift the 636 base."
+        },
+        {
+          "title": "Test CinetPay refunds",
+          "text": "Open the partner's account, test a refund, and get the contract fee rates."
+        }
+      ],
+      "notes": "Steps 2 and 4 come from the PRD validation plan and risk table."
+    },
+    {
+      "layout": "contact",
+      "caption": "Sources",
+      "lines": [
+        "CNM via Statista, INSEE, IBISWorld, IFPI via allAfrica",
+        "DataReportal Digital 2026: Côte d'Ivoire",
+        "Capterra, G2, Rework, Giggster, Kolonell",
+        "Studio Booking PRD and project records"
+      ]
+    }
+  ]
+}
