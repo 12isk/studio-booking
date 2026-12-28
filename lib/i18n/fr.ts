@@ -218,6 +218,11 @@ export const fr = {
     otherDate: "Autre date", show: "Valider", extras: "Options", computedPrice: "Prix calculé", priceHint: "Modifiable pour une remise ou un forfait.",
     resetPrice: "Revenir au prix calculé", noServices: "Aucune prestation active. Ajoutez-en dans Tarifs.", newAnother: "Nouvelle réservation", viewDay: "Voir le jour",
   },
+  notFound: {
+    title: "Page introuvable", headline: "Cette page n'est pas sur la bande.",
+    text: "Le lien est incomplet, ou la page a été retirée.",
+    home: "Retour à l'accueil", studios: "Mes studios", studioHome: "Retour au studio",
+  },
   landing: {
     createStudio: "Créer mon studio",
     headline: "Les réservations de votre studio, acompte encaissé",

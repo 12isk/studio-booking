@@ -3,13 +3,12 @@ import Link from "next/link";
 import { whatsappLink } from "@/lib/contact";
 import { fr } from "@/lib/i18n/fr";
 import { PLATFORM_LEGAL } from "@/lib/legal/platform";
-import { MODE_KEY, palettes } from "@/lib/wave/palettes";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { platformFooter } from "@/lib/footer";
 import { SessionPass } from "@/components/session-pass";
 import { ContactButton, ContactForm } from "@/components/landing/contact";
-import { InlineScript } from "@/components/inline-script";
+import { LandingFrame } from "@/components/landing/frame";
 import { ModeSwitch } from "@/components/landing/mode-switch";
 import { Wave } from "@/components/landing/wave";
 
@@ -21,23 +20,14 @@ const section = "scene py-[clamp(120px,21vh,230px)]";
 const duo = "landing-duo grid items-center gap-[clamp(40px,7vw,100px)] min-[820px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]";
 const h2 = "wave-blend text-[clamp(32px,4.2vw,52px)] font-medium leading-[1.06] tracking-[-0.03em] text-balance";
 
-const colours = {
-  "--dark-ground": palettes.dark.bg, "--dark-cta": palettes.dark.stops[0], "--dark-cta-hover": palettes.dark.stops[1],
-  "--light-ground": palettes.light.bg, "--light-cta": palettes.light.stops[0], "--light-cta-hover": palettes.light.stops[1],
-} as CSSProperties;
-
 // The wave's pictures and their labels scroll slower than the text (.drift in globals.css). A picture and its
 // labels need the same number. Never on a parent of blended text: that breaks .wave-blend.
 const drift = (px: number) => ({ "--drift": `${px}px` }) as CSSProperties;
 
-// Dark unless the visitor chose light here before. Runs before the first paint.
-const rememberMode = `try{if(localStorage.getItem("${MODE_KEY}")==="light")document.currentScript.parentElement.dataset.mode="light"}catch(e){}`;
-
 // The empty data-shape boxes are where the particle wave forms each section's picture (lib/wave/engine.ts).
 export default function Home() {
   return (
-    <div id="landing" className="landing relative isolate flex min-h-dvh flex-col overflow-x-clip" data-mode="dark" style={colours} suppressHydrationWarning>
-      <InlineScript code={rememberMode} />
+    <LandingFrame>
       <Wave />
       <header>
         <div className={`${wrap} flex h-[72px] items-center justify-between gap-3`}>
@@ -125,6 +115,6 @@ export default function Home() {
       </main>
 
       <SiteFooter {...platformFooter(PLATFORM_LEGAL !== null, whatsapp)} note={`${t.footer}. ${t.sample}`} wrap={wrap} className="landing-footer" />
-    </div>
+    </LandingFrame>
   );
 }

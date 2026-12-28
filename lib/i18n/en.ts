@@ -219,6 +219,11 @@ export const en: Dictionary = {
     otherDate: "Other date", show: "Apply", extras: "Extras", computedPrice: "Computed price", priceHint: "Editable for a discount or a deal.",
     resetPrice: "Back to the computed price", noServices: "No active service. Add one in Prices.", newAnother: "New booking", viewDay: "View the day",
   },
+  notFound: {
+    title: "Page not found", headline: "This page isn't on the tape.",
+    text: "The link is incomplete, or the page was removed.",
+    home: "Back to the home page", studios: "My studios", studioHome: "Back to the studio",
+  },
   landing: {
     createStudio: "Create my studio",
     headline: "Your studio's bookings, deposit included",

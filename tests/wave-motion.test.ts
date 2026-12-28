@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newPace, stepShape, timeFrame, tuneGrains, type Shape, waveDrift, followDrift } from "@/lib/wave/motion";
+import { newPace, stepShape, timeFrame, tuneGrains, type Shape, waveDrift, followDrift, afterIntro, nextBurst } from "@/lib/wave/motion";
 
 const run = (s: Shape, d: number[], seconds: number, fps = 60) => {
   for (let i = 0; i < Math.round(seconds * fps); i++) s = stepShape(s, d, 1 / fps);
@@ -121,5 +121,19 @@ describe("the wave while scrolling through the whole page", () => {
     for (let i = 0; i < 90; i++) drift = followDrift(drift, 0.22, 0, 1, dt);
     expect(drift).toBeCloseTo(0.22, 2);
     expect(followDrift(-0.22, 0.22, 0, 0.5, dt)).toBe(-0.22);
+  });
+});
+
+describe("the 404 page", () => {
+  it("plays the wave first, then forms the digits", () => {
+    let s = wave;
+    for (let i = 0; i < 60; i++) s = stepShape(s, afterIntro([0], i / 60), 1 / 60);
+    expect(s.w).toBe(0);
+    for (let i = 60; i < 210; i++) s = stepShape(s, afterIntro([0], i / 60), 1 / 60);
+    expect(s.w).toBeGreaterThan(0.95);
+  });
+  it("replaces the oldest burst, so grains still flying don't jump", () => {
+    expect(nextBurst([0.4, 9, 2])).toBe(1);
+    expect(nextBurst([0.1, 0.2, 0.9])).toBe(2);
   });
 });

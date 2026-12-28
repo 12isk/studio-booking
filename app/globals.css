@@ -219,9 +219,11 @@ html[data-fading] *, html[data-fading] *::before, html[data-fading] *::after { t
 .landing .landing-footer { position: relative; background: var(--ground); }
 /* Places kept for the wave's pictures mean nothing without it. */
 .landing[data-wave="off"] .wave-only { display: none; }
+.landing:not([data-wave="off"]) .no-wave-only { display: none; }
 .landing[data-wave="off"] .landing-duo { grid-template-columns: minmax(0, 1fr); }
 @media (scripting: none) {
   .landing :is(.wave-only, .needs-js) { display: none; }
+  .landing:not([data-wave="off"]) .no-wave-only { display: block; }
   .landing .landing-duo { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {

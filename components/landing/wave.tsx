@@ -6,7 +6,8 @@ import { MODE_EVENT, type Mode } from "@/lib/wave/palettes";
 
 // The canvas behind the landing page. The engine and the smooth scrolling are separate files, loaded after the
 // page is drawn, so the text never waits for them. Without WebGL, data-wave="off" hides the empty places.
-export function Wave() {
+// digits: the 404 page (components/landing/lost.tsx). It has nothing to scroll, so no smooth scrolling either.
+export function Wave({ digits = false }: { digits?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export function Wave() {
 
     // Setting up WebGL can hold up a slow phone: wait until the text has been painted.
     const painted = new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
-    void painted.then(() => off.signal.aborted ? null : Promise.all([import("@/lib/wave/engine"), still ? null : import("lenis")])).then((loaded) => {
+    void painted.then(() => off.signal.aborted ? null : Promise.all([import("@/lib/wave/engine"), still || digits ? null : import("lenis")])).then((loaded) => {
       if (!loaded || off.signal.aborted) return;
       const [{ createWave }, lenis] = loaded;
       // Before the engine, so the page has moved by the time the grains look for their places.
@@ -46,7 +47,7 @@ export function Wave() {
         engine?.destroy();
         show(true); // the places must have a size before the engine measures them
         const boxes = [...page.querySelectorAll<HTMLElement>("[data-shape]")];
-        engine = createWave(canvas, boxes, { mode: page.dataset.mode === "light" ? "light" : "dark", still });
+        engine = createWave(canvas, boxes, { mode: page.dataset.mode === "light" ? "light" : "dark", still, digits });
         if (!engine) show(false);
       };
       start();
@@ -66,7 +67,7 @@ export function Wave() {
       engine?.destroy();
       stopScroll();
     };
-  }, []);
+  }, [digits]);
 
   return (
     <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 size-full opacity-0 motion-safe:transition-opacity motion-safe:duration-700" />
