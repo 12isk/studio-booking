@@ -11,7 +11,7 @@
       "layout": "cover",
       "title": "Studio Booking",
       "subtitle": "Market analysis, France and Côte d'Ivoire",
-      "image": null,
+      "image": "images/cover.jpg",
       "notes": "Desk research from public sources, December 2026. Every figure carries its source in these notes; figures we calculated show their formula."
     },
     {
@@ -42,24 +42,16 @@
       "title": "Market size"
     },
     {
-      "layout": "columns",
+      "layout": "split",
       "caption": "Market size",
-      "title": "French studio counts run from 636 to\n7,692, so scope comes first",
-      "items": [
-        {
-          "title": "636 recording studios",
-          "text": "Centre national de la musique, 2019. The closest count to our buyer: rooms that record music."
-        },
-        {
-          "title": "4,765 businesses",
-          "text": "INSEE, 2016, NAF code 59.20: sound recording and music publishing, labels included."
-        },
-        {
-          "title": "7,692 businesses",
-          "text": "IBISWorld, 2025, same sector. Wider still, and a market research estimate."
-        }
+      "title": "French studio counts\nrun from 636 to 7,692,\nso scope comes first",
+      "bullets": [
+        "636 recording studios, CNM 2019",
+        "4,765 businesses, INSEE 2016",
+        "7,692 businesses, IBISWorld 2025"
       ],
-      "notes": "Sources: statista.com/statistics/1193790 (CNM data, 636 in 2019); insee.fr/fr/statistiques/4497510 (4,765 firms, 2016); ibisworld.com France 'Sound Recording & Music Publishing' (7,692 firms, 2025). Rehearsal rooms and podcast studios are not in the 636 and have no count yet."
+      "image": "images/market.jpg",
+      "notes": "On the slide as bullets; full points: 636 recording studios: Centre national de la musique, 2019. The closest count to our buyer: rooms that record music. 4,765 businesses: INSEE, 2016, NAF code 59.20: sound recording and music publishing, labels included. 7,692 businesses: IBISWorld, 2025, same sector. Wider still, and a market research estimate. Sources: statista.com/statistics/1193790 (CNM data, 636 in 2019); insee.fr/fr/statistiques/4497510 (4,765 firms, 2016); ibisworld.com France 'Sound Recording & Music Publishing' (7,692 firms, 2025). Rehearsal rooms and podcast studios are not in the 636 and have no count yet."
     },
     {
       "layout": "stats",
@@ -137,28 +129,17 @@
       "notes": "Accounts: allAfrica, February 2026. Fees: Kolonell blog comparisons, 2026. Kolonell sells payment integrations and the rates are estimates that fall with volume; confirm CinetPay's contract rates before quoting them to studios."
     },
     {
-      "layout": "columns",
+      "layout": "split",
       "caption": "Payments",
-      "title": "Abidjan waits on CinetPay: not built yet, refunds unconfirmed",
-      "items": [
-        {
-          "title": "Not built",
-          "text": "The provider interface is ready, but the CinetPay adapter waits for a partner with a registered company."
-        },
-        {
-          "title": "Refunds unknown",
-          "text": "If the refund API cannot reverse a payment, each refund becomes a manual task for the owner."
-        },
-        {
-          "title": "Slow approval",
-          "text": "Each studio opens its own CinetPay account, and approval can take weeks."
-        },
-        {
-          "title": "Placeholder numbers",
-          "text": "The partner studio still shows a demo Wave and Orange Money number to guests."
-        }
+      "title": "Abidjan waits on\nCinetPay: not built yet,\nrefunds unconfirmed",
+      "bullets": [
+        "Not built: the adapter waits for a partner",
+        "Refunds unknown: may become manual tasks",
+        "Slow approval: weeks per studio account",
+        "Placeholder numbers: guests see a demo"
       ],
-      "notes": "From the project's own records: CLAUDE.md (providerFor throws provider_not_implemented for cinetpay; manual_required refunds) and the PRD risk table."
+      "image": "images/payments.jpg",
+      "notes": "On the slide as bullets; full points: Not built: The provider interface is ready, but the CinetPay adapter waits for a partner with a registered company. Refunds unknown: If the refund API cannot reverse a payment, each refund becomes a manual task for the owner. Slow approval: Each studio opens its own CinetPay account, and approval can take weeks. Placeholder numbers: The partner studio still shows a demo Wave and Orange Money number to guests. From the project's own records: CLAUDE.md (providerFor throws provider_not_implemented for cinetpay; manual_required refunds) and the PRD risk table."
     },
     {
       "layout": "divider",
@@ -210,32 +191,18 @@
       "notes": "Estimate. Break-even = subscription / 0.19: €29 / 0.19 = €152.6; €59 / 0.19 = €310.5. One Paris podcast studio on Giggster lists €100 an hour, so two to four hours a month reach break-even. Studios keep 100% of deposits on our platform (PRD)."
     },
     {
-      "layout": "columns",
+      "layout": "split",
       "caption": "Competition",
-      "title": "Our case rests on what generic tools lack, and interviews must confirm it",
-      "items": [
-        {
-          "title": "Rooms and blocks",
-          "text": "Rooms, buffers between sessions and 4 or 8 hour lockouts, set per studio."
-        },
-        {
-          "title": "No double booking",
-          "text": "A database rule refuses any overlap on the same room."
-        },
-        {
-          "title": "Deposit to the studio",
-          "text": "Paid into the studio's own Stripe or CinetPay account, with no fee taken by us."
-        },
-        {
-          "title": "Mobile money",
-          "text": "Wave and Orange Money next to cards, for Ivorian guests."
-        },
-        {
-          "title": "Branded site",
-          "text": "Each studio gets its own address and colours, in French first."
-        }
+      "title": "Our case rests on what\ngeneric tools lack, and\ninterviews must confirm it",
+      "bullets": [
+        "Rooms, buffers and 4 or 8 hour blocks",
+        "No double booking, refused by the database",
+        "Deposit to the studio's own account",
+        "Wave and Orange Money next to cards",
+        "A branded site, in French first"
       ],
-      "notes": "The PRD lists 'generic tools don't model rooms, engineers, buffers or deposits well' as an assumption. Some schedulers take deposits through Stripe; check SimplyBook.me and Acuity before using this as a claim."
+      "image": "images/edge.jpg",
+      "notes": "On the slide as bullets; full points: Rooms and blocks: Rooms, buffers between sessions and 4 or 8 hour lockouts, set per studio. No double booking: A database rule refuses any overlap on the same room. Deposit to the studio: Paid into the studio's own Stripe or CinetPay account, with no fee taken by us. Mobile money: Wave and Orange Money next to cards, for Ivorian guests. Branded site: Each studio gets its own address and colours, in French first. The PRD lists 'generic tools don't model rooms, engineers, buffers or deposits well' as an assumption. Some schedulers take deposits through Stripe; check SimplyBook.me and Acuity before using this as a claim."
     },
     {
       "layout": "divider",
@@ -243,28 +210,17 @@
       "title": "Next steps"
     },
     {
-      "layout": "columns",
+      "layout": "split",
       "caption": "Next steps",
-      "title": "Four checks turn this desk research into a pricing and market decision",
-      "items": [
-        {
-          "title": "Count Abidjan studios",
-          "text": "Read the Ministry of Culture's 2024 cultural statistics and ask BURIDA; list studios by hand if needed."
-        },
-        {
-          "title": "Run 5 to 8 interviews",
-          "text": "Current tools, weekly bookings, no-shows and hours spent on bookings, in Paris and Abidjan."
-        },
-        {
-          "title": "Size the wider rooms",
-          "text": "Count rehearsal rooms and podcast studios in France to see if they lift the 636 base."
-        },
-        {
-          "title": "Test CinetPay refunds",
-          "text": "Open the partner's account, test a refund, and get the contract fee rates."
-        }
+      "title": "Four checks turn this\ndesk research into a pricing\nand market decision",
+      "bullets": [
+        "Count Abidjan studios: ministry, BURIDA",
+        "Run 5 to 8 interviews, Paris and Abidjan",
+        "Count rehearsal and podcast rooms in France",
+        "Test a CinetPay refund, get the fee rates"
       ],
-      "notes": "Steps 2 and 4 come from the PRD validation plan and risk table."
+      "image": "images/next.jpg",
+      "notes": "On the slide as bullets; full points: Count Abidjan studios: Read the Ministry of Culture's 2024 cultural statistics and ask BURIDA; list studios by hand if needed. Run 5 to 8 interviews: Current tools, weekly bookings, no-shows and hours spent on bookings, in Paris and Abidjan. Size the wider rooms: Count rehearsal rooms and podcast studios in France to see if they lift the 636 base. Test CinetPay refunds: Open the partner's account, test a refund, and get the contract fee rates. Steps 2 and 4 come from the PRD validation plan and risk table."
     },
     {
       "layout": "contact",
