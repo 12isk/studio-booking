@@ -32,10 +32,6 @@ export function stepShape(s: Shape, distances: number[], dt: number, still = fal
   return w < 0.015 && zone !== s.zone ? { zone, w, v: 0 } : { zone: s.zone, w, v };
 }
 
-/** On the 404 page nothing scrolls: the wave plays this long (in seconds), then its digits form. */
-const INTRO = 1.1;
-export const afterIntro = (distances: number[], age: number): number[] => (age < INTRO ? distances.map(() => 9) : distances);
-
 /** Which burst a click replaces: the oldest, whose grains are the closest to home. */
 export const nextBurst = (ages: number[]): number => ages.indexOf(Math.max(...ages));
 

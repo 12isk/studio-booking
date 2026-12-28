@@ -32,9 +32,9 @@ export default function NotFound() {
           <LazyModeSwitch label={fr.landing.lightMode} />
         </header>
         <main className={`${wrap} flex flex-1 flex-col pb-8 md:pb-12`}>
-          {/* The wave swells into the digits here, flush left, and runs on to the edge of the screen. */}
+          {/* The grains gather into the digits here, flush left; their lines run on to the edges of the screen. */}
           <div className="flex flex-1 items-center py-[clamp(28px,6vh,72px)]">
-            <div data-shape="5" aria-hidden="true" style={digits} className="wave-only aspect-[var(--ratio)] w-[calc(0.85*min(100%,900px,max(300px,(100svh-450px)*var(--ratio))))]" />
+            <div data-shape="5" aria-hidden="true" style={digits} className="wave-only aspect-[var(--ratio)] w-[calc(0.85*min(106%,945px,max(300px,(100svh-450px)*var(--ratio))))]" />
             <p aria-hidden="true" className="no-wave-only -ml-[0.04em] font-[Helvetica_Neue,Helvetica,Arial,sans-serif] text-[clamp(128px,30vw,374px)] font-black leading-[0.8] tracking-[-0.07em]">404</p>
           </div>
           <div className="grid grid-cols-1 gap-9 md:grid-cols-12 md:items-end md:gap-8">
