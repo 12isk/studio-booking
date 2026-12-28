@@ -6,6 +6,8 @@ import { ChevronLeft, Phone } from "lucide-react";
 import { dangerBtn } from "@/components/form-bits";
 import { PageHeader } from "@/components/app-shell";
 import { ResultNote } from "@/components/result-note";
+import { SubmitButton } from "@/components/pending";
+import { Bone, Loading, TextBone } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { createSessionClient } from "@/lib/supabase/server";
 import { cancelReasonLabel, requestDeadline, staffActions } from "@/lib/booking-status";
@@ -21,9 +23,29 @@ type Search = { result?: string; refund?: string };
 
 export default function BookingPage({ params, searchParams }: PageProps<"/d/[slug]/r/[ref]">) {
   return (
-    <Suspense fallback={<PageHeader title={t.title} />}>
+    <Suspense fallback={<BookingSkeleton />}>
       <Booking params={params} searchParams={searchParams as Promise<Search>} />
     </Suspense>
+  );
+}
+
+function BookingSkeleton() {
+  return (
+    <>
+      <PageHeader title={t.title}><Bone className="h-8 w-24 rounded-lg" /></PageHeader>
+      <main className="max-w-[640px] px-6 py-8 md:px-8">
+        <Loading>
+          <TextBone className="text-[13px]" width="w-20" />
+          <TextBone className="mt-1 text-[22px]" width="w-48" />
+          <div className="mt-6 divide-y divide-line border-y border-line">
+            {["w-56", "w-20", "w-28", "w-32", "w-44", "w-24", "w-40"].map((w) => (
+              <div key={w} className="grid grid-cols-[120px_1fr] gap-4 py-2.5"><TextBone width="w-16" /><TextBone width={w} /></div>
+            ))}
+          </div>
+          <Bone className="mt-8 h-9 w-36 rounded-lg" />
+        </Loading>
+      </main>
+    </>
   );
 }
 
@@ -128,7 +150,7 @@ async function Booking({ params, searchParams }: { params: Promise<{ slug: strin
             {can.approve && (
               <form action={approveRequest.bind(null, slug)}>
                 <input type="hidden" name="bookingId" value={b.id} />
-                <button className="h-9 rounded-full brand-fill px-4 text-[14px] transition-colors duration-150 ease-studio hover:brand-fill-hover">{t.approve}</button>
+                <SubmitButton className="h-9 rounded-full brand-fill px-4 text-[14px] transition-colors duration-150 ease-studio hover:brand-fill-hover">{t.approve}</SubmitButton>
               </form>
             )}
             {(can.decline || can.cancel) && (
@@ -142,7 +164,7 @@ async function Booking({ params, searchParams }: { params: Promise<{ slug: strin
                     <textarea name="reason" maxLength={300} rows={2} className={field} />
                   </label>
                   {paid && <p className="text-[13px] text-ink-2">{(byCard ? t.refundNoteCard : t.refundNote).replace("{amount}", money(paid.amount_minor))}</p>}
-                  <button className={dangerBtn}>{can.decline ? t.declineConfirm : t.cancelConfirm}</button>
+                  <SubmitButton className={dangerBtn}>{can.decline ? t.declineConfirm : t.cancelConfirm}</SubmitButton>
                 </form>
               </details>
             )}

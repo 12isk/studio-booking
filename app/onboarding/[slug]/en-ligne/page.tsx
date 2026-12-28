@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { CopyLink } from "@/components/copy-link";
 import { RecDot } from "@/components/logo";
 import { WizardShell, nextBtn } from "@/components/wizard-shell";
+import { StepSkeleton } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { studioUrl } from "@/lib/env";
 import { fill } from "@/lib/i18n/fill";
@@ -12,7 +13,7 @@ import { fr } from "@/lib/i18n/fr";
 const t = fr.onboarding.online;
 
 export default function OnlinePage({ params }: PageProps<"/onboarding/[slug]/en-ligne">) {
-  return <WizardShell done><Suspense fallback={null}><Online params={params} /></Suspense></WizardShell>;
+  return <WizardShell done><Suspense fallback={<StepSkeleton />}><Online params={params} /></Suspense></WizardShell>;
 }
 
 async function Online({ params }: { params: Promise<{ slug: string }> }) {

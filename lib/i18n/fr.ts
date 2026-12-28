@@ -410,7 +410,7 @@ export const fr = {
     },
     domain: {
       title: "Domaine du studio", hint: "Facultatif. Le studio peut utiliser sa propre adresse. Celle en studio.12isk.xyz continue de marcher.",
-      label: "Ajouter une adresse", add: "Ajouter", works: "en service", waiting: "pas encore en service", check: "Vérifier", checking: "Vérification…",
+      label: "Ajouter une adresse", add: "Ajouter", works: "en service", waiting: "pas encore en service", check: "Vérifier",
       steps: ["Ajoutez cette adresse au projet dans Vercel, page Domains.", "Donnez au studio l'enregistrement DNS que Vercel affiche.", "Une fois le DNS en place, vérifiez ici. Cela peut prendre quelques heures."],
       remove: "Retirer", removeWarning: "Les clients ne pourront plus ouvrir la page à cette adresse. Retirez-la aussi dans Vercel.", removeConfirm: "Retirer cette adresse",
       done: { added: "Adresse ajoutée.", works: "L'adresse marche.", removed: "Adresse retirée." },

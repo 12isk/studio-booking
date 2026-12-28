@@ -411,7 +411,7 @@ export const en: Dictionary = {
     },
     domain: {
       title: "Studio's domain", hint: "Optional. The studio can use its own address. The studio.12isk.xyz one keeps working.",
-      label: "Add an address", add: "Add", works: "working", waiting: "not working yet", check: "Check", checking: "Checking…",
+      label: "Add an address", add: "Add", works: "working", waiting: "not working yet", check: "Check",
       steps: ["Add this address to the project in Vercel, on the Domains page.", "Give the studio the DNS record Vercel shows.", "Once the DNS is in place, check here. It can take a few hours."],
       remove: "Remove", removeWarning: "Guests will no longer be able to open the page at this address. Remove it in Vercel too.", removeConfirm: "Remove this address",
       done: { added: "Address added.", works: "The address works.", removed: "Address removed." },

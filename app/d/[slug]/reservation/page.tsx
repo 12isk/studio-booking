@@ -4,6 +4,9 @@ import { connection } from "next/server";
 import { Check } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { inputCls, primaryBtn } from "@/components/form-bits";
+import { LinkWait } from "@/components/pending";
+import { Loading, RowBones } from "@/components/skeleton";
+import { SlotBones } from "@/components/studio-skeletons";
 import { getStudioContext } from "@/lib/dashboard";
 import { loadManualCatalog, loadStaffBusy } from "@/lib/manual-booking";
 import { durationChoices, sessionMinutes, slotsFor } from "@/lib/availability";
@@ -25,7 +28,7 @@ export default function NewBookingPage({ params, searchParams }: PageProps<"/d/[
       <PageHeader title={t.newBooking} />
       <main className="px-6 py-8 md:px-8">
         <p className="mb-6 max-w-[640px] text-[14px] text-ink-2">{t.manualHint}</p>
-        <Suspense fallback={null}><Flow params={params} searchParams={searchParams as Promise<Search>} /></Suspense>
+        <Suspense fallback={<Loading><div className="max-w-[640px]"><Stepper step={1} /><p className="mt-8 mb-3 text-[13px] text-ink-3">{t.stepService}</p><RowBones rows={4} sub={false} row="min-h-12 px-4 py-2.5" end="w-24" /></div></Loading>}><Flow params={params} searchParams={searchParams as Promise<Search>} /></Suspense>
       </main>
     </>
   );
@@ -133,19 +136,19 @@ async function Flow({ params, searchParams }: { params: Promise<{ slug: string }
                   <span className="flex items-center gap-2 text-[14px] font-medium">
                     {o.id === offering?.id && <Check size={16} strokeWidth={1.5} className="text-ink-2" />}{o.name}
                   </span>
-                  <span className="timecode text-[13px] text-ink-2">{offeringPrice(o, currency, "fr", b)}</span>
+                  <span className="timecode text-[13px] text-ink-2">{offeringPrice(o, currency, "fr", b)}<LinkWait /></span>
                 </Link>
               </li>
             ))}
           </ul>
           {offering && allowedRooms.length > 1 && (
             <Sub label={t.room}>
-              {allowedRooms.map((r) => <Link key={r.id} href={href("room", r.id)} aria-current={r.id === room?.id ? "true" : undefined} className={chip(r.id === room?.id)}>{r.name}</Link>)}
+              {allowedRooms.map((r) => <Link key={r.id} href={href("room", r.id)} aria-current={r.id === room?.id ? "true" : undefined} className={chip(r.id === room?.id)}>{r.name}<LinkWait /></Link>)}
             </Sub>
           )}
           {offering && room && offering.kind === "hourly" && (
             <Sub label={b.duration}>
-              {durationChoices(offering).map((m) => <Link key={m} href={href("minutes", String(m))} className={`${chip(false)} timecode`}>{durationLabel(m, b)}</Link>)}
+              {durationChoices(offering).map((m) => <Link key={m} href={href("minutes", String(m))} className={`${chip(false)} timecode`}>{durationLabel(m, b)}<LinkWait /></Link>)}
             </Sub>
           )}
         </Section>
@@ -155,13 +158,14 @@ async function Flow({ params, searchParams }: { params: Promise<{ slug: string }
       {serviceDone && (span ? (
         <Recap label={t.stepWhen} mono value={`${dayLabel(date!, "fr", "long")} · ${clock(span.start, studio.timezone)}–${clock(span.end, studio.timezone)}`} change={href("date", date, {})} />
       ) : (
-        <Section label={t.stepWhen}>
+        <Section label={t.stepWhen} className="swap">
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {days.map((d) => (
               <Link key={d} href={href("date", d)} aria-current={d === date ? "date" : undefined}
                 className={`${chip(d === date)} h-14 shrink-0 flex-col justify-center px-3 leading-tight`}>
                 <span className={`text-[12px] ${d === date ? "text-brand-fg" : "text-ink-3"}`}>{dayLabel(d, "fr").split(" ")[0]}</span>
                 <span className="timecode text-[15px]">{d.slice(8)}</span>
+                <LinkWait area="slots" />
               </Link>
             ))}
           </div>
@@ -173,11 +177,11 @@ async function Flow({ params, searchParams }: { params: Promise<{ slug: string }
           </form>
 
           {date && (
-            <div className="mt-6">
+            <div className="swap-live mt-6">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-[13px] text-ink-3">{isCustom ? t.customTime : `${t.slots} · ${dayLabel(date, "fr", "long")}`}</h3>
                 <Link href={isCustom ? href("date", date) : href("date", date, { custom: "1" })} className="text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">
-                  {isCustom ? t.slots : t.customTime}
+                  {isCustom ? t.slots : t.customTime}<LinkWait />
                 </Link>
               </div>
               {isCustom ? (
@@ -196,7 +200,7 @@ async function Flow({ params, searchParams }: { params: Promise<{ slug: string }
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
                   {slots.map((s) => (
                     <Link key={s.start.toISOString()} href={href("start", s.start.toISOString())} className={`${chip(false)} timecode justify-center`}>
-                      {clock(s.start, studio.timezone)}
+                      {clock(s.start, studio.timezone)}<LinkWait />
                     </Link>
                   ))}
                 </div>
@@ -205,6 +209,9 @@ async function Flow({ params, searchParams }: { params: Promise<{ slug: string }
               )}
             </div>
           )}
+          <div className="swap-slots mt-6">
+            <Loading><p className="mb-3 text-[13px] text-ink-3">{t.slots}</p><SlotBones grid="grid-cols-4 sm:grid-cols-6" /></Loading>
+          </div>
         </Section>
       ))}
 
@@ -259,14 +266,14 @@ function Recap({ label, value, change, mono }: { label: string; value: string; c
     <div className="flex min-h-12 items-center gap-4 border-b border-line py-2 text-[14px]">
       <span className="w-28 shrink-0 text-[13px] text-ink-3">{label}</span>
       <span className={`min-w-0 flex-1 truncate font-medium ${mono ? "timecode" : ""}`}>{value}</span>
-      <Link href={change} className="text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">{b.change}</Link>
+      <Link href={change} className="text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">{b.change}<LinkWait /></Link>
     </div>
   );
 }
 
-function Section({ label, children }: { label: string; children: React.ReactNode }) {
+function Section({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className="mt-8">
+    <section className={`mt-8 ${className}`}>
       <h2 className="mb-3 text-[13px] text-ink-3">{label}</h2>
       {children}
     </section>

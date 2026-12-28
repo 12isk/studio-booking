@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useId } from "react";
 import { dangerBtn, inputCls, labelCls } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { fr } from "@/lib/i18n/fr";
 import { reopenStudio, suspendStudio, type StatusState } from "./actions";
 
@@ -12,7 +13,7 @@ const confirm = "h-10 max-md:h-11 rounded-lg border border-line-strong bg-surfac
 export function StatusForm({ slug, status }: { slug: string; status: "live" | "suspended" }) {
   const live = status === "live";
   const action = live ? suspendStudio.bind(null, slug) : reopenStudio.bind(null, slug);
-  const [state, run, pending] = useActionState<StatusState, FormData>(action, {});
+  const [state, run] = useActionState<StatusState, FormData>(action, {});
   const id = useId();
   return (
     <div className="space-y-3">
@@ -28,7 +29,7 @@ export function StatusForm({ slug, status }: { slug: string; status: "live" | "s
             </div>
           )}
           {state.error && <p role="alert" className="text-[13px] text-rec-ink">{t.errors[state.error]}</p>}
-          <button disabled={pending} className={live ? dangerBtn : confirm}>{live ? t.suspendConfirm : t.reopenConfirm}</button>
+          <SubmitButton className={live ? dangerBtn : confirm}>{live ? t.suspendConfirm : t.reopenConfirm}</SubmitButton>
         </form>
       </details>
     </div>

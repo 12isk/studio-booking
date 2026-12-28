@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PageHeader } from "@/components/app-shell";
+import { FormBones, Loading, RowBones } from "@/components/skeleton";
 import { listCodes } from "@/lib/admin";
 import { codeStatus } from "@/lib/admin-rules";
 import { fill } from "@/lib/i18n/fill";
@@ -14,7 +15,10 @@ export default function CodesPage() {
     <>
       <PageHeader title={fr.admin.codes} />
       <main className="max-w-[760px] px-6 py-8 md:px-8">
-        <Suspense fallback={null}><Codes /></Suspense>
+        <Suspense fallback={<Loading>
+          <p className="mb-8 text-[14px] leading-relaxed text-ink-2">{t.intro}</p>
+          <FormBones fields={1} /><div className="mt-8"><RowBones /></div>
+        </Loading>}><Codes /></Suspense>
       </main>
     </>
   );

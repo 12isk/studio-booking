@@ -2,13 +2,14 @@ import { Suspense } from "react";
 import { LoginForm } from "./form";
 import { PasskeyButton } from "./passkey-button";
 import { AuthCard } from "@/components/auth-card";
+import { FormBones, Loading } from "@/components/skeleton";
 import { showsPasskey } from "@/lib/admin-rules";
 import { fr } from "@/lib/i18n/fr";
 
 export default function LoginPage({ searchParams }: PageProps<"/connexion">) {
   return (
     <AuthCard title={fr.auth.title} subtitle={fr.auth.subtitle}>
-      <Suspense fallback={<div className="h-[340px]" />}><SignIn searchParams={searchParams} /></Suspense>
+      <Suspense fallback={<Loading><div className="h-[340px]"><FormBones /></div></Loading>}><SignIn searchParams={searchParams} /></Suspense>
     </AuthCard>
   );
 }

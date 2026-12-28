@@ -1,6 +1,7 @@
 import { Suspense, type CSSProperties } from "react";
 import Link from "next/link";
 import { StudioHome } from "@/components/studio-home";
+import { HomeSkeleton } from "@/components/studio-skeletons";
 import { loadDraft } from "@/lib/preview";
 import { brandColors, brandOf } from "@/lib/theme";
 import { fr } from "@/lib/i18n/fr";
@@ -9,7 +10,7 @@ import { getDraft } from "../draft";
 const t = fr.onboarding.preview;
 
 export default function PreviewPage({ params }: PageProps<"/onboarding/[slug]/apercu">) {
-  return <Suspense fallback={<div className="min-h-dvh bg-stone" />}><Preview params={params} /></Suspense>;
+  return <Suspense fallback={<HomeSkeleton />}><Preview params={params} /></Suspense>;
 }
 
 async function Preview({ params }: { params: Promise<{ slug: string }> }) {

@@ -146,6 +146,29 @@ body {
   .page-in { animation: page-in 350ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 }
 
+/* Loading. A skeleton's shapes (components/skeleton.tsx) pulse; a see-through line colour, so they fit every ground. */
+.bone { background: var(--line-strong); }
+/* A spinner over a button or link that is working (components/pending.tsx). The label stays, unseen, so the size does
+   too. The text's fill is cleared and not its colour: the spinner is drawn in that colour. */
+.wait { position: absolute; inset: 0; display: grid; place-items: center; }
+.wait::before { content: "…"; -webkit-text-fill-color: currentColor; }
+@layer base { :has(> .wait) { position: relative; } }
+:has(> .wait) { -webkit-text-fill-color: transparent; cursor: progress; }
+:has(> .wait) > :not(.wait) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .bone { animation: bone 1.6s ease-in-out infinite; }
+  .wait::before { content: ""; width: 16px; height: 16px; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: wait 700ms linear infinite; }
+}
+@keyframes bone { 50% { opacity: 0.45; } }
+@keyframes wait { to { transform: rotate(360deg); } }
+/* While a link with an area waits, the content it will replace gives way to that area's skeleton. */
+.swap-day, .swap-week, .swap-slots, .swap-any { display: none; }
+.swap:has(.wait[data-area]) .swap-live { display: none; }
+.swap:has(.wait[data-area]) .swap-any,
+.swap:has(.wait[data-area="day"]) .swap-day,
+.swap:has(.wait[data-area="week"]) .swap-week,
+.swap:has(.wait[data-area="slots"]) .swap-slots { display: block; }
+
 /* Lenis smooth scroll (copied from lenis/dist/lenis.css; active only where StudioMotion mounts it). */
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }

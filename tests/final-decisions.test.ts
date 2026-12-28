@@ -17,8 +17,8 @@ describe("the button that makes a decision final is red", () => {
     ["app/s/[host]/mes-reservations/page.tsx", "t.cancelConfirm"],
     ["app/s/[host]/mes-reservations/page.tsx", "t.forgetConfirm"],
   ])("%s: %s", (file, label) => {
-    const button = source(file).split("<button").find((b) => b.split("</button>")[0].includes(label));
-    expect(button?.split("</button>")[0]).toMatch(/dangerBtn|dangerPill/);
+    const buttons = source(file).match(/<(SubmitButton|WaitButton|button)\b[\s\S]*?<\/\1>/g) ?? [];
+    expect(buttons.find((b) => b.includes(label))).toMatch(/dangerBtn|dangerPill/);
   });
 });
 

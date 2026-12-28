@@ -5,7 +5,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { pillCls } from "@/components/studio-header";
 import { RecDot } from "@/components/logo";
-import { Timeline, rulerRange, type TimelineItem, type TimelineRow } from "@/components/timeline";
+import { Timeline, TimelineBones, rulerRange, type TimelineItem, type TimelineRow } from "@/components/timeline";
+import { LinkWait } from "@/components/pending";
+import { Bone, Loading, TextBone } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { loadCalendar } from "@/lib/calendar";
 import { loadPendingRequests } from "@/lib/requests";
@@ -18,9 +20,39 @@ type Search = { view?: string; date?: string; room?: string };
 
 export default function CalendarPage({ params, searchParams }: PageProps<"/d/[slug]">) {
   return (
-    <Suspense fallback={<PageHeader title={t.calendar} />}>
+    <Suspense fallback={<CalendarSkeleton />}>
       <Calendar params={params} searchParams={searchParams as Promise<Search>} />
     </Suspense>
+  );
+}
+
+function CalendarSkeleton() {
+  return (
+    <>
+      <PageHeader title={t.calendar}>
+        <Bone className="h-9 w-[132px] rounded-lg" /><Bone className="size-8 rounded-lg" /><Bone className="h-8 w-[94px] rounded-lg" /><Bone className="size-8 rounded-lg" />
+      </PageHeader>
+      <main className="w-full max-w-[1600px] px-6 py-6 md:px-8"><Loading><DayBones rooms={2} /></Loading></main>
+    </>
+  );
+}
+
+/** The timeline with its key, then the day's sessions. */
+function DayBones({ rooms }: { rooms: number }) {
+  return (
+    <>
+      <TimelineBones rows={rooms} />
+      <div className="mt-10 max-w-[880px]">
+        <p className="text-[13px] text-ink-3">{t.sessions}</p>
+        <ul className="mt-3 divide-y divide-line border-y border-line">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="grid min-h-12 grid-cols-[112px_1fr_auto] items-center gap-4 py-2">
+              <TextBone width="w-24" /><TextBone width={["w-32", "w-40", "w-28"][i]} /><TextBone className="text-[12px]" width="w-16" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 }
 
@@ -99,15 +131,16 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
   const count = rows.reduce((n, r) => n + r.items.filter((i) => i.kind !== "blocked").length, 0);
 
   return (
-    <>
-      <PageHeader title={<span className="first-letter:uppercase">{title}</span>}>
+    // Moving to another day or week keeps this page up: the links swap what is about to change for its skeleton.
+    <div className="swap contents">
+      <PageHeader title={<><span className="swap-live block first-letter:uppercase">{title}</span><span className="swap-any"><TextBone className="text-[15px]" width="w-40" /></span></>}>
         <div className="flex rounded-lg bg-raised p-0.5">
-          <Link href={q({ view: "day" })} className={seg(view === "day")}>{t.day}</Link>
-          <Link href={q({ view: "week" })} className={seg(view === "week")}>{t.week}</Link>
+          <Link href={q({ view: "day" })} className={seg(view === "day")}>{t.day}<LinkWait area="day" /></Link>
+          <Link href={q({ view: "week" })} className={seg(view === "week")}>{t.week}<LinkWait area="week" /></Link>
         </div>
-        <Link href={q({ date: addDays(date, -shift) })} aria-label={t.prev} className={iconBtn}><ChevronLeft size={16} strokeWidth={1.5} /></Link>
-        <Link href={q({ date: today })} className="inline-flex h-8 items-center rounded-lg border border-line-strong px-3 text-[13px] text-ink transition-colors duration-150 ease-studio hover:bg-raised">{t.today}</Link>
-        <Link href={q({ date: addDays(date, shift) })} aria-label={t.next} className={iconBtn}><ChevronRight size={16} strokeWidth={1.5} /></Link>
+        <Link href={q({ date: addDays(date, -shift) })} aria-label={t.prev} className={iconBtn}><ChevronLeft size={16} strokeWidth={1.5} /><LinkWait area={view} /></Link>
+        <Link href={q({ date: today })} className="inline-flex h-8 items-center rounded-lg border border-line-strong px-3 text-[13px] text-ink transition-colors duration-150 ease-studio hover:bg-raised">{t.today}<LinkWait area={view} /></Link>
+        <Link href={q({ date: addDays(date, shift) })} aria-label={t.next} className={iconBtn}><ChevronRight size={16} strokeWidth={1.5} /><LinkWait area={view} /></Link>
       </PageHeader>
 
       <main className="w-full max-w-[1600px] px-6 py-6 md:px-8">
@@ -134,11 +167,14 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
           <div className="mb-4 flex flex-wrap gap-2">
             {cal.rooms.map((r) => (
               <Link key={r.id} href={q({ room: r.id })} className={`inline-flex h-8 items-center rounded-lg border px-3 text-[13px] transition-colors duration-150 ease-studio ${r.id === room?.id ? "border-transparent brand-fill" : "border-line-strong text-ink-2 hover:bg-raised"}`}>
-                {label(r)}
+                {label(r)}<LinkWait area="week" />
               </Link>
             ))}
           </div>
         )}
+        <div className="swap-day"><Loading><DayBones rooms={cal.rooms.length} /></Loading></div>
+        <div className="swap-week"><Loading><TimelineBones rows={7} /></Loading></div>
+        <div className="swap-live">
         <div className="overflow-hidden rounded-xl border border-line">
           <Timeline rows={rows} timeZone={tz} now={now} labels={{ confirmed: t.confirmed, pending_approval: t.pending_approval, hold: t.hold, blocked: t.blocked }} {...range} />
         </div>
@@ -176,8 +212,9 @@ async function Calendar({ params, searchParams }: { params: Promise<{ slug: stri
             )}
           </section>
         )}
+        </div>
       </main>
-    </>
+    </div>
   );
 }
 

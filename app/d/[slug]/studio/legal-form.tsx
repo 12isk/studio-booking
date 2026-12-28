@@ -10,7 +10,7 @@ const t = fr.legalSettings;
 type Field = keyof typeof LEGAL_MAX;
 
 export function LegalForm({ slug, country, values }: { slug: string; country: string; values: Record<Field, string> }) {
-  const [state, action, pending] = useActionState<LegalState, FormData>(saveLegal.bind(null, slug), {});
+  const [state, action] = useActionState<LegalState, FormData>(saveLegal.bind(null, slug), {});
   const id = useId();
   const field = (name: Field, label: string, hint?: string) => (
     <div>
@@ -29,7 +29,7 @@ export function LegalForm({ slug, country, values }: { slug: string; country: st
         {field("legalNumber", country === "CI" ? t.rccm : t.siret)}
         {field("legalAddress", t.legalAddress)}
         {field("director", t.director, t.directorHint)}
-        <SettingsFooter pending={pending} saved={state.saved} error={state.error && t.errors[state.error]} />
+        <SettingsFooter saved={state.saved} error={state.error && t.errors[state.error]} />
       </form>
     </section>
   );

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/app-shell";
 import { StatusLabel } from "@/components/studio-table";
+import { Loading, RowBones } from "@/components/skeleton";
 import { listAdminStudios, type AdminStudio } from "@/lib/admin";
 import { byAttention, stuckDays, studioFlags, type StudioFlag } from "@/lib/admin-rules";
 import { env } from "@/lib/env";
@@ -18,7 +19,7 @@ export default function AdminPage() {
     <>
       <PageHeader title={fr.admin.studios} />
       <main className="w-full max-w-[1440px] px-6 py-8 md:px-8">
-        <Suspense fallback={<div className="h-24 rounded-xl border border-line" />}><Studios /></Suspense>
+        <Suspense fallback={<Loading><RowBones rows={4} /></Loading>}><Studios /></Suspense>
       </main>
     </>
   );

@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { dangerBtn, primaryBtn } from "@/components/form-bits";
+import { WaitButton } from "@/components/pending";
 import { passkeyCancelled } from "@/lib/admin-rules";
 import { fr } from "@/lib/i18n/fr";
 import { removePasskey } from "@/lib/passkeys";
@@ -29,7 +30,7 @@ export function AddPasskey() {
   const { run, pending, note } = usePasskeyCall((auth) => auth.registerPasskey());
   return (
     <div className="space-y-3">
-      <button type="button" onClick={run} disabled={pending} className={`${primaryBtn} max-md:h-11`}>{t.add}</button>
+      <WaitButton type="button" onClick={run} pending={pending} className={`${primaryBtn} max-md:h-11`}>{t.add}</WaitButton>
       {note}
     </div>
   );
@@ -43,7 +44,7 @@ export function RemovePasskey({ id, name }: { id: string; name: string }) {
       <div className="mt-2 space-y-3 rounded-lg bg-raised p-4">
         <p className="text-[13px] text-ink-2">{t.removeWarning}</p>
         {note}
-        <button type="button" onClick={run} disabled={pending} className={dangerBtn}>{t.removeConfirm}</button>
+        <WaitButton type="button" onClick={run} pending={pending} className={dangerBtn}>{t.removeConfirm}</WaitButton>
       </div>
     </details>
   );

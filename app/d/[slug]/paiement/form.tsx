@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { saveManualPayment, type PaymentState } from "./actions";
 import { inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { HOLD_CHOICES, MANUAL_METHODS, type ManualInstruction, type ManualMethod } from "@/lib/payments/manual";
 import { fr } from "@/lib/i18n/fr";
 
@@ -11,7 +12,7 @@ type Row = { key: number; method: ManualMethod; number: string; holder: string }
 const holdText = (m: number) => `${m / 60} h`;
 
 export function PaymentForm({ slug, initial, holdMinutes }: { slug: string; initial: ManualInstruction[]; holdMinutes: number }) {
-  const [state, action, pending] = useActionState<PaymentState, FormData>(saveManualPayment.bind(null, slug), { status: "idle" });
+  const [state, action] = useActionState<PaymentState, FormData>(saveManualPayment.bind(null, slug), { status: "idle" });
   const [rows, setRows] = useState<Row[]>(() =>
     (initial.length ? initial : [{ method: "wave" as const, number: "" }]).map((r, i) => ({ key: i, method: r.method, number: r.number, holder: r.holder ?? "" })),
   );
@@ -58,7 +59,7 @@ export function PaymentForm({ slug, initial, holdMinutes }: { slug: string; init
       </label>
 
       <div className="flex items-center gap-4">
-        <button disabled={pending} className={primaryBtn}>{t.save}</button>
+        <SubmitButton className={primaryBtn}>{t.save}</SubmitButton>
         {state.status === "saved" && <p className="text-[13px] text-ink-2">{t.saved}</p>}
         {state.status === "error" && <p role="alert" className="text-[13px] text-rec-ink">{t.errors[state.message ?? "failed"]}</p>}
       </div>

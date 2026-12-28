@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useActionState, useId } from "react";
 import { authInput, authLabel, authLink, authPrimary } from "@/components/auth-card";
+import { SubmitButton } from "@/components/pending";
 import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 import { requestLink, type SignupState } from "./actions";
@@ -9,7 +10,7 @@ import { requestLink, type SignupState } from "./actions";
 const t = fr.signup;
 
 export function SignupForm() {
-  const [state, action, pending] = useActionState<SignupState, FormData>(requestLink, {});
+  const [state, action] = useActionState<SignupState, FormData>(requestLink, {});
   const id = useId();
   if (state.sentTo) {
     return (
@@ -30,7 +31,7 @@ export function SignupForm() {
         <input id={`${id}-email`} name="email" type="email" required maxLength={200} defaultValue={state.email} autoComplete="email" className={`${authInput} h-11`} />
       </div>
       {state.error && <p role="alert" className="text-[13px] text-rec-ink">{t.errors[state.error]}</p>}
-      <button disabled={pending} className={`${authPrimary} h-11`}>{t.submit}</button>
+      <SubmitButton className={`${authPrimary} h-11`}>{t.submit}</SubmitButton>
       <p className="text-center"><Link href="/connexion?next=/onboarding" className={authLink}>{t.haveAccount}</Link></p>
     </form>
   );

@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { saveAddon, saveOffering, type PriceState } from "./actions";
 import { inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.prices;
@@ -26,7 +27,7 @@ function Message({ state }: { state: PriceState }) {
 export function OfferingForm({ slug, rooms, currencyLabel, initial = blank, sort = 0 }: {
   slug: string; rooms: { id: string; name: string }[]; currencyLabel: string; initial?: OfferingValues; sort?: number;
 }) {
-  const [state, action, pending] = useActionState<PriceState, FormData>(saveOffering.bind(null, slug), { status: "idle" });
+  const [state, action] = useActionState<PriceState, FormData>(saveOffering.bind(null, slug), { status: "idle" });
   const [kind, setKind] = useState<Kind>(initial.kind);
   const isNew = !initial.id;
   return (
@@ -60,7 +61,7 @@ export function OfferingForm({ slug, rooms, currencyLabel, initial = blank, sort
       </Field>
       <Field label={t.description} className="col-span-2"><input name="description" maxLength={240} defaultValue={initial.description} className={inputCls} /></Field>
       <div className="col-span-2 flex items-center gap-4">
-        <button disabled={pending} className={primaryBtn}>{isNew ? t.add : t.save}</button>
+        <SubmitButton className={primaryBtn}>{isNew ? t.add : t.save}</SubmitButton>
         <Message state={state} />
       </div>
     </form>
@@ -96,7 +97,7 @@ export function NewOffering({ presets, ...props }: { slug: string; rooms: { id: 
 export function AddonForm({ slug, currencyLabel, initial }: {
   slug: string; currencyLabel: string; initial?: { id: string; name: string; price: number; perHour: boolean };
 }) {
-  const [state, action, pending] = useActionState<PriceState, FormData>(saveAddon.bind(null, slug), { status: "idle" });
+  const [state, action] = useActionState<PriceState, FormData>(saveAddon.bind(null, slug), { status: "idle" });
   return (
     <form key={initial ? undefined : state.at} action={action} onReset={(e) => e.preventDefault()} className="grid grid-cols-2 gap-4">
       {initial && <input type="hidden" name="id" value={initial.id} />}
@@ -109,7 +110,7 @@ export function AddonForm({ slug, currencyLabel, initial }: {
         {t.perHour}
       </label>
       <div className="col-span-2 flex items-center gap-4">
-        <button disabled={pending} className={primaryBtn}>{initial ? t.save : t.addAddon}</button>
+        <SubmitButton className={primaryBtn}>{initial ? t.save : t.addAddon}</SubmitButton>
         <Message state={state} />
       </div>
     </form>

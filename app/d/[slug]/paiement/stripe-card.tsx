@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 import { connectStripe, type ConnectResult } from "./actions";
 import { primaryBtn } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.payment.card;
@@ -25,7 +26,7 @@ export function StripeCard({ slug, state, failed }: { slug: string; state: "conn
         </a>
       ) : (
         <form action={action} className="mt-4 flex flex-wrap items-center gap-4">
-          <button disabled={pending} className={primaryBtn}>{state === "unfinished" ? t.finish : t.connect}</button>
+          <SubmitButton className={primaryBtn}>{state === "unfinished" ? t.finish : t.connect}</SubmitButton>
           {result.status === "error" && !pending && <p role="alert" className="text-[13px] text-rec-ink">{t.error}</p>}
         </form>
       )}

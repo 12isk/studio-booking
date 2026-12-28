@@ -7,11 +7,12 @@ import { studioFooter } from "@/lib/footer";
 import { getDictionary } from "@/lib/i18n";
 import { requestStudioHost } from "@/lib/request-host";
 import { bookingOpen, getStudioByHost } from "@/lib/tenant";
+import { TextPageSkeleton } from "@/components/studio-skeletons";
 
 // A wrong address on a studio's own site: the studio's page and footer, not ours. The guest came for the studio.
 // Next gives this file no params, so the studio comes from the request's host.
 export default function StudioNotFound() {
-  return <Suspense fallback={<div className="min-h-dvh bg-stone" />}><Lost /></Suspense>;
+  return <Suspense fallback={<TextPageSkeleton />}><Lost /></Suspense>;
 }
 
 async function Lost() {

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { LinkWait } from "@/components/pending";
 
 export function NavLink({ href, icon, children, exact = false }: { href: string; icon: ReactNode; children: ReactNode; exact?: boolean }) {
   const path = usePathname();
@@ -16,7 +17,7 @@ export function NavLink({ href, icon, children, exact = false }: { href: string;
           : "border-transparent text-ink-2 hover:bg-hover hover:text-ink"
       }`}
     >
-      <span className="flex w-4 justify-center text-ink-3">{icon}</span>
+      <span className="flex w-4 justify-center text-ink-3">{icon}<LinkWait /></span>
       {children}
     </Link>
   );

@@ -1,12 +1,13 @@
 "use client";
 import { useActionState, useId } from "react";
 import { authInput, authLabel, authPrimary } from "@/components/auth-card";
+import { SubmitButton } from "@/components/pending";
 import { fr } from "@/lib/i18n/fr";
 import { PASSWORD_MIN } from "@/lib/password";
 import { saveNewPassword, type NewPasswordState } from "../actions";
 
 export function NewPasswordForm({ email }: { email: string }) {
-  const [state, action, pending] = useActionState<NewPasswordState, FormData>(saveNewPassword, {});
+  const [state, action] = useActionState<NewPasswordState, FormData>(saveNewPassword, {});
   const id = useId();
   return (
     <form action={action} className="space-y-4">
@@ -24,7 +25,7 @@ export function NewPasswordForm({ email }: { email: string }) {
         <input id={`${id}-confirm`} name="confirm" type="password" required minLength={PASSWORD_MIN} autoComplete="new-password" className={authInput} />
       </div>
       {state.error && <p role="alert" className="text-[13px] text-rec-ink">{fr.auth.passwordErrors[state.error]}</p>}
-      <button disabled={pending} className={authPrimary}>{fr.auth.savePassword}</button>
+      <SubmitButton className={authPrimary}>{fr.auth.savePassword}</SubmitButton>
     </form>
   );
 }

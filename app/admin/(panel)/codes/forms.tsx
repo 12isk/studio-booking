@@ -2,6 +2,7 @@
 import { useActionState, useId } from "react";
 import { CopyLink } from "@/components/copy-link";
 import { dangerBtn, inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { fr } from "@/lib/i18n/fr";
 import { cancelCode, createCode, type CancelState, type CreateState } from "./actions";
 
@@ -9,7 +10,7 @@ const t = fr.admin.codesPage;
 const small = "h-9 max-md:h-11 rounded-lg px-3 text-[13px]";
 
 export function CreateCode() {
-  const [state, action, pending] = useActionState<CreateState, FormData>(createCode, {});
+  const [state, action] = useActionState<CreateState, FormData>(createCode, {});
   const id = useId();
   return (
     <div className="space-y-6">
@@ -28,7 +29,7 @@ export function CreateCode() {
           <label htmlFor={id} className={labelCls}>{t.note}</label>
           <input id={id} name="note" maxLength={120} autoComplete="off" placeholder={t.noteHint} className={`${inputCls} max-md:h-11`} />
         </div>
-        <button disabled={pending} className={`${primaryBtn} max-md:h-11`}>{t.create}</button>
+        <SubmitButton className={`${primaryBtn} max-md:h-11`}>{t.create}</SubmitButton>
         {state.error && <p role="alert" className="w-full text-[13px] text-rec-ink">{t.errors[state.error]}</p>}
       </form>
     </div>
@@ -36,7 +37,7 @@ export function CreateCode() {
 }
 
 export function CancelCode({ id, name }: { id: string; name: string }) {
-  const [state, action, pending] = useActionState<CancelState, FormData>(cancelCode, {});
+  const [state, action] = useActionState<CancelState, FormData>(cancelCode, {});
   return (
     <details>
       <summary aria-label={`${t.cancel} ${name}`} className={`${small} -ml-3 inline-flex cursor-pointer list-none items-center text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink [&::-webkit-details-marker]:hidden`}>{t.cancel}</summary>
@@ -44,7 +45,7 @@ export function CancelCode({ id, name }: { id: string; name: string }) {
         <input type="hidden" name="id" value={id} />
         <p className="text-[13px] text-ink-2">{t.cancelWarning}</p>
         {state.error && <p role="alert" className="text-[13px] text-rec-ink">{t.errors[state.error]}</p>}
-        <button disabled={pending} className={dangerBtn}>{t.cancelConfirm}</button>
+        <SubmitButton className={dangerBtn}>{t.cancelConfirm}</SubmitButton>
       </form>
     </details>
   );

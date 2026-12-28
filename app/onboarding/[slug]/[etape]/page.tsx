@@ -7,6 +7,8 @@ import { RoomsEditor } from "@/app/d/[slug]/salles/editor";
 import { BrandingForm } from "@/app/d/[slug]/studio/branding-form";
 import { PricesEditor } from "@/app/d/[slug]/tarifs/editor";
 import { StepFooter, StepFrame, WizardShell, nextBtn } from "@/components/wizard-shell";
+import { SubmitButton } from "@/components/pending";
+import { StepSkeleton } from "@/components/skeleton";
 import { STEPS, isStep, missingFor, stepIndex, type Step } from "@/lib/onboarding";
 import { loadSetup } from "@/lib/setup";
 import { coverPublicUrl } from "@/lib/studio-page";
@@ -25,7 +27,7 @@ const t = fr.onboarding;
 export default function StepPage({ params, searchParams }: Props) {
   return (
     <WizardShell>
-      <Suspense fallback={null}><CurrentStep params={params} searchParams={searchParams} /></Suspense>
+      <Suspense fallback={<StepSkeleton />}><CurrentStep params={params} searchParams={searchParams} /></Suspense>
     </WizardShell>
   );
 }
@@ -92,7 +94,7 @@ function ContinueFooter({ slug, step, back, missing, label = t.next }: StepProps
   return (
     <form action={completeStep.bind(null, slug, step)}>
       {note && <p role="alert" className="mt-6 text-[13px] text-rec-ink">{note}</p>}
-      <StepFooter back={back}><button className={nextBtn}>{label}</button></StepFooter>
+      <StepFooter back={back}><SubmitButton className={nextBtn}>{label}</SubmitButton></StepFooter>
     </form>
   );
 }

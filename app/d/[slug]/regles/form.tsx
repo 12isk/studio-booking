@@ -11,7 +11,7 @@ const t = fr.rules;
 type Values = { bookingMode: "request" | "instant"; depositPercent: string; requestExpiryHours: string; fullHours: string; partialPercent: string; partialHours: string };
 
 export function RulesForm({ slug, initial, custom, wizard }: { slug: string; initial: Values; custom: string[] | null; wizard?: string }) {
-  const [state, action, pending] = useActionState<RulesState, FormData>(saveRules.bind(null, slug), { status: "idle" });
+  const [state, action] = useActionState<RulesState, FormData>(saveRules.bind(null, slug), { status: "idle" });
   const [v, setV] = useState(initial);
   const set = (k: keyof Values) => (e: { target: { value: string } }) => setV((old) => ({ ...old, [k]: e.target.value }));
   const rule = RuleFieldsInput.safeParse(v);
@@ -65,7 +65,7 @@ export function RulesForm({ slug, initial, custom, wizard }: { slug: string; ini
           <p className="mt-1.5 text-[13px] text-ink-3">{t.newOnly}</p>
         </fieldset>
       </div>
-      <SettingsFooter wizard={wizard} pending={pending} saved={state.at} error={state.message && t[state.message]} />
+      <SettingsFooter wizard={wizard} saved={state.at} error={state.message && t[state.message]} />
     </form>
   );
 }

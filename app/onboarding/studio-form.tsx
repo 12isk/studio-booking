@@ -3,6 +3,7 @@ import { useActionState, useId, useState, type ReactNode } from "react";
 import { createStudio, updateStudio, type IdentityField, type IdentityState } from "./actions";
 import { inputCls, labelCls } from "@/components/form-bits";
 import { StepFooter, nextBtn } from "@/components/wizard-shell";
+import { SubmitButton } from "@/components/pending";
 import { suggestSlug } from "@/lib/slug";
 import { fr } from "@/lib/i18n/fr";
 
@@ -13,7 +14,7 @@ const input = `${inputCls} h-11 text-[16px] sm:text-[15px]`;
 
 /** Step 1. Without `slug` it creates the studio; with it, the country is settled and only shown. */
 export function StudioForm({ slug, initial, rootDomain }: { slug?: string; initial?: Partial<IdentityValues>; rootDomain: string }) {
-  const [state, action, pending] = useActionState<IdentityState, FormData>(slug ? updateStudio.bind(null, slug) : createStudio, {});
+  const [state, action] = useActionState<IdentityState, FormData>(slug ? updateStudio.bind(null, slug) : createStudio, {});
   // Controlled, so a refused form keeps what was typed (React resets uncontrolled fields after an action).
   const [v, setV] = useState<IdentityValues>({ ...blank, ...initial });
   const [slugEdited, setSlugEdited] = useState(Boolean(slug));
@@ -68,7 +69,7 @@ export function StudioForm({ slug, initial, rootDomain }: { slug?: string; initi
         {field("address", t.address, (p) => <input {...p} maxLength={200} autoComplete="street-address" value={v.address} onChange={set("address")} className={input} />)}
       </div>
       {state.failed && <p role="alert" className="mt-5 text-[13px] text-rec-ink">{t.errors.failed}</p>}
-      <StepFooter><button disabled={pending} className={nextBtn}>{t.next}</button></StepFooter>
+      <StepFooter><SubmitButton className={nextBtn}>{t.next}</SubmitButton></StepFooter>
     </form>
   );
 }

@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { createBlock, createManualBooking, type FormState } from "./actions";
 import { inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { fr } from "@/lib/i18n/fr";
 import { formatMoney, MINOR_PER_UNIT, type Currency } from "@/lib/money";
 
@@ -26,7 +27,7 @@ export function ManualBookingForm(props: {
   hidden: { roomId: string; offeringId: string; start: string; end: string };
 }) {
   const { slug, currency, currencyLabel, baseMinor, addons, hidden } = props;
-  const [state, action, pending] = useActionState<FormState, FormData>(createManualBooking.bind(null, slug), { status: "idle" });
+  const [state, action] = useActionState<FormState, FormData>(createManualBooking.bind(null, slug), { status: "idle" });
   const [picked, setPicked] = useState<string[]>([]);
   const [override, setOverride] = useState<string | null>(null); // null = follow the computed total
   const computedMinor = baseMinor + addons.filter((a) => picked.includes(a.id)).reduce((s, a) => s + a.amountMinor, 0);
@@ -79,7 +80,7 @@ export function ManualBookingForm(props: {
       </Field>
       <Field label={t.note} className="col-span-2"><textarea name="note" rows={2} maxLength={500} className={`${inputCls} h-auto py-2`} /></Field>
       <div className="col-span-2 flex items-center gap-4">
-        <button disabled={pending} className={primaryBtn}>{t.save}</button>
+        <SubmitButton className={primaryBtn}>{t.save}</SubmitButton>
         <Message state={state} />
       </div>
     </form>
@@ -87,7 +88,7 @@ export function ManualBookingForm(props: {
 }
 
 export function BlockForm({ slug, rooms, today }: { slug: string; rooms: Room[]; today: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(createBlock.bind(null, slug), { status: "idle" });
+  const [state, action] = useActionState<FormState, FormData>(createBlock.bind(null, slug), { status: "idle" });
   return (
     <form action={action} className="grid max-w-[640px] grid-cols-2 gap-4">
       <Field label={t.room} className="col-span-2 sm:col-span-1">
@@ -98,7 +99,7 @@ export function BlockForm({ slug, rooms, today }: { slug: string; rooms: Room[];
       <Field label={t.end}><input name="end" type="time" required step={900} defaultValue="12:00" className={`${inputCls} timecode`} /></Field>
       <Field label={t.reason} className="col-span-2"><input name="reason" maxLength={120} className={inputCls} /></Field>
       <div className="col-span-2 flex items-center gap-4">
-        <button disabled={pending} className={primaryBtn}>{t.add}</button>
+        <SubmitButton className={primaryBtn}>{t.add}</SubmitButton>
         <Message state={state} />
       </div>
     </form>

@@ -19,6 +19,9 @@ import { formatMoney, type Currency } from "@/lib/money";
 import { coverPublicUrl } from "@/lib/studio-page";
 import { env } from "@/lib/env";
 import { LookupLink, StudioHeader } from "@/components/studio-header";
+import { ReserveSkeleton, SlotBones } from "@/components/studio-skeletons";
+import { LinkWait } from "@/components/pending";
+import { Loading } from "@/components/skeleton";
 import { bookingOpen, type PublicStudio } from "@/lib/tenant";
 import { DetailsForm } from "./details-form";
 
@@ -33,7 +36,7 @@ type Search = { offering?: string; room?: string; minutes?: string; date?: strin
 // Server-rendered steps driven by the URL: works without JavaScript and stays light on slow mobile networks.
 export default function ReservePage({ params, searchParams }: PageProps<"/s/[host]/reserver">) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-stone" />}>
+    <Suspense fallback={<ReserveSkeleton />}>
       <Reserve params={params} searchParams={searchParams as Promise<Search>} />
     </Suspense>
   );
@@ -103,7 +106,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
             <li key={o.id} style={at(i)} className="rise-in">
               <Link href={href("offering", o.id)} className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 transition-colors duration-150 ease-studio hover:bg-raised">
                 <span className="text-[18px] tracking-[-0.02em]">{o.name}</span>
-                <span className="timecode shrink-0 text-[14px] text-ink-2">{offeringPrice(o, currency, locale, t)}</span>
+                <span className="timecode shrink-0 text-[14px] text-ink-2">{offeringPrice(o, currency, locale, t)}<LinkWait /></span>
               </Link>
             </li>
           ))}
@@ -133,6 +136,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
                   <span className="flex min-w-0 flex-col gap-1 px-2 py-2 sm:pt-3">
                     <span className="text-[18px] tracking-[-0.02em]">{r.name}</span>
                     {r.description && <span className="text-[14px] text-ink-2">{r.description}</span>}
+                    <LinkWait />
                   </span>
                 </Link>
               </li>
@@ -144,7 +148,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
       {offering && room && offering.kind === "hourly" && (
         <Step recap={recap} label={t.duration} done={minutesChosen && !!minutes} value={minutes ? durationLabel(minutes, t) : undefined} change={href("minutes", null)} changeLabel={t.change}>
           <div className="flex flex-wrap gap-2">
-            {durationChoices(offering).map((m, i) => <Link key={m} href={href("minutes", String(m))} style={at(i)} className={`${chip} timecode rise-in`}>{durationLabel(m, t)}</Link>)}
+            {durationChoices(offering).map((m, i) => <Link key={m} href={href("minutes", String(m))} style={at(i)} className={`${chip} timecode rise-in`}>{durationLabel(m, t)}<LinkWait /></Link>)}
           </div>
         </Step>
       )}
@@ -156,8 +160,12 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
               <Link key={d} href={href("date", d)} style={at(i)} className={`${chip} rise-in h-14 shrink-0 flex-col justify-center px-3 leading-tight`}>
                 <span className="text-[12px] text-ink-3 group-active:text-brand-fg">{dayLabel(d, locale).split(" ")[0].replace(/\.$/, "")}</span>
                 <span className="timecode text-[14px]">{d.slice(8)}</span>
+                <LinkWait area="slots" />
               </Link>
             ))}
+          </div>
+          <div className="swap-slots mt-8">
+            <Loading><p className="mb-3 text-[14px] text-ink-3">{t.time}</p><SlotBones grid="grid-cols-3 sm:grid-cols-4" /></Loading>
           </div>
         </Step>
       )}
@@ -168,7 +176,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {slots.map((s, i) => (
                 <Link key={s.start.toISOString()} href={href("start", s.start.toISOString())} style={at(i)} className={`${chip} timecode rise-in justify-center`}>
-                  {clock(s.start, studio.timezone)}
+                  {clock(s.start, studio.timezone)}<LinkWait />
                 </Link>
               ))}
             </div>
@@ -182,7 +190,7 @@ async function Reserve({ params, searchParams }: { params: Promise<{ host: strin
         const real = elapsedMinutes(slot.start, slot.end);
         const per = (priceMinor: number) => Math.round((priceMinor * real) / 60);
         const changeLink = (key: (typeof ORDER)[number], text: string) => (
-          <Link key={key} href={href(key, null)} className="underline-offset-4 hover:text-ink hover:underline">{text}</Link>
+          <Link key={key} href={href(key, null)} className="underline-offset-4 hover:text-ink hover:underline">{text}<LinkWait /></Link>
         );
         return (
           <DetailsForm
@@ -250,13 +258,13 @@ function Step(props: { recap: boolean; label: string; done: boolean; value?: str
         <Check size={16} strokeWidth={2} aria-hidden="true" className="-mr-1.5 shrink-0 text-brand-line" />
         <span className="w-20 shrink-0 text-ink-3">{props.label}</span>
         <span className={`min-w-0 flex-1 truncate font-medium ${props.mono ? "timecode" : ""}`}>{props.value}</span>
-        <Link href={props.change} className="text-ink-2 underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline">{props.changeLabel}</Link>
+        <Link href={props.change} className="text-ink-2 underline-offset-4 transition-colors duration-150 ease-studio hover:text-ink hover:underline">{props.changeLabel}<LinkWait /></Link>
       </div>
     );
   }
   return (
     // Keyed by step: when the next step opens, React mounts a new section and its entrance replays.
-    <section key={props.label} className="mt-8">
+    <section key={props.label} className="swap mt-8">
       <h2 className="rise-in mb-3 text-[14px] text-ink-3">{props.label}</h2>
       {props.children}
     </section>

@@ -1,13 +1,14 @@
 "use client";
 import { useActionState, useId } from "react";
 import { authInput, authLabel, authPrimary } from "@/components/auth-card";
+import { SubmitButton } from "@/components/pending";
 import { fr } from "@/lib/i18n/fr";
 import { startSetup, verifyCode, type CodeState, type SetupState } from "./actions";
 
 const t = fr.admin.verify;
 
 export function CodeForm({ factorId, next }: { factorId: string; next?: string }) {
-  const [state, action, pending] = useActionState<CodeState, FormData>(verifyCode, {});
+  const [state, action] = useActionState<CodeState, FormData>(verifyCode, {});
   const id = useId();
   return (
     <form action={action} className="space-y-4">
@@ -20,19 +21,19 @@ export function CodeForm({ factorId, next }: { factorId: string; next?: string }
           className={`timecode ${authInput} max-md:h-11`} />
       </div>
       {state.error && <p id={`${id}-error`} role="alert" className="text-[13px] text-rec-ink">{t.errors[state.error]}</p>}
-      <button disabled={pending} className={`${authPrimary} max-md:h-11`}>{t.submit}</button>
+      <SubmitButton className={`${authPrimary} max-md:h-11`}>{t.submit}</SubmitButton>
     </form>
   );
 }
 
 export function SetupForm({ next }: { next?: string }) {
-  const [state, action, pending] = useActionState<SetupState, FormData>(startSetup, {});
+  const [state, action] = useActionState<SetupState, FormData>(startSetup, {});
   if (!state.factorId) {
     return (
       <form action={action} className="space-y-4">
         <p className="text-[14px] leading-relaxed text-ink-2">{t.setupHint}</p>
         {state.error && <p role="alert" className="text-[13px] text-rec-ink">{t.errors.failed}</p>}
-        <button disabled={pending} className={`${authPrimary} max-md:h-11`}>{t.setup}</button>
+        <SubmitButton className={`${authPrimary} max-md:h-11`}>{t.setup}</SubmitButton>
       </form>
     );
   }

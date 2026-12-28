@@ -12,6 +12,8 @@ import { localDateOf } from "@/lib/time";
 import { clock, dayLabel } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { BookLink, dangerPill, StudioHeader } from "@/components/studio-header";
+import { SubmitButton } from "@/components/pending";
+import { LookupSkeleton } from "@/components/studio-skeletons";
 import { cancelMyBooking, forgetMyData, signOut } from "./actions";
 import { LookupForm } from "./lookup-form";
 
@@ -20,7 +22,7 @@ type Search = { result?: string };
 // Guests find their bookings with phone + emailed code; the session is an httpOnly cookie bound to this studio.
 export default function MyBookingsPage({ params, searchParams }: PageProps<"/s/[host]/mes-reservations">) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-stone" />}>
+    <Suspense fallback={<LookupSkeleton />}>
       <MyBookings params={params} searchParams={searchParams as Promise<Search>} />
     </Suspense>
   );
@@ -62,7 +64,7 @@ async function MyBookings({ params, searchParams }: { params: Promise<{ host: st
           <>
             <div className="rise-in mt-8 flex flex-wrap items-baseline justify-between gap-3" style={at(1)}>
               <p className="text-[14px] text-ink-2">{t.signedInAs.replace("{phone}", "")}<span className="timecode text-ink">{session.phone}</span></p>
-              <form action={signOut}><button type="submit" className={textLink}>{t.signOut}</button></form>
+              <form action={signOut}><SubmitButton className={textLink}>{t.signOut}</SubmitButton></form>
             </div>
 
             {bookings.length === 0 ? (
@@ -94,9 +96,9 @@ async function MyBookings({ params, searchParams }: { params: Promise<{ host: st
                 <summary className={`${textLink} cursor-pointer list-none`}>{t.forget}</summary>
                 <p className="mt-3 text-[14px] text-ink-2">{t.forgetBody}</p>
                 <form action={forgetMyData} className="mt-4">
-                  <button type="submit" className={dangerPill}>
+                  <SubmitButton className={dangerPill}>
                     {t.forgetConfirm}
-                  </button>
+                  </SubmitButton>
                 </form>
               </details>
             </section>
@@ -147,7 +149,7 @@ function BookingItem({ b, i, now, t, locale, timeZone, studioRule }: {
           </p>
           <form action={cancelMyBooking} className="mt-4">
             <input type="hidden" name="bookingId" value={b.id} />
-            <button type="submit" className={dangerPill}>{t.cancelConfirm}</button>
+            <SubmitButton className={dangerPill}>{t.cancelConfirm}</SubmitButton>
           </form>
         </details>
       )}

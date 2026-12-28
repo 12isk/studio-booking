@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useId, useState } from "react";
 import { inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 import { currencyLabel, formatMoney, type Currency } from "@/lib/money";
@@ -19,7 +20,7 @@ function Answer({ state }: { state: BillingFormState }) {
 
 /** `price` and `due` are what the form starts with; `today` is the first day that can be chosen. */
 export function PriceForm({ slug, currency, price, due, today }: { slug: string; currency: Currency; price: string; due: string; today: string }) {
-  const [state, action, pending] = useActionState<BillingFormState, FormData>(setPrice.bind(null, slug), {});
+  const [state, action] = useActionState<BillingFormState, FormData>(setPrice.bind(null, slug), {});
   const id = useId();
   return (
     <div className="space-y-3">
@@ -37,7 +38,7 @@ export function PriceForm({ slug, currency, price, due, today }: { slug: string;
               <input id={`${id}-d`} name="due" type="date" min={due < today ? due : today} defaultValue={state.typed?.due ?? due} className={`${input} timecode`} />
             </div>
           </div>
-          <button disabled={pending} className={`${primaryBtn} max-md:h-11`}>{t.save}</button>
+          <SubmitButton className={`${primaryBtn} max-md:h-11`}>{t.save}</SubmitButton>
         </form>
       </details>
       <Answer state={state} />
@@ -47,7 +48,7 @@ export function PriceForm({ slug, currency, price, due, today }: { slug: string;
 
 /** `due` goes back unchanged: the database refuses the payment if the date moved since (double click, old tab). */
 export function PaidForm({ slug, currency, priceMinor, due }: { slug: string; currency: Currency; priceMinor: number; due: string }) {
-  const [state, action, pending] = useActionState<BillingFormState, FormData>(markPaid.bind(null, slug), {});
+  const [state, action] = useActionState<BillingFormState, FormData>(markPaid.bind(null, slug), {});
   const [months, setMonths] = useState(1);
   const id = useId();
   return (
@@ -75,7 +76,7 @@ export function PaidForm({ slug, currency, priceMinor, due }: { slug: string; cu
             <input id={`${id}-r`} name="reference" maxLength={120} autoComplete="off" defaultValue={state.typed?.reference} className={input} />
           </div>
           <p className="text-[14px]">{fill(t.total, { amount: formatMoney(priceMinor * months, currency) })}</p>
-          <button disabled={pending} className={`${primaryBtn} max-md:h-11`}>{t.confirm}</button>
+          <SubmitButton className={`${primaryBtn} max-md:h-11`}>{t.confirm}</SubmitButton>
         </form>
       </details>
       <Answer state={state} />

@@ -32,7 +32,7 @@ function Choice({ name, label, hint, value, choices, text }: { name: string; lab
 }
 
 export function HoursForm(props: { slug: string; days: HoursDay[]; lossy: boolean; buffer: number; lead: number; horizon: number; wizard?: string }) {
-  const [state, action, pending] = useActionState<HoursState, FormData>(saveHours.bind(null, props.slug), { status: "idle" });
+  const [state, action] = useActionState<HoursState, FormData>(saveHours.bind(null, props.slug), { status: "idle" });
   const [week, setWeek] = useState(props.days);
   const change = (weekday: number, patch: Partial<HoursDay>) => setWeek((w) => w.map((d) => (d.weekday === weekday ? { ...d, ...patch } : d)));
   const model = week.find((d) => d.open);
@@ -70,7 +70,7 @@ export function HoursForm(props: { slug: string; days: HoursDay[]; lossy: boolea
         <Choice name="leadTimeMinutes" label={t.lead} hint={t.leadHint} value={props.lead} choices={LEADS} text={duration} />
         <Choice name="horizonDays" label={t.horizon} hint={t.horizonHint} value={props.horizon} choices={HORIZONS} text={(n) => fill(t.days, { n: String(n) })} />
       </div>
-      <SettingsFooter wizard={props.wizard} pending={pending} saved={state.at} error={state.message && t[state.message]} />
+      <SettingsFooter wizard={props.wizard} saved={state.at} error={state.message && t[state.message]} />
     </form>
   );
 }

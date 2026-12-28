@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { StudioHome } from "@/components/studio-home";
+import { HomeSkeleton } from "@/components/studio-skeletons";
 import { decodeHostParam } from "@/lib/host";
 import { loadCatalog } from "@/lib/public-booking";
 import { getStudioByHost } from "@/lib/tenant";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/s/[host]">): Prom
 export default function StudioHomePage({ params }: PageProps<"/s/[host]">) {
   return (
     <>
-      <Suspense fallback={<div className="min-h-dvh bg-stone" />}>
+      <Suspense fallback={<HomeSkeleton />}>
         <Home params={params} />
       </Suspense>
       {/* Tells Next the page renders per request on purpose, so generateMetadata (which reads params) may stream. */}

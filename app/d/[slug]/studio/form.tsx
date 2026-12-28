@@ -3,6 +3,7 @@ import { useActionState, useRef, useState } from "react";
 import { ArrowUp, ImageUp, X } from "lucide-react";
 import { saveStudioPage, type StudioPageState } from "./actions";
 import { inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { COVER_MAX_BYTES, COVER_TYPES, GALLERY_MAX, coverExtension, coverObjectPath, coverPublicUrl, galleryObjectPath, roomPhotoObjectPath } from "@/lib/studio-page";
 import { fr } from "@/lib/i18n/fr";
@@ -14,7 +15,7 @@ type RoomPhoto = { id: string; name: string; path: string; url: string | null };
 type UploadError = "tooBig" | "badType" | "uploadFailed" | "galleryFull";
 
 export function StudioPageForm(props: { slug: string; studioId: string; locale: "fr" | "en"; tagline: string; contactEmail: string; coverPath: string; coverUrl: string | null; gallery: Photo[]; rooms: RoomPhoto[]; publicUrl: string }) {
-  const [state, action, pending] = useActionState<StudioPageState, FormData>(saveStudioPage.bind(null, props.slug), { status: "idle" });
+  const [state, action] = useActionState<StudioPageState, FormData>(saveStudioPage.bind(null, props.slug), { status: "idle" });
   const [tagline, setTagline] = useState(props.tagline);
   const [contactEmail, setContactEmail] = useState(props.contactEmail);
   const [locale, setLocale] = useState(props.locale);
@@ -198,7 +199,7 @@ export function StudioPageForm(props: { slug: string; studioId: string; locale: 
       </label>
 
       <div className="flex items-center gap-4">
-        <button disabled={pending || upload.busy} className={primaryBtn}>{t.save}</button>
+        <SubmitButton disabled={upload.busy} className={primaryBtn}>{t.save}</SubmitButton>
         {state.status === "saved" && <p key={state.at} className="text-[13px] text-ink-2">{t.saved}</p>}
         {state.status === "error" && <p role="alert" className="text-[13px] text-rec-ink">{t[state.message ?? "failed"]}</p>}
         <a href={props.publicUrl} target="_blank" rel="noreferrer" className="ml-auto text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">{t.view}</a>

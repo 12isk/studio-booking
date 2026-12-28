@@ -9,6 +9,7 @@ import { deposit } from "@/lib/pricing";
 import { SessionTicket } from "@/components/session-ticket";
 import { RecDot } from "@/components/logo";
 import { pillCls } from "@/components/studio-header";
+import { SubmitButton } from "@/components/pending";
 import { leaveForCheckout } from "@/lib/checkout-return";
 import { deadlineLabel, holdLabel } from "@/lib/format";
 import type { ManualInstruction } from "@/lib/payments/manual";
@@ -31,7 +32,7 @@ const label = "mb-1.5 block text-[14px] text-ink-2";
 const heading = "mb-3 text-[14px] text-ink-3";
 
 export function DetailsForm({ t, legal, locale, hidden, ticket, pricing, holdMinutes, timeZone, changeLinks }: Props) {
-  const [state, action, pending] = useActionState<HoldState, FormData>(createHold, { status: "idle" });
+  const [state, action] = useActionState<HoldState, FormData>(createHold, { status: "idle" });
   const typed = state.status === "error" ? state.typed : undefined;
   const [picked, setPicked] = useState<string[]>(typed?.addonIds ?? []);
   const checkoutUrl = state.status === "held" && state.deposit.kind === "redirect" ? state.deposit.redirectUrl : null;
@@ -145,12 +146,11 @@ export function DetailsForm({ t, legal, locale, hidden, ticket, pricing, holdMin
       </fieldset>
 
       {state.status === "error" && <p role="alert" className="mt-4 text-[14px] text-rec-ink">{t.errors[state.error]}</p>}
-      <button
-        disabled={pending}
+      <SubmitButton
         className={`${pillCls} mt-6 h-12 w-full text-[14px]`}
       >
         {t.submit}
-      </button>
+      </SubmitButton>
       {/* A new tab: what the guest typed stays. */}
       <p className="mt-4 text-[14px] text-ink-3">
         {legal.booking}{" "}

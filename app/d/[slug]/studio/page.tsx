@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/app-shell";
+import { Bone, ButtonBone, Loading, TextBone } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { createSessionClient } from "@/lib/supabase/server";
 import { coverPublicUrl } from "@/lib/studio-page";
@@ -19,7 +20,15 @@ export default function StudioPageSettings({ params }: PageProps<"/d/[slug]/stud
       <PageHeader title={t.title} />
       <main className="px-6 py-8 md:px-8">
         <p className="mb-6 max-w-[640px] text-[14px] text-ink-2">{t.hint}</p>
-        <Suspense fallback={null}><Settings params={params} /></Suspense>
+        <Suspense fallback={<Loading>
+          <div className="max-w-[640px]">
+            <TextBone className="mb-1.5 text-[13px]" width="w-12" /><Bone className="h-11 w-44 rounded-lg" /><TextBone className="mt-1.5 text-[13px]" width="w-64" />
+            <TextBone className="mt-8 mb-1.5 text-[13px]" width="w-24" /><Bone className="h-[320px] rounded-xl" />
+            <ButtonBone className="mt-6 h-10 max-md:h-11 w-28 rounded-lg" />
+            <div className="my-10 border-t border-line" />
+            <TextBone className="mb-1.5 text-[13px]" width="w-24" /><Bone className="aspect-[16/9] rounded-xl" />
+          </div>
+        </Loading>}><Settings params={params} /></Suspense>
       </main>
     </>
   );

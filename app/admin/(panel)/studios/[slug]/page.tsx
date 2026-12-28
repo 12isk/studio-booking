@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { primaryBtn } from "@/components/form-bits";
 import { StatusLabel } from "@/components/studio-table";
+import { ButtonBone, Loading, RowBones, TextBone } from "@/components/skeleton";
 import { adminLog, listAdminStudios, studioDomains } from "@/lib/admin";
 import { studioUrl } from "@/lib/env";
 import { fr } from "@/lib/i18n/fr";
@@ -21,7 +22,11 @@ export default function AdminStudioPage({ params }: PageProps<"/admin/studios/[s
     <>
       <PageHeader title={<Link href="/admin" className="inline-flex max-md:min-h-11 items-center underline-offset-4 hover:underline">{fr.admin.studios}</Link>} />
       <main className="max-w-[760px] px-6 py-8 md:px-8">
-        <Suspense fallback={null}><Studio params={params} /></Suspense>
+        <Suspense fallback={<Loading>
+          <TextBone className="text-[24px]" width="w-56" />
+          <div className="mt-5 mb-10 flex gap-3"><ButtonBone className="h-10 max-md:h-11 w-44 rounded-lg" /><ButtonBone className="h-10 max-md:h-11 w-28 rounded-lg" /></div>
+          <RowBones rows={7} sub={false} row="px-4 py-3" />
+        </Loading>}><Studio params={params} /></Suspense>
       </main>
     </>
   );

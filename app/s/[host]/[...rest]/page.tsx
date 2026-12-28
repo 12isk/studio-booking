@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { decodeHostParam } from "@/lib/host";
 import { getDictionary } from "@/lib/i18n";
 import { getStudioByHost } from "@/lib/tenant";
+import { TextPageSkeleton } from "@/components/studio-skeletons";
 
 export async function generateMetadata({ params }: PageProps<"/s/[host]/[...rest]">): Promise<Metadata> {
   const host = decodeHostParam((await params).host);
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/s/[host]/[...rest
 
 // Any address a studio's site doesn't have. Without this route Next would show the app's own 404 page.
 export default function UnknownStudioPage() {
-  return <Suspense fallback={<div className="min-h-dvh bg-stone" />}><Missing /></Suspense>;
+  return <Suspense fallback={<TextPageSkeleton />}><Missing /></Suspense>;
 }
 
 async function Missing() {

@@ -2,6 +2,7 @@
 import { useActionState } from "react";
 import { saveRoom, toggleRoom, type RoomState } from "./actions";
 import { inputCls, labelCls, primaryBtn } from "@/components/form-bits";
+import { SubmitButton } from "@/components/pending";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.rooms;
@@ -13,7 +14,7 @@ function Message({ state }: { state: RoomState }) {
 }
 
 export function RoomForm({ slug, initial, sort = 0 }: { slug: string; initial?: { id: string; name: string; description: string }; sort?: number }) {
-  const [state, action, pending] = useActionState<RoomState, FormData>(saveRoom.bind(null, slug), { status: "idle" });
+  const [state, action] = useActionState<RoomState, FormData>(saveRoom.bind(null, slug), { status: "idle" });
   return (
     // A new-room form empties after each save (the key changes); a refused one keeps what was typed.
     <form key={initial ? undefined : state.at} action={action} onReset={(e) => e.preventDefault()} className="grid grid-cols-1 gap-4">
@@ -28,7 +29,7 @@ export function RoomForm({ slug, initial, sort = 0 }: { slug: string; initial?: 
         <span className="mt-1.5 block text-[13px] text-ink-3">{t.descriptionHint}</span>
       </label>
       <div className="flex items-center gap-4">
-        <button disabled={pending} className={`${primaryBtn} max-md:h-11`}>{initial ? t.save : t.add}</button>
+        <SubmitButton className={`${primaryBtn} max-md:h-11`}>{initial ? t.save : t.add}</SubmitButton>
         <Message state={state} />
       </div>
     </form>
@@ -36,12 +37,12 @@ export function RoomForm({ slug, initial, sort = 0 }: { slug: string; initial?: 
 }
 
 export function RoomToggle({ slug, id, active }: { slug: string; id: string; active: boolean }) {
-  const [state, action, pending] = useActionState<RoomState, FormData>(toggleRoom.bind(null, slug), { status: "idle" });
+  const [state, action] = useActionState<RoomState, FormData>(toggleRoom.bind(null, slug), { status: "idle" });
   return (
     <form action={action} className="flex flex-wrap items-center gap-x-3">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="active" value={String(!active)} />
-      <button disabled={pending} className="h-9 rounded-lg px-3 text-[13px] text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink disabled:opacity-60 max-md:h-11">{active ? t.hide : t.show}</button>
+      <SubmitButton className="h-9 rounded-lg px-3 text-[13px] text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink disabled:opacity-60 max-md:h-11">{active ? t.hide : t.show}</SubmitButton>
       {state.status === "error" && <Message state={state} />}
     </form>
   );

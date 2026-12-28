@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth-card";
+import { FormBones, Loading } from "@/components/skeleton";
 import { adminNext, adminState } from "@/lib/admin";
 import { adminDoor, showsCodeForm } from "@/lib/admin-rules";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -12,7 +13,7 @@ const t = fr.admin.verify;
 export default function VerificationPage({ searchParams }: PageProps<"/admin/verification">) {
   return (
     <AuthCard title={t.title} subtitle={t.subtitle}>
-      <Suspense fallback={<div className="h-40" />}><Verification searchParams={searchParams} /></Suspense>
+      <Suspense fallback={<Loading><FormBones fields={1} /></Loading>}><Verification searchParams={searchParams} /></Suspense>
     </AuthCard>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { wallMinutes } from "@/lib/time";
 import { hhmm } from "@/lib/format";
+import { Bone, TextBone } from "@/components/skeleton";
 
 export type TimelineItem = {
   id: string; start: Date; end: Date; kind: "confirmed" | "pending_approval" | "hold" | "blocked"; title: string; sub: string;
@@ -79,6 +80,25 @@ export function Timeline({ rows, startMinute, endMinute, timeZone, now, labels }
         })}
       </div>
     </div>
+  );
+}
+
+/** The timeline while it loads: its tracks, with a grey session here and there, then the key under it. */
+export function TimelineBones({ rows }: { rows: number }) {
+  const spots = ["left-[12%] w-[22%]", "left-[48%] w-[18%]", "left-[28%] w-[26%]", "left-[62%] w-[20%]"];
+  return (
+    <>
+      <div className="overflow-hidden rounded-xl border border-line">
+        <div className="h-[33px] border-b border-line" />
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="grid grid-cols-[136px_1fr] border-b border-line last:border-b-0">
+            <div className="flex h-16 items-center px-4"><TextBone className="text-[13px]" width="w-16" /></div>
+            <div className="relative h-16"><Bone className={`absolute inset-y-2 rounded-lg ${spots[i % spots.length]}`} /></div>
+          </div>
+        ))}
+      </div>
+      <TextBone className="mt-4 text-[12px]" width="w-72" />
+    </>
   );
 }
 

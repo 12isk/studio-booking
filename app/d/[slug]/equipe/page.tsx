@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PageHeader } from "@/components/app-shell";
+import { FormBones, Loading, RowBones } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -14,7 +15,10 @@ export default function TeamPage({ params }: PageProps<"/d/[slug]/equipe">) {
     <>
       <PageHeader title={t.title} />
       <main className="max-w-[704px] px-6 py-8 md:px-8">
-        <Suspense fallback={null}><Team params={params} /></Suspense>
+        <Suspense fallback={<Loading>
+          <p className="mb-3 text-[14px] font-medium">{t.members}</p><RowBones rows={2} row="min-h-[105px] p-4" />
+          <p className="mt-10 mb-3 text-[14px] font-medium">{t.inviteTitle}</p><FormBones hint />
+        </Loading>}><Team params={params} /></Suspense>
       </main>
     </>
   );

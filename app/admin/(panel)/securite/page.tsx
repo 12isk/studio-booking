@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/app-shell";
 import { primaryBtn } from "@/components/form-bits";
+import { Loading, RowBones } from "@/components/skeleton";
 import { requireAdmin } from "@/lib/admin";
 import { passkeyTooOld } from "@/lib/admin-rules";
 import { fill } from "@/lib/i18n/fill";
@@ -16,7 +17,10 @@ export default function SecurityPage() {
     <>
       <PageHeader title={fr.admin.security} />
       <main className="max-w-[760px] px-6 py-8 md:px-8">
-        <Suspense fallback={null}><Passkeys /></Suspense>
+        <Suspense fallback={<Loading>
+          <p className="mb-8 text-[14px] leading-relaxed text-ink-2">{t.intro}</p>
+          <p className="mb-3 text-[14px] font-medium">{t.list}</p><RowBones rows={2} />
+        </Loading>}><Passkeys /></Suspense>
       </main>
     </>
   );

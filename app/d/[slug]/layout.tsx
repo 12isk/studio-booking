@@ -1,10 +1,11 @@
-import { Suspense } from "react";
+import { Suspense, use } from "react";
 import Link from "next/link";
 import { Ban, Banknote, CalendarDays, CalendarSync, ChevronsUpDown, Clock, CreditCard, DoorOpen, Plus, ReceiptText, ScrollText, Tag, Store, Undo2, Users } from "lucide-react";
 import { AdminBar } from "@/components/admin-bar";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
 import { RecDot } from "@/components/logo";
+import { Bone, Loading, NavBones, TextBone } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { countPendingDeposits } from "@/lib/pending-deposits";
 import { countPendingRequests } from "@/lib/requests";
@@ -18,11 +19,29 @@ const t = fr.cal;
 
 export default function StudioLayout({ children, params }: LayoutProps<"/d/[slug]">) {
   return (
-    <AppShell sidebar={<Suspense fallback={null}><StudioNav params={params} /></Suspense>}>
+    <AppShell sidebar={<Suspense fallback={<MenuSkeleton />}><StudioNav params={params} /></Suspense>}>
       <Suspense fallback={null}><StudioNotices params={params} /></Suspense>
       {children}
     </AppShell>
   );
+}
+
+function MenuSkeleton() {
+  return (
+    <Loading>
+      <div className="mb-6 h-12 rounded-lg border border-line bg-surface px-3 py-1.5"><TextBone width="w-28" /><TextBone className="text-[11px]" width="w-20" /></div>
+      <NavBones groups={[6, 8]} />
+    </Loading>
+  );
+}
+
+/** How many are waiting. The menu doesn't wait for it: a grey mark holds the place, and goes away when there are none. */
+function Badge({ count }: { count: Promise<number> }) {
+  return <Suspense fallback={<Bone className="ml-auto size-3" />}><Count count={count} /></Suspense>;
+}
+function Count({ count }: { count: Promise<number> }) {
+  const n = use(count);
+  return n > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{n}</span>;
 }
 
 async function StudioNotices({ params }: { params: Promise<{ slug: string }> }) {
@@ -40,9 +59,6 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ctx = await getStudioContext(slug);
   const base = `/d/${slug}`;
-  const [pending, requests, refunds] = await Promise.all([
-    countPendingDeposits(ctx.studio.id), countPendingRequests(ctx.studio.id), countRefundTasks(ctx.studio.id),
-  ]);
   return (
     <nav data-brand-of={slug} className="space-y-6">
       <style dangerouslySetInnerHTML={{ __html: dashboardBrandCss(ctx.studio.slug, brandOf(ctx.studio)) }} />
@@ -76,14 +92,14 @@ async function StudioNav({ params }: { params: Promise<{ slug: string }> }) {
 
       <div className="space-y-0.5">
         <NavLink href={base} exact icon={<CalendarDays size={16} strokeWidth={1.5} />}>
-          {t.calendar}{requests > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{requests}</span>}
+          {t.calendar}<Badge count={countPendingRequests(ctx.studio.id)} />
         </NavLink>
         {!ctx.asAdmin && <NavLink href={`${base}/agenda`} icon={<CalendarSync size={16} strokeWidth={1.5} />}>{fr.agenda.title}</NavLink>}
         <NavLink href={`${base}/acomptes`} icon={<Banknote size={16} strokeWidth={1.5} />}>
-          {fr.deposits.title}{pending > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{pending}</span>}
+          {fr.deposits.title}<Badge count={countPendingDeposits(ctx.studio.id)} />
         </NavLink>
         <NavLink href={`${base}/remboursements`} icon={<Undo2 size={16} strokeWidth={1.5} />}>
-          {fr.refunds.title}{refunds > 0 && <span className="timecode ml-auto pl-2 text-[12px] text-ink-3">{refunds}</span>}
+          {fr.refunds.title}<Badge count={countRefundTasks(ctx.studio.id)} />
         </NavLink>
         <NavLink href={`${base}/reservation`} icon={<Plus size={16} strokeWidth={1.5} />}>{t.newBooking}</NavLink>
         <NavLink href={`${base}/blocages`} icon={<Ban size={16} strokeWidth={1.5} />}>{t.blocks}</NavLink>

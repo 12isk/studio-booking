@@ -5,6 +5,8 @@ import { ResultNote } from "@/components/result-note";
 import { dangerBtn } from "@/components/form-bits";
 import { PageHeader } from "@/components/app-shell";
 import { RecDot } from "@/components/logo";
+import { SubmitButton } from "@/components/pending";
+import { CardBones, Loading } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { loadPendingDeposits } from "@/lib/pending-deposits";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -23,7 +25,7 @@ export default function DepositsPage({ params, searchParams }: PageProps<"/d/[sl
     <>
       <PageHeader title={t.title} />
       <main className="max-w-[760px] px-6 py-8 md:px-8">
-        <Suspense fallback={null}><Deposits params={params} searchParams={searchParams as Promise<Search>} /></Suspense>
+        <Suspense fallback={<Loading><p className="text-[14px] text-ink-2">{t.intro}</p><CardBones /></Loading>}><Deposits params={params} searchParams={searchParams as Promise<Search>} /></Suspense>
       </main>
     </>
   );
@@ -95,7 +97,7 @@ async function Deposits({ params, searchParams }: { params: Promise<{ slug: stri
                   <span className="mb-1 block">{t.txRef}</span>
                   <input name="reference" maxLength={80} autoComplete="off" className={`${control} timecode w-full`} />
                 </label>
-                <button className="h-9 rounded-full brand-fill px-4 text-[14px] transition-colors duration-150 ease-studio hover:brand-fill-hover">{t.received}</button>
+                <SubmitButton className="h-9 rounded-full brand-fill px-4 text-[14px] transition-colors duration-150 ease-studio hover:brand-fill-hover">{t.received}</SubmitButton>
               </form>
 
               {!d.expired && (
@@ -104,7 +106,7 @@ async function Deposits({ params, searchParams }: { params: Promise<{ slug: stri
                   <summary className="inline-flex h-8 cursor-pointer list-none items-center rounded-lg px-2 text-[13px] text-ink-2 hover:bg-raised hover:text-ink [&::-webkit-details-marker]:hidden">{t.release}</summary>
                   <form action={releaseHold.bind(null, slug)} className="mt-1">
                     <input type="hidden" name="bookingId" value={d.bookingId} />
-                    <button className={dangerBtn}>{t.releaseConfirm}</button>
+                    <SubmitButton className={dangerBtn}>{t.releaseConfirm}</SubmitButton>
                   </form>
                 </details>
               )}

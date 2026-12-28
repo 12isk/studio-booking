@@ -5,6 +5,7 @@ import { roomChoices, toUnits } from "@/lib/offerings";
 import { fr } from "@/lib/i18n/fr";
 import { AddonForm, NewOffering, OfferingForm } from "./forms";
 import { toggleAddon, toggleOffering } from "./actions";
+import { SubmitButton } from "@/components/pending";
 
 const t = fr.prices;
 
@@ -70,7 +71,7 @@ export async function PricesEditor({ studio, owner, presets = false }: { studio:
                           <form action={toggleOffering.bind(null, slug)} className="mt-4 flex items-center gap-3 border-t border-line pt-4">
                             <input type="hidden" name="id" value={o.id} />
                             <input type="hidden" name="active" value={String(!o.is_active)} />
-                            {canHide ? <button className={quietBtn}>{o.is_active ? t.hide : t.show}</button> : <p className="text-[12px] text-ink-3">{t.lastActive}</p>}
+                            {canHide ? <SubmitButton className={quietBtn}>{o.is_active ? t.hide : t.show}</SubmitButton> : <p className="text-[12px] text-ink-3">{t.lastActive}</p>}
                           </form>
                         </div>
                       )}
@@ -102,7 +103,7 @@ export async function PricesEditor({ studio, owner, presets = false }: { studio:
                         <form action={toggleAddon.bind(null, slug)} className="mt-4 border-t border-line pt-4">
                           <input type="hidden" name="id" value={a.id} />
                           <input type="hidden" name="active" value={String(!a.is_active)} />
-                          <button className={quietBtn}>{a.is_active ? t.hide : t.show}</button>
+                          <SubmitButton className={quietBtn}>{a.is_active ? t.hide : t.show}</SubmitButton>
                         </form>
                       </div>
                     )}

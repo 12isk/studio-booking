@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { goLive, type GoLiveState } from "./go-live";
 import { StepFooter, nextBtn } from "@/components/wizard-shell";
+import { SubmitButton } from "@/components/pending";
 import type { Needed } from "@/lib/onboarding";
 import { fr } from "@/lib/i18n/fr";
 
@@ -11,7 +12,7 @@ const t = fr.onboarding;
 const NEEDED: Needed[] = ["salles", "tarifs", "horaires", "paiements"];
 
 export function LaunchForm({ slug, address, missing, back }: { slug: string; address: string; missing: Needed[]; back: string }) {
-  const [state, action, pending] = useActionState<GoLiveState>(goLive.bind(null, slug), {});
+  const [state, action] = useActionState<GoLiveState>(goLive.bind(null, slug), {});
   const todo = state.missing ?? missing;
   return (
     <form action={action}>
@@ -39,7 +40,7 @@ export function LaunchForm({ slug, address, missing, back }: { slug: string; add
       <p className="mt-1.5 text-[13px] text-ink-3">{t.launch.final} <Link href={`/onboarding/${slug}/studio`} className="text-ink-2 underline underline-offset-4 hover:text-ink">{t.launch.change}</Link></p>
       <Link href={`/onboarding/${slug}/apercu`} className="mt-4 inline-flex h-11 items-center rounded-lg border border-line-strong px-4 text-[14px] transition-colors duration-150 ease-studio hover:bg-raised">{t.launch.preview}</Link>
       {state.error && <p role="alert" className="mt-5 text-[13px] text-rec-ink">{t.launch.errors[state.error]}</p>}
-      <StepFooter back={back}><button disabled={pending || todo.length > 0} className={nextBtn}>{t.launch.go}</button></StepFooter>
+      <StepFooter back={back}><SubmitButton disabled={todo.length > 0} className={nextBtn}>{t.launch.go}</SubmitButton></StepFooter>
     </form>
   );
 }

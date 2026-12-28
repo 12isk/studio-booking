@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/app-shell";
+import { SubmitButton } from "@/components/pending";
+import { ButtonBone, FieldBone, Loading, RowBones } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { createSessionClient } from "@/lib/supabase/server";
 import { localDateOf, parseRange } from "@/lib/time";
@@ -16,7 +18,14 @@ export default function BlocksPage({ params }: PageProps<"/d/[slug]/blocages">) 
     <>
       <PageHeader title={t.blocks} />
       <main className="grid gap-10 px-6 py-8 md:px-8 xl:grid-cols-[minmax(0,640px)_minmax(0,1fr)]">
-        <Suspense fallback={null}><Blocks params={params} /></Suspense>
+        <Suspense fallback={<Loading>
+          <div className="grid max-w-[640px] grid-cols-2 content-start gap-4">
+            <FieldBone control="h-10" className="col-span-2 sm:col-span-1" /><FieldBone control="h-10" className="col-span-2 sm:col-span-1" />
+            <FieldBone control="h-10" /><FieldBone control="h-10" /><FieldBone control="h-10" className="col-span-2" />
+            <ButtonBone className="h-10 w-28 rounded-lg" />
+          </div>
+          <div><p className="mb-3 text-[13px] text-ink-3">{t.upcoming}</p><RowBones /></div>
+        </Loading>}><Blocks params={params} /></Suspense>
       </main>
     </>
   );
@@ -58,7 +67,7 @@ async function Blocks({ params }: { params: Promise<{ slug: string }> }) {
                 </div>
                 <form action={deleteBlock.bind(null, slug)}>
                   <input type="hidden" name="id" value={b.id} />
-                  <button className="h-8 rounded-lg px-3 text-[13px] text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink">{t.remove}</button>
+                  <SubmitButton className="h-8 rounded-lg px-3 text-[13px] text-ink-2 transition-colors duration-150 ease-studio hover:bg-raised hover:text-ink">{t.remove}</SubmitButton>
                 </form>
               </li>
             ))}

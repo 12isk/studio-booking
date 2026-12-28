@@ -10,6 +10,8 @@ import { appUrl } from "@/lib/env";
 import { fr } from "@/lib/i18n/fr";
 import { regenerateIcsLink } from "./actions";
 import { CopyLink } from "@/components/copy-link";
+import { SubmitButton } from "@/components/pending";
+import { Bone, Loading, TextBone } from "@/components/skeleton";
 
 const t = fr.agenda;
 type Search = { result?: string };
@@ -19,7 +21,14 @@ export default function AgendaPage({ params, searchParams }: PageProps<"/d/[slug
     <>
       <PageHeader title={t.title} />
       <main className="max-w-[760px] px-6 py-8 md:px-8">
-        <Suspense fallback={null}><Agenda params={params} searchParams={searchParams as Promise<Search>} /></Suspense>
+        <Suspense fallback={<Loading>
+          <p className="text-[14px] leading-relaxed text-ink-2">{t.intro}</p>
+          <div className="mt-8 rounded-2xl border border-line bg-surface p-4">
+            <div className="flex flex-col gap-3 sm:flex-row"><Bone className="h-9 rounded-lg sm:flex-1" /><Bone className="h-9 w-24 rounded-lg" /></div>
+            <TextBone className="mt-4" width="w-48" />
+          </div>
+          <Bone className="mt-8 h-9 w-44 rounded-lg" />
+        </Loading>}><Agenda params={params} searchParams={searchParams as Promise<Search>} /></Suspense>
       </main>
     </>
   );
@@ -60,7 +69,7 @@ async function Agenda({ params, searchParams }: { params: Promise<{ slug: string
         <summary className={summary}>{t.regenerate}</summary>
         <form action={regenerateIcsLink.bind(null, slug)} className="mt-3 space-y-3 rounded-xl border border-line bg-surface p-4">
           <p className="text-[14px] text-ink-2">{t.regenerateWarning}</p>
-          <button className={dangerBtn}>{t.regenerateConfirm}</button>
+          <SubmitButton className={dangerBtn}>{t.regenerateConfirm}</SubmitButton>
         </form>
       </details>
     </>

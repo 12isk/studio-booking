@@ -2,13 +2,14 @@ import { Suspense, type ReactNode } from "react";
 import { Building2, KeyRound, Store, Ticket } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { NavLink } from "@/components/nav-link";
+import { Loading, NavBones } from "@/components/skeleton";
 import { requireAdmin } from "@/lib/admin";
 import { fr } from "@/lib/i18n/fr";
 
 const t = fr.admin;
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <AppShell sidebar={<Suspense fallback={null}><AdminNav /></Suspense>}>{children}</AppShell>;
+  return <AppShell sidebar={<Suspense fallback={<Loading><NavBones groups={[3, 1]} /></Loading>}><AdminNav /></Suspense>}>{children}</AppShell>;
 }
 
 // The menu shows only to an admin; each page checks for itself too.

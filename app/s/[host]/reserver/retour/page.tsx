@@ -16,6 +16,7 @@ import { formatMoney, type Currency } from "@/lib/money";
 import { SessionTicket } from "@/components/session-ticket";
 import { RecDot } from "@/components/logo";
 import { BookLink, LookupLink, pillCls, StudioHeader } from "@/components/studio-header";
+import { TicketSkeleton } from "@/components/studio-skeletons";
 import { AutoRefresh } from "./auto-refresh";
 
 export const metadata: Metadata = { robots: { index: false }, referrer: "no-referrer" };
@@ -23,7 +24,7 @@ export const metadata: Metadata = { robots: { index: false }, referrer: "no-refe
 // Where the guest lands after Stripe, paid or not. The link can be shared: no phone, name or email here.
 export default function ReturnPage({ params, searchParams }: PageProps<"/s/[host]/reserver/retour">) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-stone" />}>
+    <Suspense fallback={<TicketSkeleton />}>
       <Return params={params} searchParams={searchParams} />
     </Suspense>
   );

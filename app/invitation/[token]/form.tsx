@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useActionState, useId } from "react";
 import { authInput, authLabel, authLink, authPrimary } from "@/components/auth-card";
+import { SubmitButton } from "@/components/pending";
 import { fill } from "@/lib/i18n/fill";
 import { fr } from "@/lib/i18n/fr";
 import { PASSWORD_MIN } from "@/lib/password";
@@ -17,7 +18,7 @@ function ErrorLine({ error }: { error: NonNullable<AcceptState["error"]> }) {
 }
 
 export function CreateAccountForm({ token, email }: { token: string; email: string }) {
-  const [state, action, pending] = useActionState<AcceptState, FormData>(createAccount.bind(null, token), {});
+  const [state, action] = useActionState<AcceptState, FormData>(createAccount.bind(null, token), {});
   const id = useId();
   const signIn = `/connexion?next=${encodeURIComponent(`/invitation/${token}`)}`;
   return (
@@ -39,19 +40,19 @@ export function CreateAccountForm({ token, email }: { token: string; email: stri
       {state.error && <ErrorLine error={state.error} />}
       {state.error === "account_exists"
         ? <Link href={signIn} className={`${authPrimary} flex h-11 items-center justify-center`}>{t.toSignIn}</Link>
-        : <button disabled={pending} className={`${authPrimary} h-11`}>{t.create}</button>}
+        : <SubmitButton className={`${authPrimary} h-11`}>{t.create}</SubmitButton>}
       {state.error !== "account_exists" && <p className="text-center"><Link href={signIn} className={authLink}>{fr.signup.haveAccount}</Link></p>}
     </form>
   );
 }
 
 export function AcceptForm({ token, email }: { token: string; email: string }) {
-  const [state, action, pending] = useActionState<AcceptState, FormData>(acceptSignedIn.bind(null, token), {});
+  const [state, action] = useActionState<AcceptState, FormData>(acceptSignedIn.bind(null, token), {});
   return (
     <form action={action} className="space-y-4">
       <p className="text-[14px] text-ink-2">{fill(t.signedInAs, { email })}</p>
       {state.error && <ErrorLine error={state.error} />}
-      <button disabled={pending} className={`${authPrimary} h-11`}>{t.accept}</button>
+      <SubmitButton className={`${authPrimary} h-11`}>{t.accept}</SubmitButton>
     </form>
   );
 }

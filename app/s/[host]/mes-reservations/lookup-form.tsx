@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { lookupStep, type LookupState } from "./actions";
 import type { Dictionary } from "@/lib/i18n/fr";
 import { pillCls } from "@/components/studio-header";
+import { SubmitButton } from "@/components/pending";
 
 const input =
   "h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-[16px] text-ink placeholder:text-ink-3 transition-colors duration-150 ease-studio focus-visible:border-ink focus-visible:outline-none";
@@ -32,7 +33,7 @@ function Steps({ t, restart }: { t: T; restart: () => void }) {
         <label htmlFor="phone" className={`${label} mt-6`}>{t.phone}</label>
         <input id="phone" name="phone" type="tel" autoComplete="tel" required className={input} />
         {alert}
-        <button type="submit" disabled={pending} className={`${pillCls} mt-6 h-12 w-full px-6 text-[16px]`}>{t.sendCode}</button>
+        <SubmitButton className={`${pillCls} mt-6 h-12 w-full px-6 text-[16px]`}>{t.sendCode}</SubmitButton>
       </form>
     );
   }
@@ -46,13 +47,13 @@ function Steps({ t, restart }: { t: T; restart: () => void }) {
         <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required
           className={`${input} timecode tracking-[0.3em]`} />
         {alert}
-        <button type="submit" name="intent" value="check" disabled={pending} className={`${pillCls} mt-6 h-12 w-full px-6 text-[16px]`}>{t.checkCode}</button>
+        <SubmitButton name="intent" value="check" disabled={pending} className={`${pillCls} mt-6 h-12 w-full px-6 text-[16px]`}>{t.checkCode}</SubmitButton>
       </form>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <form action={action}>
           <input type="hidden" name="intent" value="send" />
           <input type="hidden" name="phone" value={state.phone} />
-          <button type="submit" disabled={pending} className={textLink}>{t.resend}</button>
+          <SubmitButton disabled={pending} className={textLink}>{t.resend}</SubmitButton>
         </form>
         <button type="button" onClick={restart} className={textLink}>{t.changePhone}</button>
       </div>

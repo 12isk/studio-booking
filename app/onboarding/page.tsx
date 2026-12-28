@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { StepFrame, WizardShell } from "@/components/wizard-shell";
+import { StepSkeleton } from "@/components/skeleton";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
 import { listMyStudios } from "@/lib/my-studios";
@@ -12,7 +13,7 @@ import { StudioForm } from "./studio-form";
 export default function OnboardingPage() {
   return (
     <WizardShell>
-      <Suspense fallback={null}><Start /></Suspense>
+      <Suspense fallback={<StepSkeleton />}><Start /></Suspense>
     </WizardShell>
   );
 }

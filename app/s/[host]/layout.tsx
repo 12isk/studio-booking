@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { getStudioByHost } from "@/lib/tenant";
 import { decodeHostParam } from "@/lib/host";
 import { brandColors, brandOf } from "@/lib/theme";
+import { StudioSkeleton } from "@/components/studio-skeletons";
 
 export default function StudioLayout({ children, params }: LayoutProps<"/s/[host]">) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<StudioSkeleton />}>
       <Themed params={params}>{children}</Themed>
     </Suspense>
   );

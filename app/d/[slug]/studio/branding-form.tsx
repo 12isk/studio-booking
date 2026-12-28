@@ -17,7 +17,7 @@ const smallLink = "inline-flex h-11 items-center text-[14px] text-ink-2 underlin
 
 /** Logo and colour. With `wizard` (the previous step's address) it is the setup's second step. */
 export function BrandingForm(props: { slug: string; studioId: string; name: string; logoPath: string; logoUrl: string | null; brand: Brand; wizard?: string }) {
-  const [state, action, pending] = useActionState<BrandingState, FormData>(saveBranding.bind(null, props.slug), { status: "idle" });
+  const [state, action] = useActionState<BrandingState, FormData>(saveBranding.bind(null, props.slug), { status: "idle" });
   const [logo, setLogo] = useState<{ path: string; url: string | null }>({ path: props.logoPath, url: props.logoUrl });
   const [brand, setBrand] = useState(props.brand);
   const [upload, setUpload] = useState<{ busy: boolean; error?: UploadError }>({ busy: false });
@@ -62,7 +62,7 @@ export function BrandingForm(props: { slug: string; studioId: string; name: stri
 
       <BrandPicker value={brand} onChange={setBrand} name={props.name} logoUrl={logo.url} />
 
-      <SettingsFooter wizard={props.wizard} pending={pending || upload.busy} saved={state.at} error={state.message && t[state.message]} />
+      <SettingsFooter wizard={props.wizard} uploading={upload.busy} saved={state.at} error={state.message && t[state.message]} />
     </form>
   );
 }

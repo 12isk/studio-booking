@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { Phone } from "lucide-react";
 import { ResultNote } from "@/components/result-note";
 import { PageHeader } from "@/components/app-shell";
+import { SubmitButton } from "@/components/pending";
+import { CardBones, Loading } from "@/components/skeleton";
 import { getStudioContext } from "@/lib/dashboard";
 import { loadRefundQueue } from "@/lib/refund-queue";
 import { refundAgeLabel } from "@/lib/refunds";
@@ -19,7 +21,7 @@ export default function RefundsPage({ params, searchParams }: PageProps<"/d/[slu
     <>
       <PageHeader title={t.title} />
       <main className="max-w-[760px] px-6 py-8 md:px-8">
-        <Suspense fallback={null}><Refunds params={params} searchParams={searchParams as Promise<Search>} /></Suspense>
+        <Suspense fallback={<Loading><p className="text-[14px] text-ink-2">{t.intro}</p><CardBones form={false} /></Loading>}><Refunds params={params} searchParams={searchParams as Promise<Search>} /></Suspense>
       </main>
     </>
   );
@@ -78,7 +80,7 @@ async function Refunds({ params, searchParams }: { params: Promise<{ slug: strin
                       <span className="mb-1 block">{t.reference}</span>
                       <input name="reference" maxLength={80} autoComplete="off" className={`${control} timecode w-full`} />
                     </label>
-                    <button className="h-9 rounded-lg border border-line-strong px-3 text-[14px] text-ink transition-colors duration-150 ease-studio hover:bg-raised">{t.doneConfirm}</button>
+                    <SubmitButton className="h-9 rounded-lg border border-line-strong px-3 text-[14px] text-ink transition-colors duration-150 ease-studio hover:bg-raised">{t.doneConfirm}</SubmitButton>
                   </form>
                 </details>
               </li>

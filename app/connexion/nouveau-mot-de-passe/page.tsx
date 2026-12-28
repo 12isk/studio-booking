@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AuthCard, authLink, authPrimary } from "@/components/auth-card";
+import { FormBones, Loading } from "@/components/skeleton";
 import { createSessionClient } from "@/lib/supabase/server";
 import { fr } from "@/lib/i18n/fr";
 import { mustConfirmCode } from "@/lib/password";
@@ -10,7 +11,7 @@ import { NewPasswordForm } from "./form";
 export default function NewPasswordPage() {
   return (
     <AuthCard title={fr.auth.newTitle} subtitle={fr.auth.newHint}>
-      <Suspense fallback={<div className="h-52" />}><NewPassword /></Suspense>
+      <Suspense fallback={<Loading><FormBones /></Loading>}><NewPassword /></Suspense>
     </AuthCard>
   );
 }

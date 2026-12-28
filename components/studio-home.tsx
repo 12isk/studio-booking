@@ -12,6 +12,7 @@ import { studioFooter } from "@/lib/footer";
 import { SiteFooter } from "@/components/site-footer";
 import { StudioMotion } from "@/components/studio-motion";
 import { BookLink, LookupLink, StudioHeader } from "@/components/studio-header";
+import { Bone } from "@/components/skeleton";
 import type { PublicOffering } from "@/lib/catalog";
 import type { OpeningWindow } from "@/lib/slots";
 import { bookingOpen, type PublicRoom, type PublicStudio } from "@/lib/tenant";
@@ -41,7 +42,7 @@ export function StudioHome({ studio, rooms, offerings, hours, still = false }: {
         <section data-hero aria-labelledby="studio-name" className="mx-auto flex max-w-[1080px] flex-col items-center px-5 pt-16 text-center md:px-10 md:pt-24">
           <div className="rise" style={{ "--i": 0 } as CSSProperties}>
             {open ? (
-              <Suspense fallback={<p className="h-7" />}><OpenNow hours={studioHours} timeZone={studio.timezone} t={t.studio} /></Suspense>
+              <Suspense fallback={<Bone className="h-7 w-44 rounded-full" />}><OpenNow hours={studioHours} timeZone={studio.timezone} t={t.studio} /></Suspense>
             ) : (
               <p className="inline-flex h-7 items-center rounded-full border border-black/[0.08] px-3 text-[12px] text-ink-2">{t.closed.label}</p>
             )}

@@ -8,6 +8,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { fr } from "@/lib/i18n/fr";
 import { StudioTable } from "@/components/studio-table";
 import { primaryBtn } from "@/components/form-bits";
+import { Loading, RowBones } from "@/components/skeleton";
 import { listMyStudios } from "@/lib/my-studios";
 import { env } from "@/lib/env";
 import { adminState } from "@/lib/admin";
@@ -27,7 +28,7 @@ export default function DashboardHome() {
         <h1 className="text-[15px] font-medium">{fr.dashboard.title}</h1>
       </header>
       <main className="w-full max-w-[1440px] px-6 py-8 md:px-8">
-        <Suspense fallback={<div className="h-24 rounded-xl border border-line" />}>
+        <Suspense fallback={<Loading><RowBones rows={2} sub={false} row="h-12 px-4" /></Loading>}>
           <StudioList />
         </Suspense>
         <p className="mt-6 text-[13px] text-ink-3">{fr.shell.hint}</p>
