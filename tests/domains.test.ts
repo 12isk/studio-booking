@@ -47,7 +47,7 @@ describe("the admin's buttons", () => {
     expect([...db.calls, ...server.calls]).toEqual([]);
   });
   it("adds, cleaned up", async () => {
-    expect(await addDomain("elan", {}, form(`https://${HOST}/`))).toMatchObject({ done: "added" });
+    expect(await addDomain("elan", {}, form(`https://${HOST}/`))).toEqual({ done: "added", hostname: HOST, at: expect.any(Number) });
     expect(rpcs()).toEqual([["admin_add_domain", { p_studio: "s1", p_hostname: HOST }]]);
   });
   it("says when it is taken or wrong, and keeps what was typed", async () => {

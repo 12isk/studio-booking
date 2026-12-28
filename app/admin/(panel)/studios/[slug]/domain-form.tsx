@@ -15,6 +15,8 @@ function Answer({ state }: { state: DomainState }) {
 export function DomainForm({ slug, domains }: { slug: string; domains: { hostname: string; works: boolean }[] }) {
   const [state, add, pending] = useActionState<DomainState, FormData>(addDomain.bind(null, slug), {});
   const id = useId();
+  // "Added" would stay on screen after that same address is removed.
+  const gone = state.done && !domains.some((d) => d.hostname === state.hostname);
   return (
     <div className="space-y-4">
       {domains.map((d) => <Domain key={d.hostname} slug={slug} {...d} />)}
@@ -24,7 +26,7 @@ export function DomainForm({ slug, domains }: { slug: string; domains: { hostnam
           <input key={state.at} id={id} name="hostname" required maxLength={300} defaultValue={state.typed} placeholder="reserver.monstudio.com" autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${inputCls} max-md:h-11`} />
           <button disabled={pending} className={`${quiet} shrink-0`}>{t.add}</button>
         </div>
-        <Answer state={state} />
+        {!gone && <Answer state={state} />}
       </form>
     </div>
   );
@@ -35,7 +37,7 @@ function Domain({ slug, hostname, works }: { slug: string; hostname: string; wor
   const [removed, remove, removing] = useActionState<DomainState, FormData>(removeDomain.bind(null, slug, hostname), {});
   return (
     <div className="max-w-[560px] space-y-3 rounded-xl border border-line p-4">
-      <p className="break-all text-[14px]"><span className="timecode">{hostname}</span> <span className="text-ink-2">· {works ? t.works : t.waiting}</span></p>
+      <p className="text-[14px]"><span className="timecode break-all">{hostname}</span> <span className="text-ink-2">· {works ? t.works : t.waiting}</span></p>
       {!works && <ol className="list-decimal space-y-1 pl-5 text-[14px] leading-relaxed text-ink-2">{t.steps.map((s) => <li key={s}>{s}</li>)}</ol>}
       <Answer state={removed.error ? removed : checked} />
       <div className="flex flex-wrap items-start gap-3">

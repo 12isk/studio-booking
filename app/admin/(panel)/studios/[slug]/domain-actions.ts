@@ -8,7 +8,7 @@ import { env } from "@/lib/env";
 import { expireStudioHosts } from "@/lib/studio-cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type DomainState = { done?: "added" | "works" | "removed"; error?: "invalid" | "domain_taken" | "not_ready" | "failed"; typed?: string; at?: number };
+export type DomainState = { done?: "added" | "works" | "removed"; error?: "invalid" | "domain_taken" | "not_ready" | "failed"; typed?: string; hostname?: string; at?: number };
 
 const Slug = z.string().max(40);
 
@@ -31,7 +31,7 @@ export async function addDomain(slug: string, _: DomainState, form: FormData): P
     return { error: "failed", typed, at: Date.now() };
   }
   revalidatePath("/admin", "layout");
-  return { done: "added", at: Date.now() };
+  return { done: "added", hostname, at: Date.now() };
 }
 
 export async function checkDomain(slug: string, hostname: string, _state: DomainState): Promise<DomainState> {
