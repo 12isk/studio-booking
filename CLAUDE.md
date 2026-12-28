@@ -154,6 +154,6 @@ Per-week detail (booking flow, manual deposits, requests/cancellations, lookup +
 - Small ideas, not started: `send.ts` accepts an `EMAIL_FROM` that already has a name; the lookup page says when a newer code was sent.
 - Real partner data to replace the seed (AKANMUSIK prices are on demo-abidjan); 5–8 studio interviews.
 - Work in the clone `C:\Users\iskei\CODING\studio-booking-git` (a push to main deploys). Set up 2026-12-19; the dev server on :3000 runs from it. The old `studio-booking` folder is a stale copy.
-- Loading states (branch `2026-12-28-loading-states`, built and checked locally on fake data 2026-12-28): not live yet, waits for the user's yes.
+- Loading states live 2026-12-28 (checked on fake data). Still for the user to check: the signed-in dashboard on the live site.
 - Confirm in the dev terminal that the `/s/[host]` blocking-prerender-metadata warning is gone.
 - Tick the vault's `8-Week Plan.md` as work lands: the `studio-pane` mod (`C:\Users\iskei\CODING\claude-mods\studio-pane`, installed at user scope) reads it, the hub and this section. Edit the mod there, then `/reload-plugins`.
