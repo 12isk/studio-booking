@@ -16,13 +16,13 @@ Akan Music room in Abidjan would still be better: they show the real market we d
 |---|---|---|---|---|---|
 | cover.jpg | 1, cover | A hand on a large mixing console, warm wood behind | 3648x5472 | https://www.pexels.com/photo/34538640/ | Caleb Oquendo (Arlington, TX) |
 | market.jpg | 6, "French studio counts…" | Engineer in headphones in the foreground, singer through the control room glass | 4000x6000 | https://www.pexels.com/photo/8133004/ | Anna Pou |
-| payments.jpg | 11, "Abidjan waits on CinetPay…" | A woman at a market stall looking at her phone, a buyer in the foreground | 3942x4928 | https://www.pexels.com/photo/41376716/ | KG Studios (Ilé-Ifẹ̀, Nigeria) |
+| payments.jpg | 11, "Abidjan waits on CinetPay…" | An engineer at a mixing desk in the dark, checking his phone | 4000x4000 | https://www.pexels.com/photo/12379595/ | aalsaibaie |
 | edge.jpg | 15, "Our case rests on…" | A lit ON AIR sign in a dark studio | 2609x3318 | https://www.pexels.com/photo/31282837/ | Jakub Zerdzicki |
 | next.jpg | 17, "Four checks turn…" | A singer recording, eyes closed, hand on her headphones | 3747x5621 | https://www.pexels.com/photo/7087174/ | cottonbro studio |
 
 ## Notes
 
-- payments.jpg is a West African market in Nigeria, not Abidjan. Pexels has no candid phone
-  payment tagged Côte d'Ivoire; the MTN MoMo umbrella photo (Pexels 36096255) was left out for its logos.
+- payments.jpg replaced a West African market photo (Pexels 41376716), dropped as a cliché
+  unrelated to studios: the payment is shown in the studio, where it happens.
 - Slide 13 has no photo: its title is too long for the split layout. The old competition.jpg
   (a Pinterest pin) is removed.
